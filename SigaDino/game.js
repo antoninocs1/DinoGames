@@ -2009,11 +2009,8 @@
         tr.text.scrollTop = tr.text.scrollHeight;
         renderFree();
     }
-    tr.clear.addEventListener("click", () => {
-        replaceText(tr.text, "");
-        renderFree();
-        setStatus("Caixinha de notas limpa. Toque as teclas para escrever de novo. 🎶", "turn");
-    });
+    // Limpar (da caixinha ou do pentagrama) apaga os dois: as notas e o código delas.
+    tr.clear.addEventListener("click", () => clearFree());
     tr.save.addEventListener("click", async () => {
         const text = `${freeHeader()}${tr.text.value}\n`;
         const saved = await saveTextFile(text, "minha-musica.txt");
@@ -2116,7 +2113,8 @@
     window.addEventListener("blur", () => held.clear());
 
     ui.btnStart.addEventListener("click", startGame);
-    ui.btnStaffClear.addEventListener("click", () => {
+    /** Limpa o pentagrama e a caixinha de código do Tocar livre (os dois juntos). */
+    const clearFree = () => {
         stopSong();
         songEvents = [];
         staff.clear();
@@ -2125,8 +2123,11 @@
         freeFill = 0;
         freeBar = false;
         freeLog = [];
-        renderUndo();
-    });
+        if (tr.text.value) replaceText(tr.text, "");
+        renderFree();
+        setStatus("Pentagrama e notas em código limpos. Toque as teclas para escrever de novo. 🎶", "turn");
+    };
+    ui.btnStaffClear.addEventListener("click", clearFree);
     ui.btnStaffUndo.addEventListener("click", undoFree);
     ui.btnPause.addEventListener("click", togglePause);
 

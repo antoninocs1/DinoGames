@@ -6,8 +6,8 @@
     <meta name="theme-color" content="#14121a">
     <title>Siga o Dino (e Piano Mágico)</title>
     <link rel="icon" type="image/svg+xml" href="../assets/dino.svg">
-    <link rel="stylesheet" href="../assets/combobox.css?v=1.077">
-    <link rel="stylesheet" href="style.css?v=1.077">
+    <link rel="stylesheet" href="../assets/combobox.css?v=1.078">
+    <link rel="stylesheet" href="style.css?v=1.078">
 </head>
 <body>
     <main class="app">
@@ -154,7 +154,7 @@
                 <figure class="staff-box" id="staff-box" hidden>
                     <svg class="staff" id="staff" role="img" aria-label="Pentagrama na clave de sol com as notas tocadas"></svg>
                     <figcaption class="staff-foot">
-                        <button type="button" class="staff-clear" id="btn-staff-clear" aria-label="Limpar as notas do pentagrama">🧽 Limpar</button>
+                        <button type="button" class="staff-clear" id="btn-staff-clear" aria-label="Limpar as notas do pentagrama e o código delas" title="Limpar o pentagrama e as notas em código">🧽 Limpar</button>
                         <button type="button" class="staff-clear staff-undo" id="btn-staff-undo" aria-label="Apagar a última nota tocada (do pentagrama e do código)" title="Apagar a última nota tocada (do pentagrama e do código)"><svg viewBox="0 0 28 12" aria-hidden="true"><path d="M27 6H2M7 1L2 6l5 5"/></svg></button>
                         <input type="range" class="staff-scroll" id="staff-scroll" min="0" max="0" value="0" step="1" hidden
                             aria-label="Rolar a partitura (a clave, a armadura e o compasso ficam parados)" title="Rolar a partitura — ou arraste a pauta com o dedo">
@@ -184,7 +184,7 @@
                         placeholder="Toque as teclas: as notas aparecem aqui no código, por exemplo 4E[n1/4]; 4F[n1/4]; 4C[n1], 4E[n1], 4G[n1];"></textarea>
                     <div class="music-tools">
                         <button class="btn" id="btn-free-save" type="button" title="Salvar as notas num arquivo .txt">💾 Salvar</button>
-                        <button class="btn" id="btn-free-clear" type="button" title="Apagar as notas da caixinha">🧽 Limpar</button>
+                        <button class="btn" id="btn-free-clear" type="button" title="Apagar as notas da caixinha e do pentagrama">🧽 Limpar</button>
                         <button class="btn" id="btn-free-send" type="button" title="Abrir estas notas no Executar música para tocar e editar">▶ Levar para Executar música</button>
                     </div>
                 </section>
@@ -394,13 +394,13 @@
 
     <div class="confetti" id="confetti" aria-hidden="true"></div>
 
-    <script src="../assets/combobox.js?v=1.077"></script>
-    <script src="sounds.js?v=1.077"></script>
-    <script src="modes.js?v=1.077"></script>
-    <script src="engine.js?v=1.077"></script>
-    <script src="staff.js?v=1.077"></script>
-    <script src="select-icons.js?v=1.077"></script>
-    <script src="music.js?v=1.077"></script>
-    <script src="game.js?v=1.077"></script>
+    <script src="../assets/combobox.js?v=1.078"></script>
+    <script src="sounds.js?v=1.078"></script>
+    <script src="modes.js?v=1.078"></script>
+    <script src="engine.js?v=1.078"></script>
+    <script src="staff.js?v=1.078"></script>
+    <script src="select-icons.js?v=1.078"></script>
+    <script src="music.js?v=1.078"></script>
+    <script src="game.js?v=1.078"></script>
 </body>
 </html>
