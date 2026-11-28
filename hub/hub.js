@@ -27,7 +27,7 @@
 
     // Versão do app (mostrada no rodapé do menu). Para publicar uma nova versão rode
     // "npm run versao": ele atualiza este número, o cache do sw.js e os ?v= dos arquivos.
-    const APP_VERSION = "1.082";
+    const APP_VERSION = "1.083";
     // Abre os jogos com ?v= para o navegador não usar arquivos de uma versão antiga.
     const withVersion = (path) => `${path}${path.includes("?") ? "&" : "?"}v=${APP_VERSION}`;
     $("app-version").innerHTML = `<span class="app-version-label">Versão </span>${APP_VERSION}`;
@@ -69,11 +69,18 @@
     // Ícone SVG do jogo (cai para o texto do campo "icon" se não existir um SVG com esse nome).
     const gameIcon = (game) => icons[game.icon] || escapeHtml(game.icon);
 
+    // Menu lateral: "Nome (complemento)" vira o nome com o complemento embaixo, em letra menor
+    // (o menu não quebra linha e o nome comprido ficava cortado).
+    const menuTitle = (title) => {
+        const m = /^(.+?)\s*\((.+)\)$/.exec(title);
+        return m ? `${escapeHtml(m[1])}<small>${escapeHtml(m[2])}</small>` : escapeHtml(title);
+    };
+
     const renderMenu = () => {
         gameList.innerHTML = games.map((game) => `
             <a class="game-link" href="#${game.id}" data-id="${game.id}" style="--accent:${game.color}" title="${escapeHtml(game.title)}">
                 <span class="game-link-icon game-icon" aria-hidden="true">${gameIcon(game)}</span>
-                <span class="game-link-title">${escapeHtml(game.title)}</span>
+                <span class="game-link-title">${menuTitle(game.title)}</span>
             </a>
         `).join("");
 

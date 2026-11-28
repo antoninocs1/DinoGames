@@ -291,6 +291,9 @@ a {
 }
 
 .app.collapsed .brand-text,
+.game-link-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; line-height: 1.2; }
+.game-link-title small { display: block; font-size: 11.5px; opacity: .72; font-weight: 500; overflow: hidden; text-overflow: ellipsis; }
+
 .app.collapsed .game-link-title,
 .app.collapsed .sidebar-label {
     display: none;
