@@ -2280,13 +2280,17 @@
 
         const start = async () => {
             const my = ++token;
+            layer.classList.remove("demo-end");
             const alive = () => my === token;
-            layer.onclick = null;
+            // Qualquer toque na tela libera o som (regra dos navegadores).
+            layer.onclick = () => sound.ensure();
             sound.ensure();
-            // Opções da demonstração: teclado de 7 notas, pentagrama colorido, som de piano.
-            Object.assign(prefs, { mode: "teclado7", staff: "1", pauta: "auto", teclado: "auto", names: "nome", keys: "cor", meter: "4/4", measures: "1", accidental: "sustenido", timbre: "piano", speed: "1" });
+            sound.enabled = true; // som ligado na demonstração (não é guardado)
+            updateSoundButton();
+            // Opções da demonstração: teclado de 7 notas, pentagrama colorido, som de piano, colcheias com barra.
+            Object.assign(prefs, { beams: "1", mode: "teclado7", staff: "1", pauta: "auto", teclado: "auto", names: "nome", keys: "cor", meter: "4/4", measures: "1", accidental: "sustenido", timbre: "piano", speed: "1" });
             [[ui.staffOpt, "staff"], [ui.pautaOpt, "pauta"], [ui.tecladoOpt, "teclado"], [ui.names, "names"], [ui.keysOpt, "keys"],
-                [ui.meterOpt, "meter"], [ui.measuresOpt, "measures"], [ui.accidental, "accidental"], [ui.timbre, "timbre"], [mu.speed, "speed"]]
+                [ui.meterOpt, "meter"], [ui.measuresOpt, "measures"], [ui.accidental, "accidental"], [ui.timbre, "timbre"], [mu.speed, "speed"], [ui.beamsOpt, "beams"]]
                 .forEach(([el, key]) => { if (el) el.value = prefs[key]; });
             sound.timbre = prefs.timbre;
             setPlay("livre");
@@ -2296,6 +2300,16 @@
             card(`<div class="demo-kicker">No</div><div class="demo-logo">Dino Games</div><div class="demo-kicker">temos…</div>
                 <div class="demo-title">🎹 Piano Mágico</div><div class="demo-sub">Siga o Dino</div>`);
             await sleep(3200); if (!alive()) return;
+            // O navegador ainda não deixou tocar som (ninguém tocou na página): espera um toque.
+            if (sound.ctx?.state !== "running") {
+                layer.insertAdjacentHTML("beforeend", `<div class="demo-tap">🔊 Toque na tela para ligar o som</div>`);
+                await new Promise((resolve) => {
+                    layer.onclick = () => { layer.onclick = null; sound.ensure(); resolve(); };
+                });
+                if (!alive()) return;
+                await sleep(300);
+            }
+            layer.onclick = null;
             layer.hidden = true;
 
             // 2. Tocar livre: "Brilha, brilha, estrelinha" tocada sozinha; as notas aparecem no pentagrama.
@@ -2327,15 +2341,14 @@
             // 4. Final: endereço e Apoie.
             card(`<div class="demo-title">É grátis! 🎉</div>
                 <div class="demo-sub">Sem instalar nada · no celular ou no computador</div>
-                <div class="demo-url">${SITE}</div>
-                <div class="demo-support">💚 Apoie o Dino Games</div>
-                <div class="demo-sub small">Toque para ver de novo</div>`);
-            layer.onclick = start;
+                <a class="demo-url" href="../" target="_top">${SITE}</a>
+                <a class="demo-support" href="../#apoie" target="_top">💚 Apoie o Dino Games</a>
+                <button class="demo-again" type="button">↻ Ver de novo</button>`);
+            layer.classList.add("demo-end");
+            layer.onclick = (e) => { if (e.target.closest(".demo-again")) start(); };
         };
 
-        // O som só pode começar depois de um toque (regra dos navegadores).
-        card(`<div class="demo-title">▶</div><div class="demo-sub">Toque para começar a demonstração</div>
-            <div class="demo-sub small">Comece a gravar a tela antes, se for fazer um vídeo</div>`);
-        layer.onclick = start;
+        // Já começa sozinha (o som entra assim que o navegador deixar).
+        start();
     }
 })();
