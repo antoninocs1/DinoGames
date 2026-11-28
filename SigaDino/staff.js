@@ -775,9 +775,37 @@
                 if (notes.length - 1 === vb) vb++; else setFar(notes[notes.length - 1], true);
                 keyNow = count;
                 prevCol = col;
-                col = { at: {}, x: end + 10 - DX, right: end, extraRight: 0, count: 1, barEl: null };
+                col = { at: {}, x: end + 10 - DX, right: end, extraRight: 0, count: 1, barEl: null, isKey: true };
+                notes[notes.length - 1].colRef = col;
                 afterKey = true;
                 return slot;
+            },
+            /**
+             * Apaga a última coluna (a nota, ou o acorde, das duas pautas) sem redesenhar as
+             * outras: a próxima nota entra no lugar dela. Devolve false se não há nota.
+             */
+            pop() {
+                const lastNote = notes[notes.length - 1];
+                if (!lastNote) return false;
+                const c = lastNote.colRef;
+                while (notes.length && notes[notes.length - 1].colRef === c) {
+                    const n = notes.pop();
+                    clearTimeout(n.off);
+                    n.el.remove();
+                    n.barEl?.remove();
+                    n.extras?.forEach((x) => x.remove());
+                }
+                const last = notes[notes.length - 1];
+                col = last ? last.colRef || null : null;
+                prevCol = null;
+                for (let i = notes.length - 1; i >= 0; i--) if (notes[i].colRef !== col) { prevCol = notes[i].colRef || null; break; }
+                afterKey = !!col?.isKey;
+                if (!col) { endBar?.remove(); endBar = null; }
+                if (vb > notes.length) vb = notes.length;
+                if (va > vb) va = vb;
+                if (goneN > notes.length) goneN = notes.length;
+                if (last) scrollTo(first + notes.length - 1); else applyShift(0);
+                return true;
             },
             /** Pausa (sem som): ocupa uma posição da pauta como uma nota. */
             pushRest(figureName, opts = {}) {
@@ -823,7 +851,7 @@
                     if (scroll) el.classList.add("pop");
                     // Nota que não cabe no compasso (fórmula de compasso): fica marcada em vermelho.
                     if (data.over) el.classList.add("over");
-                    notes.push({ ...data, el, barEl, x, extraRight: drawn.extraRight, rightEdge: drawn.rightEdge, leftEdge: drawn.leftEdge, top: drawn.top, extras: [], key: keyNow });
+                    notes.push({ ...data, el, barEl, x, extraRight: drawn.extraRight, rightEdge: drawn.rightEdge, leftEdge: drawn.leftEdge, top: drawn.top, extras: [], key: keyNow, colRef: col });
                     // Nota nova: desenhada se encosta no trecho desenhado; senão fica escondida até chegar a vez dela.
                     if (notes.length - 1 === vb) vb++; else setFar(notes[notes.length - 1], true);
                     if (barEl) col.barEl = barEl;

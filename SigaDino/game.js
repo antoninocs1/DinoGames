@@ -1150,7 +1150,7 @@
     const freeGrand = () => isFree() && !isMusic() && prefs.pauta === "dupla";
     /**
      * Notas do Tocar livre desenhadas no pentagrama, na ordem: o ⟵ apaga a última (nota ou
-     * acorde) redesenhando as outras. Se o pentagrama foi limpo ou redesenhado por outro
+     * acorde) sem mexer nas outras. Se o pentagrama foi limpo ou redesenhado por outro
      * motivo (trocou o compasso, a pauta…), a lista antiga não vale mais e recomeça.
      */
     let freeLog = [];
@@ -1180,13 +1180,7 @@
             ({ freeAt, freeFill, freeMeasure, freeBar, freeFit } = freeLog[k].snap);
             freeLog = freeLog.slice(0, k);
             lastFreeAt = lastChordAt = 0;
-            staff.clear();
-            freeLog.forEach((e, n) => {
-                e.slot = staff.push(e.i, e.figure, 0, e.chord, { hand: e.hand, at: e.at, dotted: e.dots, bar: e.bar, scroll: n === freeLog.length - 1 });
-                staff.done(e.slot);
-                if (e.measure) staff.measureNumber(e.slot, e.measure);
-            });
-            staff.syncScroll();
+            staff.pop(); // só a última coluna some; as outras notas ficam como estão
             undone = true;
         } else freeLog = [];
         // No código: tira a última nota (ou acorde), do ";" anterior até o último ";".
