@@ -14,6 +14,7 @@
         car: svg('<path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/>'),
 
         domino: svg('<rect width="10" height="18" x="3" y="3" rx="2" transform="rotate(-12 8 12)"/><path d="M4.4 12.9 12 11.3"/><circle cx="7.4" cy="8" r=".9" fill="currentColor"/><circle cx="9.6" cy="15.6" r=".9" fill="currentColor"/><path d="M15 6.5h4a2 2 0 0 1 2 2V19a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2"/><circle cx="17" cy="10" r=".9" fill="currentColor"/>'),
+        cards: svg('<rect width="11" height="15" x="2.5" y="5" rx="1.6" transform="rotate(-12 8 12.5)"/><rect width="11" height="15" x="10.5" y="4" rx="1.6"/><path d="M16 9.2c-.8-1-2.4-.5-2.1.9.2 1 2.1 2.4 2.1 2.4s1.9-1.4 2.1-2.4c.3-1.4-1.3-1.9-2.1-.9z" fill="currentColor"/>'),
         simon: svg('<circle cx="12" cy="12" r="10"/><path d="M12 2v6"/><path d="M12 16v6"/><path d="M2 12h6"/><path d="M16 12h6"/><circle cx="12" cy="12" r="3"/>'),
         dotsboxes: svg('<path d="M4 4h8v8H4z"/><path d="M12 4h8"/><path d="M20 12v8"/><circle cx="4" cy="20" r=".6" fill="currentColor"/><circle cx="12" cy="20" r=".6" fill="currentColor"/><circle cx="12" cy="12" r=".6" fill="currentColor"/>'),
         chomp: svg('<path d="M20 7.5A9 9 0 1 0 20 16.5L12 12Z"/><path d="M7 5.5 8 3l1.6 2.2"/><circle cx="10" cy="8" r=".9" fill="currentColor"/><circle cx="21" cy="12" r=".6" fill="currentColor"/>'),
