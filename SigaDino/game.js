@@ -582,7 +582,8 @@
     const levelName = () => ui.level.options[ui.level.selectedIndex]?.text || "";
 
     // ---------- Desenho ----------
-    const build = () => {
+    /** keepStaff: só o teclado muda (virou o celular) — a partitura fica como está. */
+    const build = ({ keepStaff = false } = {}) => {
         const lookName = LOOKS[mode.look] ? mode.look : "anel";
         const look = LOOKS[lookName](mode);
         const pads = look.pads.map(({ shape, label: text }, i) => {
@@ -621,7 +622,7 @@
         ui.fieldNames.hidden = !mode.pads.some((p) => p.letter);
         ui.legend.hidden = mode.look !== "teclado";
         ui.device.classList.toggle("piano-keys", pianoKeys());
-        setupStaff();
+        if (!keepStaff) setupStaff();
         hub.el.addEventListener("click", hubAction);
         hub.el.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); hubAction(); } });
         if (phase === "paused") setHubText("PAUSA");
@@ -637,7 +638,7 @@
         // Celular deitado: a pauta só aparece depois do 1º desenho; com a altura certa dela,
         // o teclado é desenhado de novo na proporção da área que sobra.
         const fill = mode.look === "teclado" ? fillAr() : null;
-        if (fill && !rebuilding && Math.abs(fill - (usedFill || 0)) > 0.05) { rebuilding = true; build(); rebuilding = false; }
+        if (fill && !rebuilding && Math.abs(fill - (usedFill || 0)) > 0.05) { rebuilding = true; build({ keepStaff: true }); rebuilding = false; }
     };
 
     /**
@@ -742,7 +743,7 @@
             staff.refit();
             const fill = fillAr();
             // Deitado (ou acabou de deitar/levantar): o teclado é redesenhado na nova proporção.
-            if (mode.look === "teclado" && (fill || lastFill) && Math.abs((fill || 0) - (lastFill || 0)) > 0.05) { lastFill = fill; build(); }
+            if (mode.look === "teclado" && (fill || lastFill) && Math.abs((fill || 0) - (lastFill || 0)) > 0.05) { lastFill = fill; build({ keepStaff: true }); }
             else fitKeyboard(false);
         }, 150);
     });
