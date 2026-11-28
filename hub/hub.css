@@ -406,6 +406,28 @@ a {
     color: var(--text-dim);
 }
 
+/* Convite discreto para a página "Nos apoie". */
+.home-support {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 10px;
+    padding: 5px 14px;
+    border: 1px solid color-mix(in srgb, #f43f5e 45%, transparent);
+    border-radius: 999px;
+    color: var(--text-dim);
+    font-size: 0.88rem;
+    text-decoration: none;
+    transition: background 0.15s, color 0.15s;
+}
+.home-support:hover,
+.home-support:focus-visible {
+    background: color-mix(in srgb, #f43f5e 14%, transparent);
+    color: var(--text);
+}
+.home-support [data-icon] { color: #f43f5e; display: inline-flex; }
+.home-support svg { width: 15px; height: 15px; }
+
 .cards {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));

@@ -71,6 +71,7 @@ body.kb-wide .kb-scroll .device[data-look="teclado"] { flex: 0 0 auto; width: va
 .kb-hint { flex: 1; text-align: center; font-size: 12px; color: var(--muted); }
 .kb-pan:not([hidden]) + .kb-hint { display: none; }
 .opts-toggle { display: none; }
+.opts-chev { display: none; }
 .opts-sum { font-weight: 500; color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* ---------- Aparelho (SVG) ---------- */
@@ -195,6 +196,10 @@ body.kb-wide .kb-scroll .device[data-look="teclado"] { flex: 0 0 auto; width: va
 .staff-clear:hover { background: #ffffff1f; color: inherit; }
 .staff-clear:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 body.free-play .staff-clear { display: inline-block; }
+/* Apagar a última nota (seta longa para a esquerda, como o backspace). */
+.staff-undo { padding: 2px 10px; line-height: 0; }
+.staff-undo svg { width: 26px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; vertical-align: middle; }
+.staff-undo:disabled { opacity: .35; cursor: default; }
 
 /* Com pentagrama: pauta + teclado precisam caber juntos na altura da tela. */
 body.with-staff .device[data-look="teclado"] { width: min(100%, calc(490px * var(--ar, 1.557)), calc((100vh - 170px) / (1 / var(--ar, 1.557) + var(--sh, .229)))); }
@@ -347,6 +352,9 @@ body.paused .device { opacity: .55; filter: grayscale(.4); transition: opacity .
     .opts-toggle { display: flex; align-items: baseline; gap: 6px; width: 100%; max-width: 100%; justify-content: flex-start; padding: 9px 12px; font-size: 14px; }
     body:not(.opts-open) .settings { display: none; }
     .opts-open .opts-sum { display: none; }
+    .opts-chev { display: block; margin-left: auto; align-self: center; flex: 0 0 auto; width: 20px; height: 20px; padding: 2px; border-radius: 6px; background: rgba(255,255,255,.08);
+        fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s; }
+    .opts-open .opts-chev { transform: rotate(180deg); }
     .app { padding: 8px 8px 14px; gap: 8px; }
     .staff-foot { flex-wrap: wrap; }
     .free-notes .music-tools .btn { flex: 1 1 auto; }

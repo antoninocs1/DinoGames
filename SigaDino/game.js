@@ -158,17 +158,38 @@
             const t = ctx.currentTime + this.LEAD;
             const src = ctx.createBufferSource();
             src.buffer = buffer;
-            src.playbackRate.value = freq * Math.pow(2, opt.octave || 0) / opt.base;
+            const rate = freq * Math.pow(2, opt.octave || 0) / opt.base;
+            src.playbackRate.value = rate;
+            if (opt.loop) {
+                // Sopro contínuo: repete o trecho firme da nota enquanto ela durar.
+                src.loop = true;
+                [src.loopStart, src.loopEnd] = opt.loop;
+            }
             const g = ctx.createGain();
             g.gain.value = 0.55;
             src.connect(g).connect(this.out);
             src.start(t);
+            const end = t + Math.max(0.12, seconds);
+            const stopAt = opt.ring ? t + buffer.duration / rate : end + 0.06;
+            if (opt.vib) {
+                // Vibrato ao vivo, na mesma velocidade em qualquer nota; entra devagar.
+                const { cents, rate: hz, delay = 0.3, grow = 0.5 } = opt.vib;
+                const lfo = ctx.createOscillator();
+                const depth = ctx.createGain();
+                lfo.frequency.value = hz;
+                const amount = rate * (Math.pow(2, cents / 1200) - 1);
+                depth.gain.setValueAtTime(0, t);
+                depth.gain.setValueAtTime(0, t + delay);
+                depth.gain.linearRampToValueAtTime(amount, t + delay + grow);
+                lfo.connect(depth).connect(src.playbackRate);
+                lfo.start(t);
+                lfo.stop(stopAt + 0.05);
+            }
             if (!opt.ring) {
                 // Tom contínuo: corta suavemente quando a luz apaga.
-                const end = t + Math.max(0.12, seconds);
                 g.gain.setValueAtTime(0.55, end - 0.05);
                 g.gain.exponentialRampToValueAtTime(0.0001, end + 0.04);
-                src.stop(end + 0.06);
+                src.stop(stopAt);
             }
             return true;
         },
@@ -481,7 +502,7 @@
         btnStart: $("btn-start"), btnReplay: $("btn-replay"), btnPause: $("btn-pause"), btnSound: $("btn-sound"),
         scoreNow: $("score-now"), scoreBest: $("score-best"), recordInfo: $("record-info"),
         keys: $("keys"), confetti: $("confetti"),
-        staffOpt: $("staff-opt"), fieldStaff: $("field-staff"), beamsOpt: $("beams-opt"), fieldBeams: $("field-beams"), measuresOpt: $("measures-opt"), fieldMeasures: $("field-measures"), scrollOpt: $("scroll-opt"), fieldScroll: $("field-scroll"), staffScroll: $("staff-scroll"), keysOpt: $("keys-opt"), fieldKeys: $("field-keys"), meterOpt: $("meter-opt"), fieldMeter: $("field-meter"), pautaOpt: $("pauta-opt"), fieldPauta: $("field-pauta"), tecladoOpt: $("teclado-opt"), fieldTeclado: $("field-teclado"), staffBox: $("staff-box"), staffFigure: $("staff-figure"), btnStaffClear: $("btn-staff-clear"),
+        staffOpt: $("staff-opt"), fieldStaff: $("field-staff"), beamsOpt: $("beams-opt"), fieldBeams: $("field-beams"), measuresOpt: $("measures-opt"), fieldMeasures: $("field-measures"), scrollOpt: $("scroll-opt"), fieldScroll: $("field-scroll"), staffScroll: $("staff-scroll"), keysOpt: $("keys-opt"), fieldKeys: $("field-keys"), meterOpt: $("meter-opt"), fieldMeter: $("field-meter"), pautaOpt: $("pauta-opt"), fieldPauta: $("field-pauta"), tecladoOpt: $("teclado-opt"), fieldTeclado: $("field-teclado"), staffBox: $("staff-box"), staffFigure: $("staff-figure"), btnStaffClear: $("btn-staff-clear"), btnStaffUndo: $("btn-staff-undo"),
     };
     const staff = window.SigaDinoStaff.createStaff($("staff"));
     const kb = { scroll: $("kb-scroll"), nav: $("kb-nav"), pan: $("kb-pan"), range: $("kb-range"), left: $("kb-left"), right: $("kb-right"),
@@ -1127,6 +1148,59 @@
     };
     /** Pauta dupla no Tocar livre: só quando escolhida na opção Pauta ("Sol e Fá"). */
     const freeGrand = () => isFree() && !isMusic() && prefs.pauta === "dupla";
+    /**
+     * Notas do Tocar livre desenhadas no pentagrama, na ordem: o ⟵ apaga a última (nota ou
+     * acorde) redesenhando as outras. Se o pentagrama foi limpo ou redesenhado por outro
+     * motivo (trocou o compasso, a pauta…), a lista antiga não vale mais e recomeça.
+     */
+    let freeLog = [];
+    const logFree = (entry) => {
+        const last = freeLog[freeLog.length - 1];
+        if (last && entry.slot !== last.slot && entry.slot !== last.slot + 1) freeLog = [];
+        freeLog.push(entry);
+        // Guarda só as últimas notas (o bastante para ir apagando uma a uma).
+        if (freeLog.length > 800) {
+            let k = freeLog.length - 600;
+            while (k < freeLog.length && freeLog[k].at === freeLog[k - 1].at) k++;
+            freeLog = freeLog.slice(k);
+        }
+        renderUndo();
+    };
+    const renderUndo = () => {
+        ui.btnStaffUndo.disabled = !freeLog.length && !/;\s*$/.test(tr.text.value);
+    };
+    const undoFree = () => {
+        if (!isFree() || isMusic() || practice) return;
+        let undone = false;
+        const last = freeLog[freeLog.length - 1];
+        if (last && staff.length === last.slot + 1) {
+            // Tira a última coluna (a nota, ou o acorde inteiro) e volta o compasso para antes dela.
+            let k = freeLog.length - 1;
+            while (k > 0 && freeLog[k - 1].at === last.at) k--;
+            ({ freeAt, freeFill, freeMeasure, freeBar, freeFit } = freeLog[k].snap);
+            freeLog = freeLog.slice(0, k);
+            lastFreeAt = lastChordAt = 0;
+            staff.clear();
+            freeLog.forEach((e, n) => {
+                e.slot = staff.push(e.i, e.figure, 0, e.chord, { hand: e.hand, at: e.at, dotted: e.dots, bar: e.bar, scroll: n === freeLog.length - 1 });
+                staff.done(e.slot);
+                if (e.measure) staff.measureNumber(e.slot, e.measure);
+            });
+            staff.syncScroll();
+            undone = true;
+        } else freeLog = [];
+        // No código: tira a última nota (ou acorde), do ";" anterior até o último ";".
+        const text = tr.text.value.replace(/\s+$/, "");
+        if (text.endsWith(";")) {
+            const cut = text.slice(0, -1).lastIndexOf(";");
+            replaceText(tr.text, cut < 0 ? "" : text.slice(0, cut + 1));
+            tr.text.scrollTop = tr.text.scrollHeight;
+            renderFree();
+            undone = true;
+        }
+        renderUndo();
+        if (undone) setStatus("Última nota apagada. ⟵", "turn");
+    };
     /** Tocar livre: acende e toca; no visor aparece a nota (se o nome for curto). */
     const playFree = (i, source = "") => {
         if (practice) { practicePress(i); return; } // praticando: a tecla é a resposta
@@ -1136,6 +1210,7 @@
         // Acorde só quando outra tecla/dedo bate quase junto com a anterior, que ainda está
         // apertada. Escala rápida ou glissando (o mesmo dedo arrastando) seguem nota a nota.
         const now = performance.now();
+        const snap = { freeAt, freeFill, freeMeasure, freeBar, freeFit }; // para o ⟵ (apagar a última nota)
         const gapMs = lastFreeAt ? now - lastFreeAt : 2000;
         const chord = gapMs < CHORD_MS && now - chordStart < 120
             && source && lastSource && source !== lastSource && held.has(lastSource);
@@ -1167,10 +1242,13 @@
             const slot = staff.push(i, freeFit.figure, 420, chord, { hand, at: freeAt, dotted: freeFit.dots, bar: newBar });
             staff.done(slot);
             // Com compasso: o número de cada compasso no pé da pauta.
+            let measure = 0;
             if (!chord && freeMeterText() && !isMusic() && prefs.measures !== "0" && (newBar || staff.length === 1)) {
                 freeMeasure = newBar ? freeMeasure + 1 : 1;
                 staff.measureNumber(slot, freeMeasure);
+                measure = freeMeasure;
             }
+            if (!isMusic()) logFree({ i, figure: freeFit.figure, dots: freeFit.dots, chord, hand, at: freeAt, bar: newBar, slot, measure, snap });
         }
         if (!isMusic()) transcribe(i, freeFit, chord, sinceChord, newBar);
         const pad = mode.pads[i];
@@ -1912,6 +1990,7 @@
         const empty = !tr.text.value.trim();
         tr.save.disabled = tr.clear.disabled = tr.send.disabled = empty;
         storage.set(FREE_KEY, { text: tr.text.value, oct: 4 });
+        renderUndo();
     };
     tr.text.addEventListener("input", renderFree);
     /**
@@ -2051,7 +2130,10 @@
         lastChordAt = 0;
         freeFill = 0;
         freeBar = false;
+        freeLog = [];
+        renderUndo();
     });
+    ui.btnStaffUndo.addEventListener("click", undoFree);
     ui.btnPause.addEventListener("click", togglePause);
 
     const updateSoundButton = () => {

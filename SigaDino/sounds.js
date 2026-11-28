@@ -22,6 +22,12 @@
                false = corta quando a luz apaga (tom contínuo)
      octave    opcional: toca N oitavas abaixo (-1) ou acima (1) dos botões
                (o guqin é grave: soa uma oitava abaixo)
+     vib       opcional: vibrato feito ao vivo { cents, rate (Hz), delay (s) até
+               começar, grow (s) até chegar ao máximo } — com a mesma
+               velocidade em todas as notas (gravado no arquivo, ele
+               aceleraria nas notas agudas)
+     loop      opcional: [início, fim] em segundos do trecho que se repete
+               enquanto a nota dura (sopro contínuo, como a flauta)
      tones4    opcional: frequências próprias para o modo de 4 cores
                (ordem dos botões: verde, vermelho, azul, amarelo)
 
@@ -50,10 +56,10 @@
         xilofone:   { title: "Xilofone", icon: "xylophone",   type: "sample", file: "sounds/xilofone.wav",   base: 523.25, ring: true },
         caixinha:   { title: "Caixinha de música", icon: "gift", type: "sample", file: "sounds/caixinha.wav", base: 523.25, ring: true },
         // Instrumentos chineses: cordas dedilhadas com o vibrato da mão esquerda, e a flauta de bambu.
-        guzheng:    { title: "Guzheng (cítara chinesa)", icon: "zither", type: "sample", file: "sounds/guzheng.wav", base: 392, ring: true },
-        guqin:      { title: "Guqin (cítara de 7 cordas)", icon: "guqin", type: "sample", file: "sounds/guqin.wav", base: 196, ring: true, octave: -1 },
-        flauta:     { title: "Flauta de bambu (dizi)", icon: "flute", type: "sample", file: "sounds/flauta.wav", base: 440, ring: false },
+        guzheng:    { title: "Guzheng (cítara chinesa)", icon: "zither", type: "sample", file: "sounds/guzheng.wav", base: 392, ring: true, vib: { cents: 9, rate: 5, delay: 0.45, grow: 0.6 } },
+        guqin:      { title: "Guqin (cítara de 7 cordas)", icon: "guqin", type: "sample", file: "sounds/guqin.wav", base: 196, ring: true, octave: -1, vib: { cents: 6, rate: 3.5, delay: 0.7, grow: 0.9 } },
+        flauta:     { title: "Flauta de bambu (dizi)", icon: "flute", type: "sample", file: "sounds/flauta.wav", base: 440, ring: false, loop: [0.8, 2.8], vib: { cents: 10, rate: 5.5, delay: 0.3, grow: 0.5 } },
         // Flauta transversal de metal, a da orquestra: som puro e redondo.
-        flautaOrq:  { title: "Flauta (orquestra)", icon: "flute", type: "sample", file: "sounds/flauta-orquestra.wav", base: 523.25, ring: false },
+        flautaOrq:  { title: "Flauta (orquestra)", icon: "flute", type: "sample", file: "sounds/flauta-orquestra.wav", base: 523.5, ring: false, loop: [0.8, 2.8], vib: { cents: 8, rate: 5, delay: 0.35, grow: 0.5 } },
     };
 })();

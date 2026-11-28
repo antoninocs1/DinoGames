@@ -186,6 +186,7 @@
         let first = 0;           // posição da 1ª nota ainda guardada (as anteriores já foram apagadas)
         let lead = false;
         let endBar = null;       // barra dupla do fim da música
+        let endBarX = 0;         // borda direita dela (a nota seguinte vem depois)
         let x0 = X0;             // x da 1ª nota (mais à direita com a fórmula de compasso)
         let meter = "";          // fórmula de compasso desenhada depois da clave ("4/4")
         let keyCount = 0;        // armadura: sustenidos (+) ou bemóis (−) depois da clave
@@ -347,6 +348,7 @@
             const wing = fig.breve ? 6 : 0; // as barrinhas da breve
             const minX = x - edge.half - wing + Math.min(0, ...items.map((it) => it.side * shiftX));
             let maxX = x + edge.half + wing + Math.max(0, ...items.map((it) => it.side * shiftX));
+            const headRight = maxX; // borda direita das cabeças (o ponto de aumento fica logo depois)
             const parts = [];
             let stemInfo = null;
             // Linhas suplementares: Dó de baixo (0), Lá de baixo (-2)… e Lá/Si/… de cima (12, 14).
@@ -373,15 +375,16 @@
                 }
             }
             items.forEach((it) => parts.push(headSvg(it.pad, it.step, it.acc, x + it.side * shiftX, cl.y(it.step), figureName, size, it.spelled)));
-            // Ponto de aumento (1 ou 2): à direita, no espaço (nota de linha sobe meio espaço).
+            // Ponto de aumento (1 ou 2): logo à direita da cabeça, no espaço (nota de linha sobe
+            // meio espaço). Fica colado na cabeça mesmo com bandeirola (ela está lá em cima, na haste).
             const dots = Number(dotted) || 0;
             if (dots) {
-                const dx = maxX + 4;
+                const dx = headRight + 3.5;
                 for (let d = 0; d < dots; d++) items.forEach((it) => {
                     const dy = it.step % 2 === 0 ? -SP / 2 : 0;
                     parts.push(`<circle class="dot" cx="${f(dx + d * 5)}" cy="${f(cl.y(it.step) + dy)}" r="2" fill="${INK}"/>`);
                 });
-                maxX = dx + (dots - 1) * 5 + 2;
+                maxX = Math.max(maxX, dx + (dots - 1) * 5 + 2);
             }
             // Acidentes: de cima para baixo, cada um na 1ª coluna (da direita) onde não esbarra em outro.
             const cols = [];
@@ -738,9 +741,13 @@
                     return col.x;
                 }
                 if (col && at != null && at === col.at) { col.count++; return col.x; }
-                const x = col ? col.x + DX + col.extraRight + extraLeft + (bar ? BAR_GAP : 0) : x0 + extraLeft;
+                let x = col ? col.x + DX + col.extraRight + extraLeft + (bar ? BAR_GAP : 0) : x0 + extraLeft;
+                // Depois da barra dupla do fim (tocando depois da música): a nota vem depois dela, nunca em cima.
+                if (endBar) x = Math.max(x, endBarX + 18 + extraLeft);
                 prevCol = col;
                 col = { at, x, right: -Infinity, extraRight: 0, count: 1, barEl: null, noBar: afterKey };
+                // 1ª coluna depois da barra do fim: ela já separa, sem outra barra de compasso.
+                col.afterEnd = !!endBar && !!prevCol && prevCol.x < endBarX;
                 afterKey = false;
                 return x;
             },
@@ -785,7 +792,7 @@
                 const last = notes[notes.length - 1];
                 // Barra de compasso: no meio entre a coluna anterior e esta (com o ♯/♭ dela).
                 // Na pauta dupla ela atravessa as duas pautas, uma vez por coluna.
-                let barX = prevCol && data.bar ? f((prevCol.right + drawn.leftEdge) / 2) : null;
+                let barX = prevCol && data.bar && !col.afterEnd ? f((prevCol.right + drawn.leftEdge) / 2) : null;
                 if (barX != null && col.barEl && !grow) {
                     barX = Math.min(barX, Number(col.barEl.getAttribute("x1")));
                     col.barEl.setAttribute("x1", barX); col.barEl.setAttribute("x2", barX);
@@ -938,6 +945,7 @@
                 const last = notes[notes.length - 1];
                 if (!last) return;
                 const bx = f((col ? col.right : last.rightEdge) + 12);
+                endBarX = Number(bx) + 6.6;
                 const yEnd = grand ? BASS_BOTTOM : BOTTOM;
                 layer.insertAdjacentHTML("beforeend", `<g class="end-bar"><line class="bar" x1="${bx}" x2="${bx}" y1="0" y2="${yEnd}"/>` +
                     `<rect x="${f(bx + 3)}" y="0" width="3.6" height="${yEnd}" fill="${INK}"/></g>`);

@@ -179,11 +179,10 @@ const semis = (s) => Math.pow(2, s / 12);
 // apertando a corda do outro lado da ponte (róu xián).
 // ---------------------------------------------------------------------
 const guzheng = (f0) => {
-    const dry = pluck(f0, 2.6, { bright: 0.85, damp: 0.9975, tone: 0.42 });
-    const buf = warp(dry, (t) => {
-        const amount = Math.min(1, Math.max(0, (t - 0.35) / 0.4)); // o vibrato entra devagar
-        return semis(0.32 * amount * Math.sin(2 * Math.PI * 5.2 * t));
-    });
+    // Sem vibrato no arquivo: o jogo aplica o vibrato ao vivo (opção "vib" em
+    // SigaDino/sounds.js), com a mesma velocidade em todas as notas. Gravado no
+    // arquivo, ele acelerava junto com a altura e tremia demais nas notas agudas.
+    const buf = pluck(f0, 2.6, { bright: 0.85, damp: 0.9975, tone: 0.42 });
     // Um "tlin" metálico bem curto da unha na corda.
     for (let i = 0; i < seconds(0.02); i++) buf[i] += rand() * 0.18 * (1 - i / seconds(0.02));
     return edges(buf, 0.001, 0.25);
@@ -192,14 +191,13 @@ const guzheng = (f0) => {
 // ---------------------------------------------------------------------
 // Guqin: cítara de 7 cordas de seda, tocada com a ponta do dedo — som
 // grave, escuro e longo, com um leve deslize subindo até a nota no
-// começo e um vibrato lento e discreto (yín).
+// começo (o vibrato lento e discreto, yín, é aplicado ao vivo pelo jogo).
 // ---------------------------------------------------------------------
 const guqin = (f0) => {
     const dry = pluck(f0, 3.4, { bright: 0.3, damp: 0.9985, tone: 0.62 });
     const buf = warp(dry, (t) => {
-        const slide = -0.45 * Math.exp(-t / 0.06);                  // chega na nota deslizando
-        const amount = Math.min(1, Math.max(0, (t - 0.6) / 0.8));
-        return semis(slide + 0.18 * amount * Math.sin(2 * Math.PI * 3.4 * t));
+        // Chega na nota deslizando (o vibrato lento entra ao vivo, no jogo).
+        return semis(-0.25 * Math.exp(-t / 0.05));
     });
     // Corpo de madeira: realça um pouco o grave (média com o passado).
     let low = 0;
@@ -208,48 +206,60 @@ const guqin = (f0) => {
 };
 
 // ---------------------------------------------------------------------
-// Flauta soprada (tubo aberto): seno com poucos harmônicos, sopro de ar,
-// entrada macia e vibrato que aparece depois de um instante. Longa (o
-// jogo corta quando a luz apaga).
+// Flauta soprada (tubo aberto): seno com poucos harmônicos, sopro de ar e
+// entrada macia. SEM vibrato no arquivo: o jogo faz o vibrato ao vivo (com a
+// mesma velocidade em todas as notas) e repete em loop o trecho firme da
+// nota (LOOP), para a flauta sustentar o tempo que a nota pedir.
 //   parts    [múltiplo, volume] dos harmônicos
 //   breath   quanto de sopro (ruído) fica durante a nota
-//   vib      profundidade do vibrato (fração da frequência) e rate (Hz)
+//   chiff    sopro mais forte só no começo da nota
 //   buzz     zumbido da membrana do dizi (0 = sem membrana)
 // ---------------------------------------------------------------------
-const blown = (f0, { parts, breath, chiff, attack, vib, rate, buzz = 0 }) => {
-    const buf = new Float32Array(seconds(3.4));
-    let phase = 0, noise = 0, band = 0;
+const LOOP = { start: 0.8, end: 2.8 }; // segundos; igual a loopStart/loopEnd em SigaDino/sounds.js
+const blown = (f0, { parts, breath, chiff, attack, buzz = 0, air = 0.4 }) => {
+    const buf = new Float32Array(seconds(LOOP.end + 0.2));
+    let noise = 0, band = 0;
     for (let i = 0; i < buf.length; i++) {
         const t = i / RATE;
-        const grow = Math.min(1, Math.max(0, (t - 0.3) / 0.5));
-        const wob = Math.sin(2 * Math.PI * rate * t);
-        phase += 2 * Math.PI * f0 * (1 + grow * vib * wob) / RATE;
+        const phase = 2 * Math.PI * f0 * t;
         let s = 0;
         for (const [m, v] of parts) s += v * Math.sin(m * phase);
-        // Membrana (dizi): a onda "raspa" — corta um pouco os picos, criando harmônicos ásperos.
-        if (buzz) s = (1 - buzz) * s + buzz * Math.tanh(3 * s);
-        noise = noise * 0.75 + rand() * 0.25;
-        band = band * 0.6 + noise * 0.4;
-        const air = band * (breath + chiff * Math.exp(-t / 0.05));
-        // Na flauta de orquestra o vibrato também mexe no volume.
-        const env = Math.min(1, t / attack) * (1 + grow * 0.06 * wob);
-        buf[i] = env * s + air;
+        // Membrana (dizi): corta um pouco os picos, criando um leve zumbido.
+        if (buzz) s = (1 - buzz) * s + buzz * Math.tanh(2 * s);
+        // Sopro: ruído bem filtrado (grave e macio, sem chiado agudo).
+        noise = noise * 0.85 + rand() * 0.15;
+        band = band * (1 - air) + noise * air;
+        const wind = band * (breath + chiff * Math.exp(-t / 0.06));
+        buf[i] = Math.min(1, t / attack) * s + wind;
+    }
+    // Emenda do loop sem estalo: o fim do trecho vira, aos poucos, o que vem logo
+    // antes do começo dele (quando o jogo volta ao começo, a onda continua igual).
+    const a = seconds(LOOP.start), b = seconds(LOOP.end), x = seconds(0.15);
+    for (let j = 0; j < x; j++) {
+        const w = j / x;
+        buf[b - x + j] = buf[b - x + j] * (1 - w) + buf[a - x + j] * w;
     }
     return edges(buf, 0.002, 0.08);
 };
+/** Ajusta a frequência para o trecho do loop ter um número inteiro de ciclos (emenda em fase). */
+const loopTune = (f0) => {
+    const len = seconds(LOOP.end) - seconds(LOOP.start);
+    return Math.round(len * f0 / RATE) * RATE / len;
+};
 
-// Flauta de bambu (dizi): mais áspera e "zumbida" (membrana), sopro forte,
-// vibrato mais rápido.
-const dizi = (f0) => blown(f0, {
-    parts: [[1, 1], [2, 0.5], [3, 0.38], [4, 0.2], [5, 0.16], [6, 0.08], [7, 0.06]],
-    breath: 0.2, chiff: 0.6, attack: 0.04, vib: 0.009, rate: 6, buzz: 0.45,
+// Flauta de bambu (dizi): mais viva que a de orquestra, com um zumbido leve
+// da membrana e mais sopro — mas sem os harmônicos agudos que a deixavam
+// esganiçada.
+const dizi = (f0) => blown(loopTune(f0), {
+    parts: [[1, 1], [2, 0.32], [3, 0.16], [4, 0.06], [5, 0.03]],
+    breath: 0.06, chiff: 0.35, attack: 0.05, buzz: 0.18, air: 0.3,
 });
 
 // Flauta transversal de orquestra (metal): som puro e redondo, quase só a
-// fundamental, sopro discreto, entrada macia e vibrato amplo e calmo.
-const flautaOrquestra = (f0) => blown(f0, {
-    parts: [[1, 1], [2, 0.22], [3, 0.07], [4, 0.025]],
-    breath: 0.06, chiff: 0.22, attack: 0.08, vib: 0.006, rate: 5,
+// fundamental, sopro discreto e entrada macia.
+const flautaOrquestra = (f0) => blown(loopTune(f0), {
+    parts: [[1, 1], [2, 0.14], [3, 0.04]],
+    breath: 0.025, chiff: 0.12, attack: 0.09, air: 0.2,
 });
 
 fs.mkdirSync(OUT, { recursive: true });

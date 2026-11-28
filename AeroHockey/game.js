@@ -19,7 +19,7 @@
     const WORLD_W = 1280, WORLD_H = 720;
     const FIELD_LEFT = 60, FIELD_RIGHT = WORLD_W - 60, FIELD_TOP = 60, FIELD_BOTTOM = WORLD_H - 60; // y para baixo
     const GOAL_HALF = 100, GOAL_TOP = WORLD_H / 2 - GOAL_HALF, GOAL_BOTTOM = WORLD_H / 2 + GOAL_HALF;
-    const PUCK_RADIUS = 16, PADDLE_RADIUS = 40;
+    const PUCK_RADIUS = 16;
     const PADDLE_SPEED = 720, PUCK_MAX_SPEED = 1500, PUCK_FRICTION = 0.55, RESTITUTION = 1.0;
     const MIN_EXIT_SPEED = 90, BOOST_FACTOR = 1.9;
     const HAND_SPEED = 2600;   // mouse/dedo: o rebatedor persegue a mão até esta velocidade (não atravessa o disco)
@@ -35,14 +35,14 @@
         set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* indisponível */ } },
     };
     const PREFS_KEY = "dinogames-aerohockey-prefs", REC_KEY = "dinogames-aerohockey-records", SOUND_KEY = "dinogames-aerohockey-sound";
-    const prefs = Object.assign({ players: "cpu", level: "normal", goal: "7", speed: "1" }, storage.get(PREFS_KEY) || {});
+    const prefs = Object.assign({ players: "cpu", level: "normal", goal: "7", speed: "1", paddle: "40" }, storage.get(PREFS_KEY) || {});
     const records = Object.assign({}, storage.get(REC_KEY) || {}); // { facil: { win, lose }, … }
 
     const ui = {
         canvas: $("board"), frame: $("frame"), area: $("area"), overlay: $("overlay"),
         ovIcon: $("ov-icon"), ovTitle: $("ov-title"), ovText: $("ov-text"), ovPlay: $("ov-play"),
         status: $("status"), play: $("btn-play"), pause: $("btn-pause"), sound: $("btn-sound"), records: $("records"),
-        players: $("opt-players"), level: $("opt-level"), fieldLevel: $("field-level"), goal: $("opt-goal"), speed: $("opt-speed"),
+        players: $("opt-players"), level: $("opt-level"), fieldLevel: $("field-level"), goal: $("opt-goal"), speed: $("opt-speed"), paddle: $("opt-paddle"),
         score: [$("score0"), $("score1")], name1: $("name1"), keys0: $("keys0"), keys1: $("keys1"), avatar1: $("avatar1"),
     };
     const ctx = ui.canvas.getContext("2d");
@@ -88,12 +88,17 @@
     const score = [0, 0];
     let phase = "menu";      // menu | play | goal | pause | over
     let goalTimer = 0, goalBy = -1, flash = 0;
+    // Disco entrando no gol: segue até o fundo da abertura e "cai" (some diminuindo).
+    const sink = { t: 0, on: false, done: false };
+    const GOAL_ANIM = 0.45; // segundos até o disco sumir no gol
     let lastHitSound = 0;
     const keys = new Set();
 
     const vsCpu = () => prefs.players === "cpu";
     const target = () => Number(prefs.goal) || 0;
     const speedK = () => Number(prefs.speed) || 1;
+    /** Raio dos rebatedores (opção Rebatedor): 40 no original; maior defende mais e bate mais fácil. */
+    const padR = () => Number(prefs.paddle) || 40;
 
     /** Disco no centro (ou, depois de um gol, no lado de quem sofreu); rebatedores na frente do gol. */
     const resetAll = (serveTo = -1) => {
@@ -101,8 +106,8 @@
         puck.p.y = WORLD_H / 2;
         puck.v.x = puck.v.y = 0;
         puck.trail.length = 0;
-        pads[0].p.x = FIELD_LEFT + PADDLE_RADIUS + 80; pads[0].p.y = WORLD_H / 2;
-        pads[1].p.x = FIELD_RIGHT - PADDLE_RADIUS - 80; pads[1].p.y = WORLD_H / 2;
+        pads[0].p.x = FIELD_LEFT + padR() + 80; pads[0].p.y = WORLD_H / 2;
+        pads[1].p.x = FIELD_RIGHT - padR() - 80; pads[1].p.y = WORLD_H / 2;
         pads.forEach((pd) => { pd.v.x = pd.v.y = 0; pd.target.x = pd.p.x; pd.target.y = pd.p.y; });
     };
 
@@ -180,10 +185,10 @@
 
     // ---------- Movimento dos rebatedores ----------
     const clampPad = (pd) => {
-        const minX = pd.left ? FIELD_LEFT + PADDLE_RADIUS : WORLD_W / 2 + PADDLE_RADIUS;
-        const maxX = pd.left ? WORLD_W / 2 - PADDLE_RADIUS : FIELD_RIGHT - PADDLE_RADIUS;
+        const minX = pd.left ? FIELD_LEFT + padR() : WORLD_W / 2 + padR();
+        const maxX = pd.left ? WORLD_W / 2 - padR() : FIELD_RIGHT - padR();
         pd.p.x = Math.min(maxX, Math.max(minX, pd.p.x));
-        pd.p.y = Math.min(FIELD_BOTTOM - PADDLE_RADIUS, Math.max(FIELD_TOP + PADDLE_RADIUS, pd.p.y));
+        pd.p.y = Math.min(FIELD_BOTTOM - padR(), Math.max(FIELD_TOP + padR(), pd.p.y));
     };
     /** Vai até o alvo com velocidade máxima maxSpeed; guarda a velocidade (usada no choque). */
     const chase = (pd, tx, ty, maxSpeed, dt) => {
@@ -216,14 +221,14 @@
         pd.think -= dt;
         if (pd.think <= 0) {
             pd.think = L.react;
-            const homeX = FIELD_RIGHT - PADDLE_RADIUS - 70;
+            const homeX = FIELD_RIGHT - padR() - 70;
             const homeY = Math.min(GOAL_BOTTOM - 10, Math.max(GOAL_TOP + 10, WORLD_H / 2 + (puck.p.y - WORLD_H / 2) * 0.6));
             const mine = puck.p.x > WORLD_W / 2 - 30;
             if (!mine) {
                 pd.target.x = homeX; pd.target.y = homeY; // espera na frente do gol, acompanhando o disco
             } else if (puck.p.x > pd.p.x - 8) {
                 // Disco entre o rebatedor e o próprio gol: contorna por trás sem empurrar para o gol.
-                pd.target.x = Math.min(FIELD_RIGHT - PADDLE_RADIUS, puck.p.x + PADDLE_RADIUS + PUCK_RADIUS + 20);
+                pd.target.x = Math.min(FIELD_RIGHT - padR(), puck.p.x + padR() + PUCK_RADIUS + 20);
                 pd.target.y = puck.p.y + (puck.p.y < WORLD_H / 2 ? 70 : -70);
             } else {
                 // Ataque em dois tempos, mirando no gol do Jogador 1 (com uma variação na mira):
@@ -234,7 +239,7 @@
                 }
                 const ax = puck.p.x - FIELD_LEFT, ay = puck.p.y - pd.aim, n = Math.hypot(ax, ay) || 1;
                 const ux = ax / n, uy = ay / n; // da mira para o disco (aponta para "trás" do disco)
-                const bx = puck.p.x + ux * (PADDLE_RADIUS + PUCK_RADIUS + 14), by = puck.p.y + uy * (PADDLE_RADIUS + PUCK_RADIUS + 14);
+                const bx = puck.p.x + ux * (padR() + PUCK_RADIUS + 14), by = puck.p.y + uy * (padR() + PUCK_RADIUS + 14);
                 const lined = Math.hypot(pd.p.x - bx, pd.p.y - by) < 26 || pd.striking > 0;
                 if (lined) {
                     pd.striking = pd.striking > 0 ? pd.striking : 0.35;
@@ -286,7 +291,7 @@
     const collidePaddle = (pd) => {
         let nx = puck.p.x - pd.p.x, ny = puck.p.y - pd.p.y;
         let dist = Math.hypot(nx, ny);
-        const minDist = PADDLE_RADIUS + PUCK_RADIUS;
+        const minDist = padR() + PUCK_RADIUS;
         if (dist >= minDist) return;
         if (dist < 0.0001) { nx = 1; ny = 0; dist = 1; }
         nx /= dist; ny /= dist;                     // normal do rebatedor para o disco
@@ -390,15 +395,20 @@
     };
 
     const scored = (i) => {
+        // O disco continua até o fundo do gol (pelo menos numa velocidade que dá para ver).
+        const dir = i === 0 ? 1 : -1;
+        puck.v.x = dir * Math.min(900, Math.max(380, Math.abs(puck.v.x)));
+        puck.v.y *= 0.4;
+        sink.t = 0; sink.on = true;
         score[i]++;
         goalBy = i;
         flash = 1;
         renderScore();
         const t = target();
-        if (t && score[i] >= t) { endMatch(i); return; }
+        if (t && score[i] >= t) { sink.on = false; endMatch(i); return; }
         if (vsCpu() && i === 1) sound.lose(); else sound.goal();
         phase = "goal";
-        goalTimer = 1.1;
+        goalTimer = 1.1 + GOAL_ANIM;
         setStatus(`Gol do ${name(i)}! ${score[0]} × ${score[1]}`, i === 0 || !vsCpu() ? "bom" : "ruim");
     };
 
@@ -492,21 +502,33 @@
 
         // Rebatedores (como no original: sombra, anel escuro, centro colorido e pino branco)
         pads.forEach((pd) => {
-            ctx.fillStyle = "#00000059"; ctx.beginPath(); ctx.arc(pd.p.x + 3, pd.p.y + 6, PADDLE_RADIUS + 4, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = pd.dark; ctx.beginPath(); ctx.arc(pd.p.x, pd.p.y, PADDLE_RADIUS, 0, Math.PI * 2); ctx.fill();
-            const g = ctx.createRadialGradient(pd.p.x - 10, pd.p.y - 12, 4, pd.p.x, pd.p.y, PADDLE_RADIUS * 0.8);
+            ctx.fillStyle = "#00000059"; ctx.beginPath(); ctx.arc(pd.p.x + 3, pd.p.y + 6, padR() + 4, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = pd.dark; ctx.beginPath(); ctx.arc(pd.p.x, pd.p.y, padR(), 0, Math.PI * 2); ctx.fill();
+            const g = ctx.createRadialGradient(pd.p.x - 10, pd.p.y - 12, 4, pd.p.x, pd.p.y, padR() * 0.8);
             g.addColorStop(0, "#ffffff"); g.addColorStop(0.18, pd.color); g.addColorStop(1, pd.dark);
-            ctx.fillStyle = g; ctx.beginPath(); ctx.arc(pd.p.x, pd.p.y, PADDLE_RADIUS * 0.78, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = g; ctx.beginPath(); ctx.arc(pd.p.x, pd.p.y, padR() * 0.78, 0, Math.PI * 2); ctx.fill();
             ctx.fillStyle = pd.boost ? "#fff7b0" : "#ffffffd9";
-            ctx.beginPath(); ctx.arc(pd.p.x, pd.p.y, PADDLE_RADIUS * 0.25, 0, Math.PI * 2); ctx.fill();
-            if (pd.boost) { ctx.strokeStyle = "#fff7b0aa"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(pd.p.x, pd.p.y, PADDLE_RADIUS + 7, 0, Math.PI * 2); ctx.stroke(); }
+            ctx.beginPath(); ctx.arc(pd.p.x, pd.p.y, padR() * 0.25, 0, Math.PI * 2); ctx.fill();
+            if (pd.boost) { ctx.strokeStyle = "#fff7b0aa"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(pd.p.x, pd.p.y, padR() + 7, 0, Math.PI * 2); ctx.stroke(); }
         });
 
-        // Disco
-        ctx.fillStyle = "#00000066"; ctx.beginPath(); ctx.arc(puck.p.x + 2, puck.p.y + 4, PUCK_RADIUS + 3, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "#333842"; ctx.beginPath(); ctx.arc(puck.p.x, puck.p.y, PUCK_RADIUS + 3, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "#f2f2ff"; ctx.beginPath(); ctx.arc(puck.p.x, puck.p.y, PUCK_RADIUS, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "#b3bfd9"; ctx.beginPath(); ctx.arc(puck.p.x, puck.p.y, PUCK_RADIUS * 0.5, 0, Math.PI * 2); ctx.fill();
+        // Disco (entrando no gol: diminui e some, como caindo no buraco da mesa)
+        const k = sink.on ? Math.max(0, 1 - sink.t / GOAL_ANIM) : 1;
+        if (k > 0.02) {
+            const R = PUCK_RADIUS * (0.35 + 0.65 * k);
+            ctx.globalAlpha = sink.on ? Math.min(1, 0.2 + k) : 1;
+            if (!sink.on) { ctx.fillStyle = "#00000066"; ctx.beginPath(); ctx.arc(puck.p.x + 2, puck.p.y + 4, R + 3, 0, Math.PI * 2); ctx.fill(); }
+            ctx.fillStyle = "#333842"; ctx.beginPath(); ctx.arc(puck.p.x, puck.p.y, R + 3, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "#f2f2ff"; ctx.beginPath(); ctx.arc(puck.p.x, puck.p.y, R, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "#b3bfd9"; ctx.beginPath(); ctx.arc(puck.p.x, puck.p.y, R * 0.5, 0, Math.PI * 2); ctx.fill();
+            ctx.globalAlpha = 1;
+        }
+        // A abertura do gol brilha enquanto o disco entra.
+        if (sink.on && goalBy >= 0) {
+            const gx = goalBy === 0 ? FIELD_RIGHT : FIELD_LEFT - 18;
+            ctx.fillStyle = `rgba(255,255,255,${0.35 * Math.max(0, 1 - sink.t / (GOAL_ANIM + 0.5))})`;
+            ctx.fillRect(gx, GOAL_TOP, 18, GOAL_BOTTOM - GOAL_TOP);
+        }
 
         // "GOL!" na tela (sem girar)
         if (phase === "goal" || flash > 0) {
@@ -514,7 +536,7 @@
             const col = goalBy === 0 ? "255,107,107" : "90,169,255";
             ctx.fillStyle = `rgba(${col},${0.18 * flash})`;
             ctx.fillRect(0, 0, ui.canvas.width, ui.canvas.height);
-            if (phase === "goal") {
+            if (phase === "goal" && sink.t >= GOAL_ANIM * 0.6) {
                 ctx.fillStyle = "#ffffff"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
                 ctx.font = `800 ${Math.round(ui.canvas.width * (vertical ? 0.14 : 0.08))}px "Segoe UI", system-ui, sans-serif`;
                 ctx.shadowColor = `rgb(${col})`; ctx.shadowBlur = 24 * dpr;
@@ -534,7 +556,16 @@
             updatePhysics(dt * speedK());
         } else if (phase === "goal") {
             goalTimer -= dt;
-            if (goalTimer <= 0) { resetAll(goalBy === 0 ? 1 : 0); phase = "play"; setStatus(`${score[0]} × ${score[1]}`); }
+            if (goalTimer <= 0) { sink.on = false; resetAll(goalBy === 0 ? 1 : 0); phase = "play"; setStatus(`${score[0]} × ${score[1]}`); }
+        }
+        if (sink.on && phase !== "pause" && sink.t < GOAL_ANIM) {
+            // Disco entrando: vai até o fundo da abertura, sem sair da faixa do gol.
+            sink.t += dt;
+            const back = goalBy === 0 ? FIELD_RIGHT + 24 : FIELD_LEFT - 24;
+            puck.p.x += puck.v.x * dt;
+            if (goalBy === 0 ? puck.p.x > back : puck.p.x < back) puck.p.x = back;
+            puck.p.y = Math.min(GOAL_BOTTOM - PUCK_RADIUS, Math.max(GOAL_TOP + PUCK_RADIUS, puck.p.y + puck.v.y * dt));
+            puck.trail.length = 0;
         }
         if (flash > 0) flash = Math.max(0, flash - dt * 1.4);
         draw();
@@ -564,6 +595,7 @@
     bind(ui.level, "level", optionChanged);
     bind(ui.goal, "goal", optionChanged);
     bind(ui.speed, "speed", optionChanged);
+    bind(ui.paddle, "paddle", () => { resetAll(); optionChanged(); });
 
     ui.ovPlay.addEventListener("click", () => (phase === "pause" ? togglePause() : startMatch()));
     ui.play.addEventListener("click", startMatch);

@@ -6,8 +6,8 @@
     <meta name="theme-color" content="#0c111b">
     <title>AeroHockey</title>
     <link rel="icon" type="image/svg+xml" href="../assets/dino.svg">
-    <link rel="stylesheet" href="../assets/combobox.css?v=1.075">
-    <link rel="stylesheet" href="style.css?v=1.075">
+    <link rel="stylesheet" href="../assets/combobox.css?v=1.076">
+    <link rel="stylesheet" href="style.css?v=1.076">
 </head>
 <body>
     <main class="app">
@@ -53,6 +53,14 @@
                         <option value="0.8">Lento</option>
                         <option value="1" selected>Normal</option>
                         <option value="1.2">Rápido</option>
+                    </select>
+                </label>
+                <label class="field">
+                    <span>Rebatedor</span>
+                    <select id="opt-paddle" aria-label="Tamanho do rebatedor">
+                        <option value="40" selected>Normal</option>
+                        <option value="50">Grande</option>
+                        <option value="62">Gigante</option>
                     </select>
                 </label>
             </div>
@@ -103,6 +111,7 @@
                         <li><b>2 jogadores no celular</b>: cada um põe o dedo na sua metade da mesa.</li>
                         <li>Com o celular em pé, a mesa fica na vertical: o Jogador 1 joga embaixo.</li>
                         <li>Depois de um gol, o disco volta para o lado de quem sofreu o gol.</li>
+                        <li>Em <b>Rebatedor</b>, deixe o rebatedor <b>Grande</b> ou <b>Gigante</b>: fica mais fácil defender e acertar o disco (vale para os dois lados).</li>
                     </ul>
                 </details>
 
@@ -111,7 +120,7 @@
         </section>
     </main>
 
-    <script src="../assets/combobox.js?v=1.075"></script>
-    <script src="game.js?v=1.075"></script>
+    <script src="../assets/combobox.js?v=1.076"></script>
+    <script src="game.js?v=1.076"></script>
 </body>
 </html>
