@@ -402,3 +402,40 @@ body.paused .device { opacity: .55; filter: grayscale(.4); transition: opacity .
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+/* ---------- Modo demonstração (?demo): cartões do vídeo ---------- */
+.demo-card {
+    position: fixed; inset: 0; z-index: 1000;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+    padding: 24px; text-align: center; cursor: pointer;
+    background:
+        radial-gradient(ellipse at 20% 0%, #3b2a5c 0, transparent 60%),
+        radial-gradient(ellipse at 100% 100%, #5a3214 0, transparent 55%),
+        var(--bg);
+    animation: demo-in 0.5s ease-out;
+}
+.demo-kicker { font-size: clamp(22px, 6vw, 40px); color: var(--muted); }
+.demo-logo { font-size: clamp(44px, 13vw, 96px); font-weight: 800; color: var(--accent); line-height: 1; }
+.demo-title { font-size: clamp(34px, 10vw, 72px); font-weight: 800; line-height: 1.1; }
+.demo-sub { font-size: clamp(18px, 5vw, 30px); color: var(--muted); max-width: 22em; }
+.demo-sub.small { font-size: clamp(13px, 3.4vw, 18px); opacity: 0.8; }
+.demo-url {
+    font-size: clamp(20px, 6.4vw, 44px); font-weight: 700; color: var(--accent-2);
+    padding: 12px 20px; border: 2px solid var(--accent); border-radius: 16px; background: #f973161a;
+    overflow-wrap: anywhere;
+}
+.demo-support { font-size: clamp(24px, 7vw, 48px); font-weight: 700; color: var(--good); }
+.demo-caption {
+    position: fixed; left: 50%; bottom: 14px; z-index: 999;
+    max-width: calc(100% - 20px); padding: 10px 18px; border-radius: 14px;
+    font-size: clamp(17px, 4.6vw, 26px); font-weight: 700; text-align: center;
+    background: #000000c0; color: #fff; pointer-events: none;
+    transform: translateX(-50%);
+    animation: demo-cap-in 0.4s ease-out;
+}
+@keyframes demo-in { from { opacity: 0; transform: translateY(8px); } }
+@keyframes demo-cap-in { from { opacity: 0; transform: translate(-50%, 8px); } }
+/* Celular deitado: a legenda fica pequena no canto de cima, longe do teclado. */
+@media (orientation: landscape) and (max-height: 520px) {
+    .demo-caption { bottom: auto; top: 6px; left: auto; right: 8px; transform: none; font-size: 15px; padding: 6px 12px; animation: none; }
+}

@@ -23,9 +23,11 @@
     const RECORDS_KEY = "dinogames-sigadino-records";
     const SOUND_KEY = "dinogames-sigadino-sound";
 
+    // Modo demonstração (endereço com ?demo): toca sozinho para gravar vídeo e não guarda nada.
+    const DEMO = new URLSearchParams(location.search).has("demo");
     const storage = {
         get(key) { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } },
-        set(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* indisponível */ } },
+        set(key, value) { if (DEMO) return; try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* indisponível */ } },
     };
 
     const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -2244,4 +2246,96 @@
     updateSoundButton();
     build();
     if (isFree()) resetIdle();
+
+    // =================================================================
+    // Modo demonstração (?demo): cartão de abertura, Tocar livre sozinho,
+    // um trecho de música e o cartão final com o endereço e o Apoie.
+    // As opções e textos do jogador não são alterados (nada é guardado).
+    // =================================================================
+    if (DEMO) runDemo();
+    function runDemo() {
+        const SITE = "antoninocs1.github.io/<wbr>DinoGames";
+        const layer = document.createElement("div");
+        layer.className = "demo-card";
+        const caption = document.createElement("div");
+        caption.className = "demo-caption";
+        caption.hidden = true;
+        document.body.append(layer, caption);
+        document.body.classList.add("demo");
+        const card = (html) => { layer.innerHTML = html; layer.hidden = false; };
+        const say = (text) => { caption.textContent = text; caption.hidden = !text; };
+        let token = 0;
+
+        /** Troca o jogo (livre / música) como se fosse escolhido nas Opções. */
+        const setPlay = (play) => {
+            prefs.play = play;
+            ui.play.value = play;
+            renderModeOptions();
+            mode = pickMode();
+            resetIdle();
+            build();
+            window.DinoSelectIcons?.refresh();
+        };
+        const padOf = (letter, octave = 0) => mode.pads.findIndex((p) => p.letter === letter && !p.sharp && (p.octave || 0) === octave);
+
+        const start = async () => {
+            const my = ++token;
+            const alive = () => my === token;
+            layer.onclick = null;
+            sound.ensure();
+            // Opções da demonstração: teclado de 7 notas, pentagrama colorido, som de piano.
+            Object.assign(prefs, { mode: "teclado7", staff: "1", pauta: "auto", teclado: "auto", names: "nome", keys: "cor", meter: "4/4", measures: "1", accidental: "sustenido", timbre: "piano", speed: "1" });
+            [[ui.staffOpt, "staff"], [ui.pautaOpt, "pauta"], [ui.tecladoOpt, "teclado"], [ui.names, "names"], [ui.keysOpt, "keys"],
+                [ui.meterOpt, "meter"], [ui.measuresOpt, "measures"], [ui.accidental, "accidental"], [ui.timbre, "timbre"], [mu.speed, "speed"]]
+                .forEach(([el, key]) => { if (el) el.value = prefs[key]; });
+            sound.timbre = prefs.timbre;
+            setPlay("livre");
+            clearFree();
+
+            // 1. Abertura
+            card(`<div class="demo-kicker">No</div><div class="demo-logo">Dino Games</div><div class="demo-kicker">temos…</div>
+                <div class="demo-title">🎹 Piano Mágico</div><div class="demo-sub">Siga o Dino</div>`);
+            await sleep(3200); if (!alive()) return;
+            layer.hidden = true;
+
+            // 2. Tocar livre: "Brilha, brilha, estrelinha" tocada sozinha; as notas aparecem no pentagrama.
+            say("Toque livre e veja as notas na partitura 🎶");
+            setStatus("Tocar livre: toque as teclas e invente a sua música! 🎶", "turn");
+            await sleep(700);
+            const tune = [["C", 430], ["C", 430], ["G", 430], ["G", 430], ["A", 430], ["A", 430], ["G", 430],
+                ["F", 1000], ["F", 430], ["E", 430], ["E", 430], ["D", 430], ["D", 430], ["C", 430]];
+            for (const [letter, gap] of tune) {
+                await sleep(gap); if (!alive()) return;
+                const i = padOf(letter);
+                if (i >= 0) press(i, "demo");
+            }
+            await sleep(1600); if (!alive()) return;
+
+            // 3. Executar música: o comecinho da Pour Elise.
+            say("Ou escolha uma música e veja o piano tocar 🎼");
+            setPlay("musica");
+            // ?demo=ode, ?demo=canon… escolhe a música (padrão: Pour Elise).
+            const want = new URLSearchParams(location.search).get("demo") || "elise";
+            const ex = MUSIC.EXAMPLES.find((e) => e.id === want) || MUSIC.EXAMPLES.find((e) => e.id === "elise") || MUSIC.EXAMPLES[0];
+            setSongText(ex.text, ex.file);
+            await sleep(1200); if (!alive()) return;
+            playSong();
+            await sleep(14000); if (!alive()) return;
+            stopSong();
+            say("");
+
+            // 4. Final: endereço e Apoie.
+            card(`<div class="demo-title">É grátis! 🎉</div>
+                <div class="demo-sub">Sem instalar nada · no celular ou no computador</div>
+                <div class="demo-url">${SITE}</div>
+                <div class="demo-support">💚 Apoie o Dino Games</div>
+                <div class="demo-sub small">Toque para ver de novo</div>`);
+            layer.onclick = start;
+        };
+
+        // O som só pode começar depois de um toque (regra dos navegadores).
+        card(`<div class="demo-title">▶</div><div class="demo-sub">Toque para começar a demonstração</div>
+            <div class="demo-sub small">Comece a gravar a tela antes, se for fazer um vídeo</div>`);
+        layer.onclick = start;
+    }
 })();
