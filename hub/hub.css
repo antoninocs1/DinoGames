@@ -1342,3 +1342,6 @@ kbd {
     .app.collapsed .game-group span { display: inline; }
     .app.collapsed .game-group:first-child { margin-top: 0; }
 }
+
+/* Início: primeira opção do menu, logo abaixo do logo. */
+.sidebar .home-nav { margin-bottom: 14px; }
