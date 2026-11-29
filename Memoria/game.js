@@ -69,7 +69,7 @@
         overlay: $("overlay"), overlayIcon: $("overlay-icon"), overlayTitle: $("overlay-title"), overlayText: $("overlay-text"), overlayStats: $("overlay-stats"),
         records: $("records"), recordsTitle: $("records-title"),
     };
-    const prefs = Object.assign({ deck: "bichos", pairs: "8", mode: "solo", level: "medio", peek: "0" }, storage.get(KEYS.prefs) || {});
+    const prefs = Object.assign({ deck: "bichos", pairs: "9", mode: "solo", level: "medio", peek: "0" }, storage.get(KEYS.prefs) || {});
     if (!DECKS[prefs.deck]) prefs.deck = "bichos";
     const records = storage.get(KEYS.records) || {};
     const REMEMBER = { facil: 0.4, medio: 0.75, dificil: 1 }; // chance de o Dino lembrar de uma carta vista
@@ -128,14 +128,19 @@
         const top = ui.board.getBoundingClientRect().top + window.scrollY;
         const H = Math.max(260, window.innerHeight - top - 24);
         const gap = Math.max(6, Math.min(12, W * 0.014));
-        let best = { cols: 4, w: 0 };
+        let best = { cols: 4, w: 0 }, bestFull = { cols: 0, w: 0 };
         for (let cols = 3; cols <= 8; cols++) {
             const rows = Math.ceil(n / cols);
             const byW = (W - gap * (cols - 1)) / cols;
-            const byH = ((H - gap * (rows - 1)) / rows) * 0.75;
-            const w = Math.min(byW, byH, 150) - (n % cols ? 6 : 0); // prefere grades completas
+            // No celular a página rola: as cartas cabem numa tela inteira (rolando o cabeçalho para cima).
+            const fitH = W < 600 ? window.innerHeight - 110 : H;
+            const byH = ((fitH - gap * (rows - 1)) / rows) * 0.75;
+            const w = Math.min(byW, byH, 150);
             if (w > best.w) best = { cols, w };
+            if (n % cols === 0 && w > bestFull.w) bestFull = { cols, w };
         }
+        // Prefere a grade completa (sem fileira pela metade) se as cartas não ficarem muito menores.
+        if (bestFull.cols && bestFull.w >= best.w * 0.72) best = bestFull;
         const w = Math.max(48, Math.floor(best.w));
         ui.board.style.setProperty("--cols", best.cols);
         ui.board.style.maxWidth = `${best.cols * w + (best.cols - 1) * gap}px`;
