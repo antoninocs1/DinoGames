@@ -66,6 +66,18 @@
         // e cortar o começo da nota (principalmente a 1ª, com o áudio acabando de ligar).
         LEAD: 0.03,
         /**
+         * Quanto (ms) o som demora para sair do alto-falante depois de agendado: a folga
+         * LEAD + a latência do aparelho (no celular e no Bluetooth passa de 100 ms). A luz
+         * das músicas espera esse tempo para acender junto com a nota.
+         */
+        lagMs() {
+            const ctx = this.ctx;
+            if (!ctx || !this.enabled) return 0;
+            const out = ctx.outputLatency || 0;
+            const base = ctx.baseLatency || 0;
+            return Math.min(400, Math.round((this.LEAD + base + out) * 1000));
+        },
+        /**
          * Espera o áudio estar pronto antes de uma música: liga o AudioContext (resume é
          * assíncrono), espera o arquivo do som gravado carregar e, na 1ª vez, deixa a
          * saída de som "acordar" (alguns aparelhos perdem os primeiros milissegundos).
@@ -872,14 +884,30 @@
         return tones && mode.pads.length === 4 ? tones[i] : mode.pads[i].freq;
     };
 
-    const light = (i, ms, freq = padFreq(i)) => {
+    /**
+     * Acende o botão i por ms e toca a nota. Com sync (músicas e sequências tocadas pelo
+     * jogo), a luz espera o som sair do alto-falante, para acender junto com a nota;
+     * no toque do jogador a luz é na hora, debaixo do dedo.
+     */
+    const light = (i, ms, freq = padFreq(i), sync = false) => {
         const el = padEls[i];
         if (!el) return;
-        if (songPlaying()) keepKeyVisible(i);
-        el.classList.add("lit");
         sound.pad(freq, ms / 1000);
-        clearTimeout(el._off);
-        el._off = setTimeout(() => el.classList.remove("lit"), ms);
+        const on = () => {
+            if (songPlaying()) keepKeyVisible(i);
+            el.classList.add("lit");
+            clearTimeout(el._off);
+            el._off = setTimeout(() => el.classList.remove("lit"), ms);
+        };
+        const lag = sync ? sound.lagMs() : 0;
+        clearTimeout(el._on);
+        if (lag > 5) el._on = setTimeout(on, lag); else on();
+    };
+    /** Pentagrama no mesmo atraso do som (ver light). */
+    const staffLight = (slot, ms, done = false) => {
+        const go = () => { staff.light(slot, ms); if (done) staff.done(slot); };
+        const lag = sound.lagMs();
+        if (lag > 5) setTimeout(go, lag); else go();
     };
 
     const flashAll = async (times, ms, id) => {
@@ -982,8 +1010,8 @@
         setFigure(figure);
         for (const i of game.sequence) {
             if (id !== run) return;
-            light(i, on);
-            staff.push(i, figure, on);
+            light(i, on, padFreq(i), true);
+            staffLight(staff.push(i, figure, 0), on);
             await sleep(on + gap);
         }
         if (id !== run) return;
@@ -1584,9 +1612,9 @@
                     if (i < 0 || (n.tied && at > startAt) || struck.has(i)) return;
                     struck.add(i);
                     const holdMs = (n.hold || ev.frac) * 4 * q;
-                    light(i, Math.max(60, holdMs - (ms - on)), freqOfSemi(n.semi));
+                    light(i, Math.max(60, holdMs - (ms - on)), freqOfSemi(n.semi), true);
                 });
-                (songSlots[events.indexOf(ev)] || []).forEach((slot) => { staff.light(slot, on); staff.done(slot); });
+                (songSlots[events.indexOf(ev)] || []).forEach((slot) => staffLight(slot, on, true));
             });
             const main = moment.find((ev) => ev.hand !== "me") || moment[0];
             setFigure(main.figure);
@@ -1776,8 +1804,8 @@
                     await sleep(((at - prevAt) / U) * 4 * quarterAt(events[k], quarter, parsed.tempo));
                     if (id !== songRun) return;
                 }
-                others.forEach(({ ms, freq }, i) => { if (!need.has(i)) light(i, ms, freq); });
-                slotsOf(moment).forEach((slot) => { staff.light(slot, 260); staff.done(slot); });
+                others.forEach(({ ms, freq }, i) => { if (!need.has(i)) light(i, ms, freq, true); });
+                slotsOf(moment).forEach((slot) => staffLight(slot, 260, true));
                 prevAt = at;
                 k = kEnd;
             }
