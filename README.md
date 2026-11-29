@@ -15,6 +15,7 @@ celular (controles de toque). Pode ser instalado como **PWA** e funciona offline
 | **Labirinto do Ratinho** | Leve o ratinho ao queijo enquanto as paredes mudam de lugar. Gato, túneis, ratoeiras e biscoito de força. Sozinho (3 vidas), contra o computador, 2 jogadores no mesmo teclado ou **online** (2 a 4 jogadores). No celular em pé o labirinto fica em pé. |
 | **Damas** | Regras oficiais da CBD (64 casas): captura obrigatória em cadeia, Lei da Maioria, dama voadora, Tema Turco e regras de empate. Contra o computador em 4 níveis (Fácil, Médio, Difícil, Mestre — a IA roda num Web Worker) ou 2 jogadores; desfazer, dica, girar tabuleiro, 4 temas de tabuleiro e sons sintetizados. |
 | **Dominó** | Dominó brasileiro com 28 peças: duplas (você e o parceiro contra o computador, sem monte), 1 contra 1 ou 3 jogadores com monte para comprar. A 1ª rodada sai com o ás (1|1) ou a sena (6|6), à escolha, e as seguintes com quem ganhou a anterior. Batida simples (1), carroça (2), lá-e-lô (3) e cruzada (4); jogo fechado vale 1 ponto para quem tem menos pontos na mão. Computador em 3 níveis, dica, partidas até 3/6/10 pontos e 4 mesas. |
+| **Xadrez** | Regras completas da FIDE (roque, en passant, promoção à escolha, xeque-mate, afogamento, 50 lances, 3 repetições e material insuficiente), conferidas com o teste *perft*. Contra o computador em 5 níveis (Iniciante a Mestre, num Web Worker), 2 jogadores no mesmo aparelho, **online** com código de 4 letras pelo `server.js` (como no Labirinto; o servidor confere os lances e conta o relógio) e **à distância por link**: cada lance vira um link para mandar pelo WhatsApp, que funciona até no GitHub Pages. Relógio (3+2 a 30 min), peças capturadas e vantagem de material, dica, desfazer, rever a partida lance a lance, digitar o lance (e2e4 ou Cf3), copiar PGN, copiar/carregar FEN, peças desenhadas pelo DinoGames e 4 tabuleiros. |
 | **Paciência** | O clássico jogo de cartas (Klondike), com cartas desenhadas em código e o Dino no verso. Virar 1 ou 3 cartas do monte; toque na carta para ela ir sozinha ao melhor lugar ou arraste cartas e grupos; **tempo**, jogadas e pontos (com bônus de tempo ao vencer); desfazer, dica, recomeçar a mesma partida, ✨ terminar sozinho quando todas as cartas estão viradas, pausa que esconde a mesa, partida salva para continuar depois e recordes por modo (vitórias, melhor tempo, menos jogadas, maior pontuação e sequência de vitórias). 4 mesas e 4 cores de verso. |
 | **Siga o Dino (e Piano Mágico)** | Jogo de memória pensado para crianças: repita a sequência de cores e sons, que ganha um passo a cada acerto e acelera a cada 5. Modelos: disco preto brilhante de 4 cores com botões de vidro em forma de gota, **teclado colorido de 7 notas** (dó vermelho … si roxo) ou **de 12 notas** com as teclas pretas (nomes em sustenido ♯ ou bemol ♭, à escolha). Opção **Tocar livre** para só tocar, sem sequência, e **Executar música (notas)**: um editor de código de notas (ex.: `E[n1/4]; C[n1], E[n1], G[n1];`) que abre, salva e toca a música no piano de 2 oitavas, acendendo teclas e pentagrama (exemplo: Ode à Alegria). Sons para escolher (Suave, Sininho, Clássico, Piano, Órgão de igreja, Inicial, Eletrônico, Harpa, Xilofone, Caixinha de música e os chineses Guzheng, Guqin e Flauta de bambu, além da Flauta de orquestra); ao errar, mensagens de incentivo e notas subindo no mesmo som dos botões. A sequência pode tocar de novo ao errar (ou "fim de jogo"), e o botão 🔁 Repetir toca outra vez na vez do jogador. 3 velocidades, objetivo de 8 a 31 passos ou sem fim. |
 | **Pontos e Quadrados** | Ligue dois pontos vizinhos por vez; quem fecha o 4º lado ganha o quadrado (com a inicial do seu nome) e joga de novo. Contra o Dino em 3 níveis (o Difícil sabe entregar as correntes menores e "guardar o controle" no fim) ou 2 jogadores; tabuleiro de 3×3 a 8×8; toque perto do traço ou arraste de um ponto ao vizinho; desfazer, dica, teclado (setas + Enter), nomes dos jogadores, placar guardado e 4 aparências (papel, caderno, lousa, noite). |
@@ -40,9 +41,9 @@ npm start          # ou: node server.js
 
 Não há dependências para instalar — o `server.js` usa só o Node.js.
 
-### Labirinto online
+### Labirinto e Xadrez online
 
-O modo online do Labirinto do Ratinho usa o próprio `server.js` (WebSocket em `/maze-ws`, sem dependências).
+O modo online do Labirinto do Ratinho e do Xadrez usa o próprio `server.js` (WebSocket em `/maze-ws` e `/xadrez-ws`, sem dependências).
 Quem cria a partida recebe um código de 4 letras; na mesma rede, os amigos abrem `http://<IP-do-anfitrião>:8080`,
 escolhem **Labirinto do Ratinho → Online: entrar** e digitam o código. No GitHub Pages (só arquivos estáticos)
 os modos locais funcionam, mas o online precisa do `npm start`.
@@ -73,7 +74,7 @@ hub/                  # estilos, ícones, catálogo de jogos e lógica do menu
 assets/               # ícone do dinossauro e ícones do PWA
 manifest.webmanifest  # configuração do PWA
 sw.js                 # service worker (offline)
-Tetris/  SpaceInvaders/  BatalhaNaval/  DinoRally/  Maze/  Damas/  Domino/  Paciencia/  SigaDino/  PontosQuadrados/  AeroHockey/
+Tetris/  SpaceInvaders/  BatalhaNaval/  DinoRally/  Maze/  Damas/  Domino/  Xadrez/  Paciencia/  SigaDino/  PontosQuadrados/  AeroHockey/
 assets/combobox.js    # lista dos <select> no celular (modelo do PCF)
 Maze/maze-server.js   # partidas online do Labirinto (usado pelo server.js)
 SigaDino/sounds.js    # opções de som do Siga o Dino (geradas ou arquivos)

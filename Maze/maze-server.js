@@ -197,6 +197,10 @@ const createRoom = (hazards, portrait) => {
     return room;
 };
 
+// O Xadrez online usa a mesma conexão WebSocket e a lista de endereços.
+exports.Connection = Connection;
+exports.localAddresses = localAddresses;
+
 exports.attach = (server) => {
     server.on("upgrade", (req, socket) => {
         let pathname;
@@ -205,8 +209,10 @@ exports.attach = (server) => {
         } catch {
             pathname = "";
         }
+        if (!pathname.endsWith(PATH)) return; // outro jogo (ex.: Xadrez) trata este caminho
+        socket.dinoHandled = true;
         const key = req.headers["sec-websocket-key"];
-        if (!pathname.endsWith(PATH) || !key) {
+        if (!key) {
             socket.destroy();
             return;
         }
