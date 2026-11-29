@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#10201c">
+    <title>Palavra do Dino</title>
+    <link rel="icon" type="image/svg+xml" href="../assets/dino.svg">
+    <link rel="stylesheet" href="../assets/combobox.css?v=1.089">
+    <link rel="stylesheet" href="style.css?v=1.089">
+</head>
+<body data-cores="normal">
+    <main class="app">
+        <header class="bar">
+            <div class="brand">
+                <span class="brand-mark" aria-hidden="true">🔤</span>
+                <div>
+                    <p class="eyebrow">Descubra a palavra secreta</p>
+                    <h1>Palavra do Dino</h1>
+                </div>
+            </div>
+        </header>
+
+        <section class="layout">
+            <div class="play">
+                <div class="grid" id="grid" aria-label="Tentativas"></div>
+                <div class="message" id="message" aria-live="polite"></div>
+                <div class="keyboard" id="keyboard" aria-label="Teclado"></div>
+            </div>
+
+            <aside class="panel">
+                <div class="status" id="status">Adivinhe a palavra em 6 tentativas.</div>
+                <div class="actions">
+                    <button class="btn primary" id="btn-new" type="button" title="Nova palavra (no Treino)">Nova palavra</button>
+                    <button class="btn" id="btn-hint" type="button" title="Revela uma letra (no Treino)">💡 Dica <small id="hint-left"></small></button>
+                    <button class="btn" id="btn-share" type="button" title="Compartilhar o resultado">📤 Compartilhar</button>
+                    <button class="btn icon" id="btn-sound" type="button" title="Som" aria-label="Ligar/desligar som">🔊</button>
+                </div>
+                <div class="card settings-card">
+                    <h2>Opções</h2>
+                    <div class="settings">
+                <label class="field">
+                    <span>Jogo</span>
+                    <select id="mode" aria-label="Tipo de jogo">
+                        <option value="dia">Palavra do dia</option>
+                        <option value="treino">Treino (sem limite)</option>
+                    </select>
+                </label>
+                <label class="field">
+                    <span>Letras</span>
+                    <select id="len" aria-label="Quantidade de letras">
+                        <option value="4">4 letras</option>
+                        <option value="5">5 letras</option>
+                        <option value="6">6 letras</option>
+                    </select>
+                </label>
+                <label class="field">
+                    <span>Desafio</span>
+                    <select id="hard" aria-label="Modo difícil">
+                        <option value="0">Normal</option>
+                        <option value="1">Difícil (usar as pistas)</option>
+                    </select>
+                </label>
+                <label class="field">
+                    <span>Palavras aceitas</span>
+                    <select id="strict" aria-label="Quais tentativas são aceitas">
+                        <option value="0">Qualquer palavra</option>
+                        <option value="1">Só da lista do jogo</option>
+                    </select>
+                </label>
+                <label class="field">
+                    <span>Cores</span>
+                    <select id="cores" aria-label="Cores das pistas">
+                        <option value="normal">Verde e laranja</option>
+                        <option value="contraste">Alto contraste (daltônicos)</option>
+                    </select>
+                </label>
+            </div>
+                </div>
+                <div class="card stats">
+                    <h2>Estatísticas <small id="stats-title"></small></h2>
+                    <div class="stats-grid" id="stats"></div>
+                    <div class="dist" id="dist"></div>
+                </div>
+                <details class="card rules" open>
+                    <summary>Como jogar</summary>
+                    <div class="legend">
+                        <p><span class="mini certo">D</span> letra certa no lugar certo</p>
+                        <p><span class="mini lugar">I</span> a palavra tem a letra, mas em outro lugar</p>
+                        <p><span class="mini nao">N</span> a letra não está na palavra</p>
+                    </div>
+                    <ul>
+                        <li>Digite uma palavra e toque em <strong>ENTER</strong>. Os acentos e o Ç não contam: é só digitar as letras.</li>
+                        <li>Toque num quadradinho para escrever nele (dá para corrigir qualquer letra).</li>
+                        <li><strong>Palavra do dia:</strong> a mesma para todos, uma por dia para cada tamanho. <strong>Treino:</strong> quantas quiser, com dica.</li>
+                        <li><strong>Difícil:</strong> as letras já descobertas precisam ser usadas nas próximas tentativas.</li>
+                    </ul>
+                </details>
+            </aside>
+        </section>
+    </main>
+    <div class="confetti" id="confetti" aria-hidden="true"></div>
+
+    <script src="../assets/combobox.js?v=1.089"></script>
+    <script src="palavras.js?v=1.089"></script>
+    <script src="game.js?v=1.089"></script>
+</body>
+</html>

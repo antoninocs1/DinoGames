@@ -166,6 +166,36 @@ window.DINO_GAMES = [
         ],
     },
     {
+        id: "memoria",
+        title: "Jogo da Memória",
+        icon: "brain",
+        path: "Memoria/index.html",
+        color: "#8b5cf6",
+        description: "Vire as cartas e encontre os pares: bichos, frutas, dinos e música. Sozinho (com estrelas e recordes), contra o Dino, que lembra mais ou menos das cartas, ou 2 jogadores.",
+        controls: [
+            ["Clique / toque", "Virar a carta"],
+            ["Setas + Enter", "Escolher a carta pelo teclado"],
+            ["H", "Espiar as cartas"],
+            ["N", "Nova partida"],
+            ["M", "Som liga/desliga"],
+        ],
+    },
+    {
+        id: "palavra",
+        title: "Palavra do Dino",
+        icon: "letters",
+        path: "Palavra/index.html",
+        color: "#10b981",
+        description: "Descubra a palavra secreta em 6 tentativas com as pistas de cor. Palavra do dia (a mesma para todos) ou treino, com 4, 5 ou 6 letras, modo difícil, dica e estatísticas.",
+        controls: [
+            ["Letras", "Escrever a palavra"],
+            ["Enter", "Conferir"],
+            ["Backspace", "Apagar"],
+            ["← →", "Mudar de casa"],
+            ["Toque na casa", "Escrever nela"],
+        ],
+    },
+    {
         id: "siga-o-dino",
         title: "Siga o Dino (e Piano Mágico)",
         icon: "simon",
@@ -253,7 +283,7 @@ window.DINO_GAMES = [
 // Grupos do menu e da tela inicial (na ordem em que aparecem).
 // Jogo novo sem grupo aparece no fim, em "Outros".
 window.DINO_GROUPS = [
-    { id: "musica", title: "Música e memória", games: ["siga-o-dino"] },
+    { id: "musica", title: "Memória, música e palavras", games: ["siga-o-dino", "memoria", "palavra"] },
     { id: "tabuleiro", title: "Tabuleiro e cartas", games: ["xadrez", "damas", "domino", "paciencia", "batalha-naval", "pontos-quadrados"] },
     { id: "acao", title: "Ação e arcade", games: ["tetris", "space-invaders", "dino-come-come", "cobrinha", "dino-rally", "aerohockey", "labirinto"] },
 ];
