@@ -253,7 +253,7 @@ window.DINO_GAMES = [
 // Grupos do menu e da tela inicial (na ordem em que aparecem).
 // Jogo novo sem grupo aparece no fim, em "Outros".
 window.DINO_GROUPS = [
+    { id: "musica", title: "Música e memória", games: ["siga-o-dino"] },
     { id: "tabuleiro", title: "Tabuleiro e cartas", games: ["xadrez", "damas", "domino", "paciencia", "batalha-naval", "pontos-quadrados"] },
     { id: "acao", title: "Ação e arcade", games: ["tetris", "space-invaders", "dino-come-come", "cobrinha", "dino-rally", "aerohockey", "labirinto"] },
-    { id: "musica", title: "Música e memória", games: ["siga-o-dino"] },
 ];
