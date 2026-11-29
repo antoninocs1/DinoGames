@@ -45,6 +45,8 @@ const resetGame = (room) => {
     room.result = null;
     room.drawOffer = null;
     room.rematch = new Set();
+    room.times = [];            // ms gastos em cada lance
+    room.turnSince = Date.now(); // começo da vez atual
     room.clock = room.clockSetting ? { w: room.clockSetting.base, b: room.clockSetting.base, inc: room.clockSetting.inc, running: null, since: 0 } : null;
 };
 
@@ -61,7 +63,8 @@ const broadcast = (room) => {
     for (const color of ["w", "b"]) {
         const conn = room.players[color];
         if (!conn) continue;
-        conn.send({ type: "state", color, start: E.START, moves: room.moves, clock: clockNow(room), players, result: room.result, drawOffer: room.drawOffer });
+        conn.send({ type: "state", color, start: E.START, moves: room.moves, times: room.times, turnElapsed: Date.now() - room.turnSince,
+            clock: clockNow(room), players, result: room.result, drawOffer: room.drawOffer });
     }
 };
 
@@ -90,6 +93,8 @@ const playMove = (room, color, uci) => {
     }
     room.st = E.makeMove(room.st, m);
     room.moves.push(E.uciOf(m));
+    room.times.push(Date.now() - room.turnSince);
+    room.turnSince = Date.now();
     room.keys.push(E.posKey(room.st));
     room.drawOffer = null;
     const s = E.status(room.st, room.keys);
@@ -118,6 +123,7 @@ const seat = (conn, room, color, port) => {
     conn.color = color;
     room.players[color] = conn;
     clearTimeout(room.emptyTimer);
+    if (!room.moves.length && room.players.w && room.players.b) room.turnSince = Date.now(); // a 1ª vez conta quando os dois chegam
     conn.send({ type: "welcome", code: room.code, color, ips: localAddresses(), port });
     console.log(`[Xadrez ${room.code}] ${color === "w" ? "Brancas" : "Pretas"} conectadas: ${conn.address}`);
     broadcast(room);

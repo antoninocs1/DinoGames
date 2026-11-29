@@ -95,7 +95,7 @@
         mode: $("mode"), level: $("level"), color: $("color"), clock: $("clock"), theme: $("board-theme"),
         undo: $("btn-undo"), hint: $("btn-hint"), resign: $("btn-resign"), sound: $("btn-sound"),
         navFirst: $("nav-first"), navPrev: $("nav-prev"), navNext: $("nav-next"), navLast: $("nav-last"),
-        moveInput: $("move-input"),
+        moveInput: $("move-input"), gameTime: $("game-time"),
         onlineStart: $("online-start"), onlineInfo: $("online-info"), onlineActions: $("online-actions"), joinCode: $("join-code"),
         btnDraw: $("btn-draw"), btnRematch: $("btn-rematch"),
         share: $("btn-share"), copyLink: $("btn-copy-link"), linkInfo: $("link-info"), pasteLink: $("paste-link"),
@@ -116,6 +116,18 @@
     let promoPending = null;
     let clock = null;       // { w, b, inc, running: "w"|"b"|null, since }
     let linkShared = false; // no link: o último lance já foi enviado
+    // Tempo usado (mesmo sem relógio): cada lance guarda quanto levou (ms); a vez atual conta desde turnStart.
+    // No link não há tempo: entre um WhatsApp e outro podem passar horas.
+    let turnStart = performance.now();
+    let hiddenAt = 0;
+    const timed = () => prefs.mode !== "link";
+    const turnRunning = () => !!game && !game.result && timed() && (prefs.mode !== "online" || net.ready);
+    const turnMs = () => (turnRunning() ? Math.max(0, performance.now() - turnStart) : 0);
+    const usedMs = (c) => game.moves.reduce((s, m) => s + (m.color === c ? m.ms || 0 : 0), 0) + (cur().turn === c ? turnMs() : 0);
+    const fmtUp = (ms) => {
+        const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = String(s % 60).padStart(2, "0");
+        return h ? `${h}:${String(m).padStart(2, "0")}:${r}` : `${m}:${r}`;
+    };
     const cur = () => game.states[game.states.length - 1];
     const live = () => viewIdx === game.states.length - 1;
     const shown = () => game.states[viewIdx];
@@ -163,12 +175,14 @@
         thinking = false;
         const st0 = E.parseFen(startFen);
         game = { start: startFen, moves: [], states: [st0], keys: [E.posKey(st0)], result: null };
-        for (const u of ucis) {
-            const st = cur();
-            const m = E.parseMove(st, u);
+        for (let i = 0; i < ucis.length; i++) {
+            const m = E.parseMove(cur(), ucis[i]);
             if (!m) break;
             pushMove(m);
+            const ms = opts.times?.[i];
+            if (ms != null) game.moves[i].ms = ms;
         }
+        turnStart = performance.now() - (opts.turnElapsed || 0);
         viewIdx = game.states.length - 1;
         liveIds = freshIds(cur());
         selected = null; hint = null; promoPending = null;
@@ -202,7 +216,8 @@
     };
 
     /** Joga o lance (vindo do tabuleiro, do computador, do servidor ou digitado). */
-    function playMove(m, { by = "human", remote = false } = {}) {
+    function playMove(m, { by = "human", remote = false, ms = null } = {}) {
+        const spent = ms ?? turnMs();
         const before = cur();
         const mover = before.turn;
         // Relógio: desconta o tempo de quem jogou e soma o incremento.
@@ -221,6 +236,8 @@
         if (m.flag === "Q") { ids[m.to + 1] = ids[m.to - 2]; ids[m.to - 2] = 0; }
         liveIds = ids;
         const after = pushMove(m);
+        if (timed()) game.moves[game.moves.length - 1].ms = spent;
+        turnStart = performance.now();
         viewIdx = game.states.length - 1;
         selected = null; hint = null;
         const st = E.status(after, game.keys);
@@ -274,7 +291,9 @@
         }
         ui.overlayIcon.textContent = icon;
         ui.overlayTitle.textContent = title;
-        ui.overlayText.textContent = `${text} (${result})`;
+        const total = game.moves.reduce((s, m) => s + (m.ms || 0), 0);
+        const times = timed() && total ? ` Duração: ${fmtUp(total)} (brancas ${fmtUp(usedMs("w"))}, pretas ${fmtUp(usedMs("b"))}).` : "";
+        ui.overlayText.textContent = `${text} (${result})${times}`;
         setTimeout(() => { if (game.result) ui.overlay.hidden = false; }, 700);
     }
 
@@ -313,7 +332,7 @@
         }
         const ucis = game.moves.slice(0, game.moves.length - n).map((m) => m.uci);
         const keepClock = clock;
-        setupGame(game.start, ucis, { clock: keepClock });
+        setupGame(game.start, ucis, { clock: keepClock, times: game.moves.map((m) => m.ms) });
         if (clock) { clock.running = game.moves.length ? cur().turn : null; clock.since = performance.now(); }
         save();
         maybeComputer();
@@ -361,7 +380,11 @@
     };
     let lastTickSec = -1;
     setInterval(() => {
-        if (!clock || !game) return;
+        if (!game) return;
+        document.querySelectorAll(".clock.up[data-up]").forEach((el) => { el.textContent = `⏱ ${fmtUp(usedMs(el.dataset.up))}`; });
+        document.querySelectorAll("[data-lap]").forEach((el) => { el.textContent = lapText(el.dataset.lap); });
+        ui.gameTime.textContent = gameTimeText();
+        if (!clock) return;
         ["w", "b"].forEach((c) => {
             const el = document.querySelector(`.clock[data-c="${c}"]`);
             if (!el) return;
@@ -477,6 +500,25 @@
     }
 
     const AVATAR = (c) => P.svgFor(c === "w" ? "K" : "k");
+    /** Linha pequena da faixa: com relógio, o tempo total usado (+ a jogada atual); sem relógio, só a jogada atual. */
+    const lapText = (c) => {
+        const lap = !game.result && cur().turn === c && live() && turnRunning() ? `jogada ${fmtUp(turnMs())}` : "";
+        if (!clock) return lap;
+        return `total ${fmtUp(usedMs(c))}${lap ? ` · ${lap}` : ""}`;
+    };
+    /** Duração da partida (soma dos lances + a vez atual), ao lado do título "Lances". */
+    const gameTimeText = () => {
+        if (!timed() || (!game.moves.length && !turnRunning())) return "";
+        return `⏱ ${fmtUp(game.moves.reduce((s, m) => s + (m.ms || 0), 0) + turnMs())}`;
+    };
+    /** Relógio (contando para baixo) ou tempo total usado (contando para cima) e o tempo da jogada atual. */
+    function timeBox(c) {
+        const lap = timed() ? `<small class="lap" data-lap="${c}">${lapText(c)}</small>` : "";
+        if (clock) return `<span class="clock-box"><span class="clock${clock.running === c && !game.result ? " ativo" : ""}" data-c="${c}">${fmtClock(timeLeft(c))}</span>${lap}</span>`;
+        if (!timed()) return "";
+        const active = !game.result && cur().turn === c && turnRunning();
+        return `<span class="clock-box"><span class="clock up${active ? " ativo" : ""}" data-up="${c}" title="Tempo total usado na partida">⏱ ${fmtUp(usedMs(c))}</span>${lap}</span>`;
+    }
     function playerName(c) {
         if (prefs.mode === "cpu") return c === myColor ? "Você" : `Computador · ${LEVEL_NAMES[prefs.level]}`;
         if (prefs.mode === "online") return c === myColor ? "Você" : (net.players?.[c] ? "Adversário" : "Aguardando adversário…");
@@ -505,7 +547,7 @@
             <span class="who"><strong>${playerName(c)}</strong><small>${prefs.mode === "two" ? "" : cap1(COLOR_NAME[c])} <span class="dots"><i></i><i></i><i></i></span></small></span>
             ${netDot}
             <span class="caps">${caps}${adv > 0 ? `<span class="adv">+${adv}</span>` : ""}</span>
-            ${clock ? `<span class="clock${clock.running === c && !game.result ? " ativo" : ""}" data-c="${c}">${fmtClock(timeLeft(c))}</span>` : ""}`;
+            ${timeBox(c)}`;
     }
 
     function renderMoves() {
@@ -513,7 +555,8 @@
         for (let i = 0; i < game.moves.length; i += 2) {
             const a = game.moves[i], b = game.moves[i + 1];
             const firstBlack = i === 0 && a.color === "b";
-            const cell = (m, ply) => (m ? `<span data-ply="${ply}" class="${viewIdx === ply ? "atual" : ""}">${sanPt(m.san)}</span>` : "<span></span>");
+            const t = (m) => (m.ms != null && timed() ? `<small class="t">${fmtUp(m.ms)}</small>` : "");
+            const cell = (m, ply) => (m ? `<span data-ply="${ply}" class="${viewIdx === ply ? "atual" : ""}">${sanPt(m.san)}${t(m)}</span>` : "<span></span>");
             if (firstBlack) rows.push(`<li><span class="num">1.</span><span>…</span>${cell(a, 1)}</li>`);
             else rows.push(`<li><span class="num">${Math.floor(i / 2) + 1}.</span>${cell(a, i + 1)}${cell(b, i + 2)}</li>`);
             if (firstBlack) i--;
@@ -530,6 +573,7 @@
         const n = game.states.length - 1;
         ui.navFirst.disabled = ui.navPrev.disabled = viewIdx === 0;
         ui.navNext.disabled = ui.navLast.disabled = viewIdx === n;
+        ui.gameTime.textContent = gameTimeText();
     }
 
     function renderStatus() {
@@ -766,7 +810,7 @@
         }
         if (prefs.mode !== "cpu" && prefs.mode !== "two") return;
         const c = clock ? { ...clock, w: timeLeft("w"), b: timeLeft("b"), since: 0 } : null;
-        storage.set(KEYS.game, { mode: prefs.mode, start: game.start, moves: game.moves.map((m) => m.uci), myColor, flipped, clock: c, result: game.result });
+        storage.set(KEYS.game, { mode: prefs.mode, start: game.start, moves: game.moves.map((m) => m.uci), times: game.moves.map((m) => m.ms ?? null), turnElapsed: turnMs(), myColor, flipped, clock: c, result: game.result });
     }
     function restore() {
         if (prefs.mode === "link") {
@@ -782,7 +826,7 @@
         if (!d || d.mode !== prefs.mode) return false;
         myColor = d.myColor || "w";
         flipped = !!d.flipped;
-        setupGame(d.start || E.START, d.moves || [], { clock: d.clock || null });
+        setupGame(d.start || E.START, d.moves || [], { clock: d.clock || null, times: d.times, turnElapsed: d.turnElapsed });
         if (clock) { clock.running = game.moves.length && !game.result ? cur().turn : null; clock.since = performance.now(); }
         if (d.result) game.result = d.result;
         render();
@@ -914,10 +958,12 @@
             const same = s.moves.length >= mine.length && mine.every((u, i) => u === s.moves[i]) && game.start === s.start;
             if (same && s.moves.length === mine.length + 1 && !s.result) {
                 const m = E.parseMove(cur(), s.moves[s.moves.length - 1]);
-                if (m) playMove(m, { by: "remote", remote: true });
+                if (m) playMove(m, { by: "remote", remote: true, ms: s.times?.[s.moves.length - 1] });
             } else if (!same || s.moves.length !== mine.length) {
-                setupGame(s.start, s.moves, { clock: null });
+                setupGame(s.start, s.moves, { clock: null, times: s.times });
             }
+            (s.times || []).forEach((ms, i) => { if (game.moves[i] && ms != null) game.moves[i].ms = ms; });
+            turnStart = performance.now() - (s.turnElapsed || 0);
             // Relógio vem do servidor.
             if (s.clock) {
                 clock = { w: s.clock.w, b: s.clock.b, inc: s.clock.inc, running: s.clock.running, since: performance.now() };
@@ -1031,7 +1077,10 @@
         else if (k === "m") toggleSound();
         else if (k === "escape") { selected = null; ui.overlay.hidden = true; renderCells(); }
     });
-    document.addEventListener("visibilitychange", () => { if (document.hidden) save(); });
+    document.addEventListener("visibilitychange", () => {
+        if (document.hidden) { hiddenAt = performance.now(); save(); }
+        else if (hiddenAt) { if (prefs.mode !== "online") turnStart += performance.now() - hiddenAt; hiddenAt = 0; }
+    });
 
     // =================================================================
     // Início

@@ -1304,3 +1304,41 @@ kbd {
 .update-toast .btn-primary {
     padding: 7px 14px;
 }
+
+/* ---------- Grupos de jogos (menu lateral e tela inicial) ---------- */
+.game-group {
+    margin: 10px 0 2px;
+    padding: 0 12px;
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: var(--text-dim);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    opacity: 0.85;
+}
+.game-group:first-child { margin-top: 0; }
+.app.collapsed .game-group span { display: none; }
+.app.collapsed .game-group { margin: 8px 10px 4px; padding: 0; height: 1px; background: var(--border, #8884); }
+.app.collapsed .game-group:first-child { display: none; }
+
+.cards-group {
+    grid-column: 1 / -1;
+    margin: 14px 0 -6px;
+    font-size: 0.85rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.cards-group:first-child { margin-top: 0; }
+.cards-group::after { content: ""; flex: 1; height: 1px; background: currentColor; opacity: 0.25; }
+.cards-group small { font-size: 0.75rem; letter-spacing: 0; opacity: 0.8; }
+@media (max-width: 860px) {
+    /* No celular o menu sempre abre completo: os grupos aparecem com nome. */
+    .app.collapsed .game-group { display: block; height: auto; margin: 10px 0 2px; padding: 0 12px; background: none; }
+    .app.collapsed .game-group span { display: inline; }
+    .app.collapsed .game-group:first-child { margin-top: 0; }
+}

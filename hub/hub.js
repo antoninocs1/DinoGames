@@ -27,7 +27,7 @@
 
     // Versão do app (mostrada no rodapé do menu). Para publicar uma nova versão rode
     // "npm run versao": ele atualiza este número, o cache do sw.js e os ?v= dos arquivos.
-    const APP_VERSION = "1.084";
+    const APP_VERSION = "1.085";
     // Abre os jogos com ?v= para o navegador não usar arquivos de uma versão antiga.
     const withVersion = (path) => `${path}${path.includes("?") ? "&" : "?"}v=${APP_VERSION}`;
     $("app-version").innerHTML = `<span class="app-version-label">Versão </span>${APP_VERSION}`;
@@ -76,21 +76,39 @@
         return m ? `${escapeHtml(m[1])}<small>${escapeHtml(m[2])}</small>` : escapeHtml(title);
     };
 
+    /** Jogos separados em grupos (window.DINO_GROUPS); os que não estão em nenhum vão para "Outros". */
+    const gameGroups = () => {
+        const byId = new Map(games.map((g) => [g.id, g]));
+        const used = new Set();
+        const groups = (window.DINO_GROUPS || []).map((grp) => ({
+            ...grp,
+            list: grp.games.map((id) => byId.get(id)).filter((g) => g && !used.has(g.id) && used.add(g.id)),
+        })).filter((grp) => grp.list.length);
+        const rest = games.filter((g) => !used.has(g.id));
+        if (rest.length) groups.push({ id: "outros", title: "Outros", list: rest });
+        return groups;
+    };
+
     const renderMenu = () => {
-        gameList.innerHTML = games.map((game) => `
+        const groups = gameGroups();
+        gameList.innerHTML = groups.map((grp) => `
+            <p class="game-group" role="presentation"><span>${escapeHtml(grp.title)}</span></p>
+            ${grp.list.map((game) => `
             <a class="game-link" href="#${game.id}" data-id="${game.id}" style="--accent:${game.color}" title="${escapeHtml(game.title)}">
                 <span class="game-link-icon game-icon" aria-hidden="true">${gameIcon(game)}</span>
                 <span class="game-link-title">${menuTitle(game.title)}</span>
-            </a>
+            </a>`).join("")}
         `).join("");
 
-        cards.innerHTML = games.map((game) => `
+        cards.innerHTML = groups.map((grp) => `
+            <h3 class="cards-group">${escapeHtml(grp.title)} <small>${grp.list.length}</small></h3>
+            ${grp.list.map((game) => `
             <a class="card" href="#${game.id}" style="--accent:${game.color}">
                 <span class="card-icon game-icon" aria-hidden="true">${gameIcon(game)}</span>
                 <span class="card-title">${escapeHtml(game.title)}</span>
                 <span class="card-desc">${escapeHtml(game.description)}</span>
                 <span class="card-play">Jogar ▶</span>
-            </a>
+            </a>`).join("")}
         `).join("");
 
         $("stat-games").textContent = String(games.length);
