@@ -4,7 +4,7 @@ Transcrição em texto (melodia principal)
 Referência: arquivo “Teoria Musical.pdf”, página 3.
 Instrumento/linha considerada: pauta superior (melodia).
 Compasso: 4/4
-Andamento indicado na partitura: semínima = 160
+Andamento: semínima = 85
 
 Convenção utilizada conforme o material:
 [n1/4] = semínima

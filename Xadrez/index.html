@@ -6,8 +6,8 @@
     <meta name="theme-color" content="#151b26">
     <title>Xadrez</title>
     <link rel="icon" type="image/svg+xml" href="../assets/dino.svg">
-    <link rel="stylesheet" href="../assets/combobox.css?v=1.092">
-    <link rel="stylesheet" href="style.css?v=1.092">
+    <link rel="stylesheet" href="../assets/combobox.css?v=1.093">
+    <link rel="stylesheet" href="style.css?v=1.093">
 </head>
 <body data-board="madeira" data-mode="cpu">
     <main class="app">
@@ -24,7 +24,8 @@
 
             <div class="head-clock" id="head-clock" title="Tempo total da partida" aria-label="Tempo total"><b aria-hidden="true">⏱</b> <span>00:00:00</span></div>
 
-            <div class="settings">
+            <button class="btn opts-toggle" id="btn-opts" type="button" aria-expanded="false" aria-controls="settings">⚙ Opções <span class="opts-sum" id="opts-sum"></span><svg class="opts-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+            <div class="settings" id="settings">
                 <label class="field">
                     <span>Modo</span>
                     <select id="mode" aria-label="Modo de jogo">
@@ -202,10 +203,10 @@
 
     <div class="confetti" id="confetti" aria-hidden="true"></div>
 
-    <script src="../assets/combobox.js?v=1.092"></script>
-    <script src="engine.js?v=1.092"></script>
-    <script src="pieces.js?v=1.092"></script>
-    <script src="desafios.js?v=1.092"></script>
-    <script src="game.js?v=1.092"></script>
+    <script src="../assets/combobox.js?v=1.093"></script>
+    <script src="engine.js?v=1.093"></script>
+    <script src="pieces.js?v=1.093"></script>
+    <script src="desafios.js?v=1.093"></script>
+    <script src="game.js?v=1.093"></script>
 </body>
 </html>

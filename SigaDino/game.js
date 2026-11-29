@@ -78,6 +78,15 @@
             return Math.min(400, Math.round((this.LEAD + base + out) * 1000));
         },
         /**
+         * Opção "Luz × som" (ms): "auto" usa lagMs; um número positivo atrasa a luz, um
+         * negativo atrasa o som (para quando o som sai antes da luz).
+         */
+        sync: "auto",
+        syncMs() {
+            if (!this.enabled) return 0;
+            return this.sync === "auto" ? this.lagMs() : Number(this.sync) || 0;
+        },
+        /**
          * Espera o áudio estar pronto antes de uma música: liga o AudioContext (resume é
          * assíncrono), espera o arquivo do som gravado carregar e, na 1ª vez, deixa a
          * saída de som "acordar" (alguns aparelhos perdem os primeiros milissegundos).
@@ -165,11 +174,11 @@
                 .catch(() => delete this.buffers[opt.file]); // tenta de novo na próxima vez
         },
         /** Toca um arquivo na frequência pedida (muda a velocidade de reprodução). */
-        sample(opt, freq, seconds) {
+        sample(opt, freq, seconds, delay = 0) {
             const ctx = this.ensure();
             const buffer = this.buffers[opt.file];
             if (!ctx || !this.enabled || !(buffer instanceof AudioBuffer)) return false;
-            const t = ctx.currentTime + this.LEAD;
+            const t = ctx.currentTime + this.LEAD + delay;
             const src = ctx.createBufferSource();
             src.buffer = buffer;
             const rate = freq * Math.pow(2, opt.octave || 0) / opt.base;
@@ -208,19 +217,19 @@
             return true;
         },
         /** Som de um botão na opção escolhida. */
-        pad(freq, seconds) {
+        pad(freq, seconds, delay = 0) {
             const opt = SOUNDS[this.timbre] || SOUNDS.suave;
             if (opt.type === "sample") {
-                if (this.sample(opt, freq, seconds)) return;
+                if (this.sample(opt, freq, seconds, delay)) return;
                 this.load(this.timbre);
-                return this.synth(SOUNDS.suave, freq, seconds); // enquanto o arquivo carrega
+                return this.synth(SOUNDS.suave, freq, seconds, delay); // enquanto o arquivo carrega
             }
-            this.synth(opt, freq, seconds);
+            this.synth(opt, freq, seconds, delay);
         },
-        synth(tb, freq, seconds) {
+        synth(tb, freq, seconds, delay = 0) {
             tb.partials.forEach(([mult, vol, wave = tb.wave]) =>
                 this.tone(freq * mult, seconds, {
-                    wave, gain: 0.13 * vol * (tb.gain ?? 1), attack: tb.attack, decay: tb.decay, raw: tb.raw,
+                    wave, delay, gain: 0.13 * vol * (tb.gain ?? 1), attack: tb.attack, decay: tb.decay, raw: tb.raw,
                     // Harmônicos agudos somem antes (como numa corda de piano).
                     ring: tb.ring ? tb.ring / Math.sqrt(mult) : 0,
                     release: tb.release, reverb: tb.reverb,
@@ -525,7 +534,7 @@
     const enabledModes = Object.entries(MODES).filter(([, m]) => m.enabled);
     ui.fieldMode.hidden = enabledModes.length < 2; // só aparece quando houver mais de um conjunto
 
-    const DEFAULTS = { v: 3, mode: "cores4", play: "memoria", accidental: "sustenido", timbre: "suave", level: "normal", strict: "0", goal: "20", staff: "1", pauta: "auto", teclado: "auto", names: "nome", legend: true, kbKey: 0, beams: "0", scroll: "auto", measures: "1", keys: "cor", meter: "", practiceHand: "ambas", practiceHint: "1", speed: "1" };
+    const DEFAULTS = { v: 3, mode: "cores4", play: "memoria", accidental: "sustenido", timbre: "suave", level: "normal", strict: "0", goal: "20", staff: "1", pauta: "auto", teclado: "auto", names: "nome", legend: true, kbKey: 0, beams: "0", scroll: "auto", measures: "1", keys: "cor", meter: "", practiceHand: "ambas", practiceHint: "1", speed: "1", sync: "auto" };
     const saved = storage.get(PREFS_KEY) || {};
     // Versão 2: "Ouvir de novo" passou a ser o padrão (ajuda as crianças) e o modelo flor saiu.
     if ((saved.v || 0) < 2) delete saved.strict;
@@ -886,27 +895,28 @@
 
     /**
      * Acende o botão i por ms e toca a nota. Com sync (músicas e sequências tocadas pelo
-     * jogo), a luz espera o som sair do alto-falante, para acender junto com a nota;
-     * no toque do jogador a luz é na hora, debaixo do dedo.
+     * jogo), luz e som saem juntos pela opção "Luz × som" (a luz espera o som sair do
+     * alto-falante, ou o som espera a luz); no toque do jogador a luz é na hora, debaixo do dedo.
      */
     const light = (i, ms, freq = padFreq(i), sync = false) => {
         const el = padEls[i];
         if (!el) return;
-        sound.pad(freq, ms / 1000);
+        const off = sync ? sound.syncMs() : 0;
+        sound.pad(freq, ms / 1000, Math.max(0, -off) / 1000);
         const on = () => {
             if (songPlaying()) keepKeyVisible(i);
             el.classList.add("lit");
             clearTimeout(el._off);
             el._off = setTimeout(() => el.classList.remove("lit"), ms);
         };
-        const lag = sync ? sound.lagMs() : 0;
+        const lag = Math.max(0, off);
         clearTimeout(el._on);
         if (lag > 5) el._on = setTimeout(on, lag); else on();
     };
     /** Pentagrama no mesmo atraso do som (ver light). */
     const staffLight = (slot, ms, done = false) => {
         const go = () => { staff.light(slot, ms); if (done) staff.done(slot); };
-        const lag = sound.lagMs();
+        const lag = Math.max(0, sound.syncMs());
         if (lag > 5) setTimeout(go, lag); else go();
     };
 
@@ -1323,7 +1333,7 @@
         text: $("song-text"), name: $("song-name"), tempo: $("song-tempo"), example: $("song-example"),
         open: $("btn-song-open"), save: $("btn-song-save"), saveAs: $("btn-song-saveas"),
         play: $("btn-song-play"), playHere: $("btn-song-here"), practice: $("btn-song-practice"),
-        practiceHand: $("practice-hand"), practiceHint: $("practice-hint"), speed: $("song-speed"), clear: $("btn-song-clear"), file: $("song-file"), info: $("song-info"),
+        practiceHand: $("practice-hand"), practiceHint: $("practice-hint"), speed: $("song-speed"), sync: $("song-sync"), clear: $("btn-song-clear"), file: $("song-file"), info: $("song-info"),
     };
     const savedSong = storage.get(SONG_KEY);
     // Texto guardado na numeração antiga das oitavas (Dó central = C/1C): passa para 4C uma vez.
@@ -1426,6 +1436,7 @@
             runs[hand] = null;
         };
         let curKey = info.key;     // armadura valendo (troca com uma linha "Tom:" no meio do texto)
+        let curMeter = info.meter; // compasso valendo (troca com outra linha "Compasso:" no meio do texto)
         let curTempo = songEvents[0]?.tmark ?? -1; // marca de andamento valendo (muda com outra linha "Andamento:")
         // Número do compasso no pé da pauta: o da fórmula de compasso (measure) ou, sem ela,
         // contando as barras da 1ª voz.
@@ -1435,6 +1446,7 @@
         const grand = staff.grand;
         songEvents.forEach((ev, k) => {
             if (ev.key != null && ev.key !== curKey) { staff.keyChange(ev.key); curKey = ev.key; }
+            if (ev.meterChange && ev.meterChange !== curMeter) { staff.meterChange(ev.meterChange); curMeter = ev.meterChange; }
             // Pauta de cada nota: com MD:/ME: vale a mão; numa mão só (pauta dupla pela
             // altura), abaixo do Dó central vai para a clave de Fá, como no piano.
             const voice2 = (ev.hand || "").endsWith("2") ? "2" : "";
@@ -2214,6 +2226,8 @@
     // Praticar (Executar música): mão, dica e velocidade
     bindSelect(mu.practiceHand, "practiceHand", () => { if (practice) practiceSong(); });
     bindSelect(mu.practiceHint, "practiceHint", () => { if (practice) practiceSong(); });
+    bindSelect(mu.sync, "sync", () => { sound.sync = prefs.sync; });
+    sound.sync = prefs.sync;
     bindSelect(mu.speed, "speed", () => { if (songPlaying()) setStatus("A nova Velocidade vale na próxima vez que tocar ou praticar.", "soft"); });
     bindSelect(ui.meterOpt, "meter", () => { // compasso do Tocar livre
         build();

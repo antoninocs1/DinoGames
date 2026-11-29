@@ -1096,6 +1096,7 @@
         const start = u.searchParams.get("s") || E.START;
         prefs.mode = "link";
         ui.mode.value = "link";
+        setTimeout(renderOptsSummary, 0);
         document.body.dataset.mode = "link";
         storage.set(KEYS.prefs, prefs);
         try { E.parseFen(start); } catch { toast("Link com posição inválida."); return false; }
@@ -1283,6 +1284,20 @@
     });
     ui.theme.addEventListener("change", () => { prefs.theme = ui.theme.value; document.body.dataset.board = prefs.theme; savePrefs(); });
 
+    // Celular em pé: opções recolhidas em "⚙ Opções" (como no Siga o Dino), com o resumo do que está escolhido.
+    const optsBtn = $("btn-opts");
+    const renderOptsSummary = () => {
+        const sel = (el) => (el && getComputedStyle(el.closest(".field")).display !== "none" ? el.options[el.selectedIndex]?.text : "");
+        $("opts-sum").textContent = [sel(ui.mode), sel(ui.level)].filter(Boolean).join(" · ");
+    };
+    optsBtn.addEventListener("click", () => {
+        const open = !document.body.classList.contains("opts-open");
+        document.body.classList.toggle("opts-open", open);
+        optsBtn.setAttribute("aria-expanded", String(open));
+        if (!open) renderOptsSummary();
+    });
+    [ui.mode, ui.level, ui.color, ui.clock, ui.theme].forEach((el) => el.addEventListener("change", () => setTimeout(renderOptsSummary, 0)));
+
     window.addEventListener("keydown", (e) => {
         if (e.target.closest?.("input, select, textarea") || e.altKey) return;
         const k = e.key.toLowerCase();
@@ -1324,4 +1339,5 @@
         else if (!restore()) newGame();
         else maybeComputer();
     }
+    renderOptsSummary();
 })();

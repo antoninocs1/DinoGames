@@ -36,6 +36,8 @@
      Com a fórmula, as barras de compasso saem da duração das notas (as linhas do
      texto só organizam a leitura) e a nota que não cabe no que sobra do compasso
      fica marcada no pentagrama e gera um aviso.
+     Troca de compasso: outra linha "Compasso: 3/4" no meio do texto vale do compasso
+     seguinte em diante (o pentagrama desenha a nova fórmula; o evento ganha meterChange).
    Sem a fórmula: nota que começa uma linha nova, ou vem depois de "Compasso"
    ou de "|", ganha a barra antes dela no pentagrama.
    Texto que não é nota (títulos, "Compasso 1:", |) é ignorado; "//" começa um
@@ -130,6 +132,9 @@
         const keyAt = (pos) => { let k = keys[0] || NO_KEY; for (const x of keys) { if (x.pos > pos) break; k = x; } return k; };
         // Andamento valendo em cada nota (índice em tempos; −1 = antes da 1ª marca).
         const tempos = readTempos(text, readMeter(text));
+        // Fórmula de compasso: outra linha "Compasso: 3/4" no meio do texto vale dali em diante.
+        const meters = readMeters(text);
+        const meterAt = (pos) => { let k = meters[0]?.info || null; for (const x of meters) { if (x.pos > pos) break; k = x.info; } return k; };
         const tempoAt = (pos) => { let k = tempos.length ? 0 : -1; tempos.forEach((t, i) => { if (t.pos <= pos) k = i; }); return k; };
         let events = lists.md, lastEnd = -1;
         // Quiálteras: "{3 …}", "{2 …}" ou "{n:m …}" (n notas no tempo de m).
@@ -169,7 +174,8 @@
             const key = keyAt(from);
             const tmark = tempoAt(from);
             const tempo = tmark >= 0 ? tempos[tmark].bpm : 0;
-            if (!isNote) { events.push({ kind: "rest", hand, frac, figure, dotted, dots, tuplet, bar, from, to, hidden: spacers.has(from), key: key.count, tempo, tmark }); continue; }
+            const mInfo = meterAt(from);
+            if (!isNote) { events.push({ kind: "rest", hand, frac, figure, dotted, dots, tuplet, bar, from, to, hidden: spacers.has(from), key: key.count, tempo, tmark, mInfo }); continue; }
 
             const word = plain(m[2]);
             const letter = word.length === 1 ? LETTERS.indexOf(word.toUpperCase()) : NAMES[word];
@@ -197,7 +203,7 @@
                 if (frac > prev.frac) Object.assign(prev, { frac, figure, dotted, dots });
                 continue;
             }
-            events.push({ kind: "note", hand, notes: [note], frac, figure, dotted, dots, tuplet, bar, from, to, key: key.count, tempo, tmark });
+            events.push({ kind: "note", hand, notes: [note], frac, figure, dotted, dots, tuplet, bar, from, to, key: key.count, tempo, tmark, mInfo });
         }
         const voicesUsed = VOICES.filter((v) => lists[v].length);
         const two = voicesUsed.length > 1;
@@ -314,6 +320,15 @@
         return list;
     };
 
+    /** Todas as linhas "Compasso: …" com a posição no texto (a 1ª vale do começo). */
+    const readMeters = (text) => {
+        const list = [];
+        const re = /^[ \t]*compasso[ \t]*:[^\n]*/gimu;
+        let m;
+        while ((m = re.exec(text))) { const info = readMeter(m[0] + "\n"); if (info) list.push({ pos: m.index, info }); }
+        return list;
+    };
+
     /**
      * "Compasso: 3/4", "Compasso: C" (= 4/4) ou "Compasso: ¢" (= 2/2).
      * Devolve { text, beats, unit } — text é o que o pentagrama desenha ("3/4", "C" ou "¢").
@@ -371,10 +386,17 @@
      * Nota que passa do que sobra no compasso: marca over = true e avisa; o compasso
      * seguinte começa depois dela. Cada evento ganha measure (número do compasso, de 1).
      */
-    const measureBars = (events, { beats, unit, text }, warnings, who = "") => {
-        const cap = unitsOf(beats / unit);
+    const measureBars = (events, first, warnings, who = "") => {
+        let { beats, unit, text } = first;
+        let cap = unitsOf(beats / unit);
         let used = 0, measure = 1;
         events.forEach((ev, k) => {
+            // Troca de compasso ("Compasso: 3/4" no meio do texto): vale do próximo compasso em diante.
+            if (used === 0 && ev.mInfo && ev.mInfo.text !== text) {
+                ({ beats, unit, text } = ev.mInfo);
+                cap = unitsOf(beats / unit);
+                if (k > 0) ev.meterChange = text;
+            }
             ev.bar = k > 0 && used === 0;
             ev.measure = measure;
             const len = unitsOf(ev.frac);
@@ -447,7 +469,7 @@ Transcrição em texto (melodia principal)
 Referência: arquivo “Teoria Musical.pdf”, página 3.
 Instrumento/linha considerada: pauta superior (melodia).
 Compasso: 4/4
-Andamento indicado na partitura: semínima = 160
+Andamento: semínima = 85
 
 Convenção utilizada conforme o material:
 [n1/4] = semínima
@@ -516,6 +538,490 @@ Observação: Esta transcrição apresenta o tema principal da melodia completo,
 `;
 
     // Igual ao arquivo "Clair_de_Lune_notas.txt" (a música inteira, 72 compassos, as duas mãos).
+    // Igual ao arquivo "The_Dying_Swan_notas.txt" (convertida do LilyPond do Mutopia, domínio público).
+    const SWAN = `Música: The Dying Swan (La mort du cygne) – Louis Moreau Gottschalk
+Transcrição em texto: a música inteira (as duas mãos)
+
+Referência: Romance poétique, Op. 100 (Kunkel Brothers, 1870), convertida da edição
+digital do Mutopia Project (Mutopia-2007/03/29-942, domínio público).
+A numeração dos compassos aqui conta os meios compassos antes das trocas de compasso,
+por isso pode diferir em 1 ou 2 da partitura impressa depois do compasso 24.
+Ficaram de fora as appoggiaturas (notas pequenas de enfeite), os arpejos (as notas
+dos acordes tocam juntas) e a pauta "ossia" (alternativa) dos compassos 48 a 55.
+Tom: Sol menor
+Compasso: 4/4
+Andamento: semínima = 66
+Dica: comece em Devagar (50%) e com uma mão de cada vez.
+
+Convenção utilizada:
+MD = mão direita; MD2 = 2ª voz da mão direita
+ME = mão esquerda; ME2 = 2ª voz da mão esquerda
+Com o Tom de Sol menor, B e E já são bemóis; B= (ou B♮) = Si natural.
+Nas partes em Sol maior, F já é sustenido.
+[s…] = espera em silêncio (só para a voz começar no lugar certo)
+{3:2 …} = tercina: 3 notas no tempo de 2; ~ = ligadura
+Compasso 1:
+MD:  5B[n1/2], 6D[n1/2], 6G[n1/2], 6B[n1/2]; 5A[n1/2], 6C[n1/2], 6E[n1/2], 6A[n1/2];
+MD2: [s1]
+ME:  4G[n1/2], 4B[n1/2], 5D[n1/2], 5G[n1/2]; 4C[n1/2], 4E[n1/2], 4A[n1/2], 5C[n1/2];
+ME2: [s1]
+
+Compasso 2:
+MD:  5D[n1/2], 5F#[n1/2], 5A[n1/2], 6D[n1/2]~; 5D[n1/4], 5F#[n1/4], 5A[n1/4], 6D[n1/4]; [p1/4]
+MD2: [s1]
+ME:  4D[n1/2], 4F#[n1/2], 4A[n1/2]~; 4D[n1/4], 4F#[n1/4], 4A[n1/4]; [p1/4]
+ME2: [s1]
+
+Compasso 3:
+MD:  [s1]
+MD2: [s1]
+ME:  2G[n1/4], 3G[n1/4]; 2A[n1/8], 3A[n1/8]; 2B[n1/8], 3B[n1/8]; 3C[n1/8], 4C[n1/8]; {3:2 3C[n1/16], 4C[n1/16]; 3D[n1/16], 4D[n1/16]; 3C[n1/16], 4C[n1/16]; } 2B[n1/8], 3B[n1/8]; 2A[n1/8], 3A[n1/8];
+ME2: [s1]
+
+Compasso 4:
+MD:  4D[n1/2]; 4E[n1/4..]; 4E[n1/16];
+MD2: [s1]
+ME:  3D[n1/2]; 3E[n1/4..]; 3E[n1/16];
+ME2: [s1]
+
+Compasso 5:
+MD:  [s1]
+MD2: [s1]
+ME:  2F#[n1/2], 3F#[n1/2]; 2G[n1/4..], 3G[n1/4..]; 2G[n1/16], 3G[n1/16];
+ME2: [s1]
+
+Compasso 6:
+MD:  [s1]
+MD2: [s1]
+ME:  2D[n1], 3D[n1];
+ME2: [s1]
+
+Compasso 7:
+MD:  6D[n1/2], 6F#[n1/2], 6A[n1/2], 7D[n1/2]; 6D[n1/4], 6G[n1/4], 6B[n1/4], 7D[n1/4]; 6D[n1/4], 6E=[n1/4], 6G[n1/4], 7D[n1/4];
+MD2: [s1]
+ME:  5D[n1/2], 5F#[n1/2], 5A[n1/2]; 5D[n1/4], 5G[n1/4], 5B[n1/4]; 5D[n1/4], 5E=[n1/4], 5G[n1/4];
+ME2: [s1]
+
+Compasso 8:
+MD:  6D[n1/2], 6F#[n1/2], 6A[n1/2], 7D[n1/2]~; 6D[n1/4], 6F#[n1/4], 6A[n1/4], 7D[n1/4]; [p1/4]
+MD2: [s1]
+ME:  5D[n1/2], 5F#[n1/2], 5A[n1/2]~; 5D[n1/4], 5F#[n1/4], 5A[n1/4]; [p1/4]
+ME2: [s1]
+
+Compasso 9:
+MD:  [s1/4] 4D[n1/4], 4G[n1/4]; [s1/4] 4E[n1/4], 4F#[n1/4];
+MD2: [s1]
+ME:  2G[n1/4], 3G[n1/4]; 3A[n1/8]; 3B[n1/8]; 4C[n1/8]; {3:2 4C[n1/16]; 4D[n1/16]; 4C[n1/16]; } 3B[n1/8]; 3A[n1/8];
+ME2: [s1/2] 2G[n1/4]; [s1/4]
+
+Compasso 10:
+MD:  [s1/4] 3B[n1/4], 4G[n1/4]; [s1/4] 3B[n1/4], 4E[n1/4], 4G[n1/4];
+MD2: [s1]
+ME:  4D[n1/2]; 3G[n1/2];
+ME2: 2G[n1/4]; [s1/4] 2E[n1/4]; [s1/4]
+
+Compasso 11:
+MD:  [s1/4] 4E[n1/4], 4G[n1/4]; [s1/4] 4D[n1/4], 4F#[n1/4];
+MD2: [s1]
+ME:  [p1/8] 3A[n1/8]; 3B[n1/8]; 4C[n1/8]; 4C[n1/8]; {3:2 4C[n1/16]; 4D[n1/16]; 4C[n1/16]; } 3B[n1/8]; 3A[n1/8];
+ME2: 2C[n1/4]; [s1/4] 2D[n1/4]; [s1/4]
+
+Compasso 12:
+MD:  [s1/4] 5D[n1/4], 6D[n1/4]; 5E[n1/4], 6C[n1/4]; 5F#[n1/4], 5A[n1/4];
+MD2: [s1/4] 5G[n1/2]; [s1/4]
+ME:  3B[n1/8]; [p1/8] 4B[n1/4]; 4A[n1/4]; 4D[n1/4], 5C[n1/4];
+ME2: 2G[n1/4]; [s1/2.]
+
+Compasso 13:
+MD:  [s1/4] 4D[n1/4], 4G[n1/4]; [s1/4] 4E[n1/4], 4F#[n1/4];
+MD2: [s1]
+ME:  2G[n1/4], 3G[n1/4]; 3A[n1/8]; 3B[n1/8]; 4C[n1/8]; {3:2 4C[n1/16]; 4D[n1/16]; 4C[n1/16]; } 3B[n1/8]; 3A[n1/8];
+ME2: [s1/2] 2G[n1/4]; [s1/4]
+
+Compasso 14:
+MD:  [s1/4] 3B[n1/4], 4G[n1/4]; [s1/4] 3B[n1/4], 4E[n1/4], 4G[n1/4];
+MD2: [s1]
+ME:  4D[n1/2]; 3G[n1/2];
+ME2: 2G[n1/4]; [s1/4] 2E[n1/4]; [s1/4]
+
+Compasso 15:
+MD:  [s1/4] 4E[n1/4], 4G[n1/4]; [s1/4] 4D[n1/4], 4F#[n1/4];
+MD2: [s1]
+ME:  [p1/8] 3A[n1/8]; 3B[n1/8]; 4C[n1/8]; 4C[n1/8]; {3:2 4C[n1/16]; 4D[n1/16]; 4C[n1/16]; } 3B[n1/8]; 3A[n1/8];
+ME2: 2C[n1/4]; [s1/4] 2D[n1/4]; [s1/4]
+
+Compasso 16:
+MD:  [s1/4] 4G[n1/4], 4B[n1/4], 5D[n1/4], 5G[n1/4], 5B[n1/4], 6D[n1/4]; 4G[n1/4], 4B[n1/4], 5D[n1/4], 5G[n1/4], 5B[n1/4], 6D[n1/4], 6G[n1/4]; [p1/4]
+MD2: [s1]
+ME:  2G[n1/4], 3G[n1/4]; [s1/2] [p1/4]
+ME2: [s1]
+
+Compasso 17:
+MD:  [p1/4] 4B[n1/4], 5E[n1/4], 5G[n1/4]; [p1/4] 4B[n1/4], 5D[n1/4], 5F[n1/4];
+MD2: 4G[n1/2]; 4F[n1/2];
+ME:  2E[n1/4]; 3G[n1/4], 3B[n1/4], 4E[n1/4]; 1B[n1/4]; 3F[n1/4], 3B[n1/4], 4D[n1/4];
+ME2: [s1]
+
+Compasso 18:
+MD:  [p1/4] 4G[n1/4], 5C[n1/4], 5E[n1/4]; [p1/4] 4F#[n1/4], 4A[n1/4], 5D[n1/4];
+MD2: 4E[n1/2]; 4D[n1/2];
+ME:  2C[n1/4]; 3E[n1/4], 3G[n1/4], 4C[n1/4]; 2D[n1/4]; 3D[n1/4], 3F#[n1/4], 3A[n1/4];
+ME2: [s1]
+
+Compasso 19:
+MD:  [p1/8] 4F[n1/8], 5D[n1/8]; 4F[n1/8], 5D[n1/8]; 4G[n1/8], 5E[n1/8]; 4F[n1/8], 5D[n1/8]; 4E[n1/8], 5C[n1/8]; 4D[n1/8], 4B[n1/8]; 4C[n1/8], 4A[n1/8];
+MD2: [s1]
+ME:  2G[n1/4]; 3G[n1/4]; 2C[n1/4]; 3E[n1/4], 3G[n1/4];
+ME2: [s1]
+
+Compasso 20:
+MD:  4D[n1/8], 4B[n1/8]; 4D[n1/4], 4B[n1/4]; 4C[n1/8], 4A[n1/8]; 3B[n1/4], 4G[n1/4]~; 3B[n1/8], 4G[n1/8]; [p1/8]
+MD2: [s1]
+ME:  2D[n1/4]; 3D[n1/4]; 1G[n1/4]; 3B[n1/4], 4D[n1/4], 4G[n1/4];
+ME2: [s1]
+
+Compasso 21:
+MD:  [p1/4] 4B[n1/4], 5E[n1/4], 5G[n1/4]; [p1/4] 4B[n1/4], 5D[n1/4], 5F[n1/4];
+MD2: 4G[n1/2]; 4F[n1/2];
+ME:  2E[n1/4]; 3G[n1/4], 3B[n1/4], 4E[n1/4]; 1B[n1/4]; 3F[n1/4], 3B[n1/4], 4D[n1/4];
+ME2: [s1]
+
+Compasso 22:
+MD:  [p1/4] 4G[n1/4], 5C[n1/4], 5E[n1/4]; [p1/4] 4F#[n1/4], 4A[n1/4], 5D[n1/4];
+MD2: 4E[n1/2]; 4D[n1/2];
+ME:  2C[n1/4]; 3E[n1/4], 3G[n1/4], 4C[n1/4]; 2D[n1/4]; 3D[n1/4], 3F#[n1/4], 3A[n1/4];
+ME2: [s1]
+
+Compasso 23:
+MD:  [p1/8] 3F[n1/8], 4D[n1/8]; 3F[n1/8], 4D[n1/8]; 3G[n1/8], 4E[n1/8]; 3F[n1/8], 4D[n1/8]; 3E[n1/8], 4C[n1/8]; 3D[n1/8], 3B[n1/8]; 3C[n1/8], 3A[n1/8];
+MD2: [s1]
+ME:  1G[n1/4]; 2G[n1/4]; 1C[n1/4]; 2C[n1/4];
+ME2: [s1]
+
+Compasso: 2/4
+
+Compasso 24:
+MD:  3D[n1/8], 3B[n1/8]; 3D[n1/4], 3B[n1/4]; 3C[n1/8], 3A[n1/8];
+MD2: [s1/2]
+ME:  1D[n1/4]; 2D[n1/4];
+ME2: [s1/2]
+
+Tom: Sol maior
+Compasso: 3/4
+Andamento: semínima = 54   (Lento con espressione)
+
+Compasso 25:
+MD:  5B[n1/4], 6D[n1/4], 6G[n1/4], 6B[n1/4]; 5G[n1/4], 5B[n1/4], 6D[n1/4], 6G[n1/4]; 5E[n1/4], 5G#[n1/4], 5A[n1/4], 6E[n1/4];
+MD2: [s1/2.]
+ME:  {3:2 2G[n1/8]; 3B[n1/8]; 4D[n1/8]; } {3:2 4G[n1/8]; 4D[n1/8]; 3B[n1/8]; } {3:2 4G[n1/8]; 4C#[n1/8]; 3A#[n1/8]; }
+ME2: [s1/2.]
+
+Compasso 26:
+MD:  5D[n1/4..], 5G[n1/4..], 5B[n1/4..], 6D[n1/4..]; 5E[n1/16], 6E[n1/16]; 5D[n1/4], 6D[n1/4];
+MD2: [s1/2.]
+ME:  {3:2 2G[n1/8]; 3B[n1/8]; 4D[n1/8]; } {3:2 4G[n1/8]; 4D[n1/8]; 3B[n1/8]; } {3:2 4G[n1/8]; 4D[n1/8]; 3B[n1/8]; }
+ME2: [s1/2.]
+
+Compasso 27:
+MD:  5B[n1/4], 6D[n1/4], 6G[n1/4], 6B[n1/4]; 5G[n1/4], 5B[n1/4], 6D[n1/4], 6G[n1/4]; 5E[n1/4], 5G#[n1/4], 5A[n1/4], 6E[n1/4];
+MD2: [s1/2.]
+ME:  {3:2 2G[n1/8]; 3B[n1/8]; 4D[n1/8]; } {3:2 4G[n1/8]; 4D[n1/8]; 3B[n1/8]; } {3:2 4G[n1/8]; 4C#[n1/8]; 3A#[n1/8]; }
+ME2: [s1/2.]
+
+Compasso 28:
+MD:  5D[n1/4..], 5G[n1/4..], 5B[n1/4..], 6D[n1/4..]; 5E[n1/16], 6E[n1/16]; 5D[n1/4], 6D[n1/4];
+MD2: [s1/2.]
+ME:  {3:2 2G[n1/8]; 3B[n1/8]; 4D[n1/8]; } {3:2 4G[n1/8]; 4D[n1/8]; 3B[n1/8]; } {3:2 4G[n1/8]; 4D[n1/8]; 3B[n1/8]; }
+ME2: [s1/2.]
+
+Compasso 29:
+MD:  {3:2 4B[n1/8]; 5C[n1/8]; 5C#[n1/8]; } {3:2 5D[n1/8]; 5C#[n1/8]; 5D[n1/8]; } {3:2 5B[n1/8]; 5A[n1/8]; 5G[n1/8]; }
+MD2: [s1/2.]
+ME:  {3:2 2G[n1/8]; 3B[n1/8]; 4D[n1/8]; } {3:2 4G[n1/8]; 4D[n1/8]; 3B[n1/8]; } {3:2 4G[n1/8]; 4D[n1/8]; 3B[n1/8]; }
+ME2: [s1/2.]
+
+Compasso 30:
+MD:  5G[n1/2]; 5F[n1/4];
+MD2: [s1/2.]
+ME:  {3:2 1A[n1/8], 2A[n1/8]; 4C[n1/8]; 4D[n1/8]; } {3:2 4F[n1/8]; 4D[n1/8]; 4C[n1/8]; } {3:2 4F[n1/8]; 4D[n1/8]; 4C[n1/8]; }
+ME2: [s1/2.]
+
+Compasso 31:
+MD:  {3:2 [p1/8] 4F[n1/8], 4A[n1/8]; 4G[n1/8], 4B[n1/8]; } {3:2 4A[n1/8], 5C[n1/8]; 4G#[n1/8], 4B[n1/8]; 4A[n1/8], 5C[n1/8]; } 5C[n1/16], 5E[n1/16]; 5C[n1/8], 5E[n1/8]; 4B[n1/16], 5D[n1/16];
+MD2: [s1/2.]
+ME:  {3:2 2D[n1/8]; 4C[n1/8]; 4D[n1/8]; } {3:2 4F[n1/8]; 4D[n1/8]; 4C[n1/8]; } 4F[n1/4];
+ME2: [s1/2.]
+
+Compasso 32:
+MD:  4G[n1/4], 4B[n1/4]; {3:2 [p1/8] 5D[n1/8], 6D[n1/8]; 5E[n1/8], 6E[n1/8]; } {3:2 5F[n1/8], 6F[n1/8]; 5G[n1/8], 6G[n1/8]; 5A[n1/8], 6A[n1/8]; }
+MD2: [s1/2.]
+ME:  {3:2 2G[n1/8]; 3B[n1/8]; 4D[n1/8]; } 4G[n1/4]; [p1/4]
+ME2: [s1/2.]
+
+Compasso 33:
+MD:  5B[n1/4], 6D[n1/4], 6G[n1/4], 6B[n1/4]; 5G[n1/4], 5B[n1/4], 6D[n1/4], 6G[n1/4]; 5E[n1/4], 5G[n1/4], 6C[n1/4], 6E[n1/4];
+MD2: [s1/2.]
+ME:  {3:2 1G[n1/8], 2G[n1/8]; 3B[n1/8]; 4D[n1/8]; } {3:2 4G[n1/8]; 4D[n1/8]; 3B[n1/8]; } {3:2 4G[n1/8]; 4E[n1/8]; 4C[n1/8]; }
+ME2: [s1/2.]
+
+Compasso 34:
+MD:  5D[n1/4..], 5G[n1/4..], 5B[n1/4..], 6D[n1/4..]; 5E[n1/16], 6E[n1/16]; 5D[n1/4], 6D[n1/4];
+MD2: [s1/2.]
+ME:  {3:2 2G[n1/8]; 3B[n1/8]; 4D[n1/8]; } {3:2 4G[n1/8]; 4D[n1/8]; 3B[n1/8]; } {3:2 4G[n1/8]; 4D[n1/8]; 3B[n1/8]; }
+ME2: [s1/2.]
+
+Compasso 35:
+MD:  5B[n1/4], 6E[n1/4], 6G[n1/4], 6B[n1/4]; 5G[n1/4], 5B[n1/4], 6E[n1/4], 6G[n1/4]; 5E[n1/4], 5G[n1/4], 5B[n1/4], 6E[n1/4];
+MD2: [s1/2.]
+ME:  {3:2 2E[n1/8]; 3B[n1/8]; 4E[n1/8]; } {3:2 4G[n1/8]; 4E[n1/8]; 3B[n1/8]; } {3:2 4G[n1/8]; 4E[n1/8]; 3B[n1/8]; }
+ME2: [s1/2.]
+
+Compasso 36:
+MD:  5D#[n1/4..], 5F[n1/4..], 5B[n1/4..], 6D#[n1/4..]; 5E[n1/16], 6E[n1/16]; 5D#[n1/4], 6D#[n1/4];
+MD2: [s1/2.]
+ME:  {3:2 2B[n1/8]; 3F[n1/8]; 3B[n1/8]; } {3:2 4D#[n1/8]; 3B[n1/8]; 3F[n1/8]; } {3:2 4D#[n1/8]; 3B[n1/8]; 3F[n1/8]; }
+ME2: [s1/2.]
+
+Compasso 37:
+MD:  5D[n1/4], 5F[n1/4], 5A[n1/4], 6D[n1/4]; {3:2 5F[n1/4], 6F[n1/4]; 5A[n1/8], 6A[n1/8]; } {3:2 6C[n1/4], 7C[n1/4]; 6Eb[n1/8], 7Eb[n1/8]; }
+MD2: [s1/2.]
+ME:  {3:2 2D[n1/8], 3D[n1/8]; 4C[n1/8]; 4D[n1/8]; } {3:2 4F[n1/8]; 4D[n1/8]; 4C[n1/8]; } {3:2 4F[n1/8]; 4D[n1/8]; 4C[n1/8]; }
+ME2: [s1/2.]
+
+Compasso 38:
+MD:  {3:2 6D[n1/4], 7D[n1/4]; 6G[n1/8], 7G[n1/8]; } [p1/4] [p1/4]
+MD2: [s1/2.]
+ME:  {3:2 2D[n1/8], 3D[n1/8]; 3Bb[n1/8]; 4D[n1/8]; } {3:2 4G[n1/8]; 4Bb[n1/8]; 5D[n1/8]; } 5G[n1/4];
+ME2: [s1/2.]
+
+Compasso 39:
+MD:  {3:2 5A[n1/4], 6A[n1/4]; 6D[n1/8], 7D[n1/8]; } [p1/4] [p1/4]
+MD2: [s1/2.]
+ME:  {3:2 2D[n1/8]; 3A[n1/8]; 4C[n1/8]; } {3:2 4D[n1/8]; 4F[n1/8]; 4A[n1/8]; } 5D[n1/4];
+ME2: [s1/2.]
+
+Tom: Sol menor
+Compasso: 4/4
+Andamento: a tempo   (Tempo primo)
+
+Compasso 40:
+MD:  [s1/4] 4D[n1/4], 4G[n1/4]; [s1/4] 4E[n1/4], 4F#[n1/4];
+MD2: [s1]
+ME:  2G[n1/4], 3G[n1/4]; 3A[n1/8]; 3B[n1/8]; 4C[n1/8]; {3:2 4C[n1/16]; 4D[n1/16]; 4C[n1/16]; } 3B[n1/8]; 3A[n1/8];
+ME2: [s1/2] 2G[n1/4]; [s1/4]
+
+Compasso 41:
+MD:  [s1/4] 4G[n1/4], 4B[n1/4], 5D[n1/4], 5G[n1/4], 5B[n1/4], 6G[n1/4]; [s1/4] 4B[n1/4], 5E[n1/4], 5G[n1/4], 5B[n1/4], 6G[n1/4];
+MD2: [s1]
+ME:  4D[n1/2]; 3G[n1/2];
+ME2: 2G[n1/4]; [s1/4] 2E[n1/4]; [s1/4]
+
+Compasso 42:
+MD:  [s1/4] 4E[n1/4], 4G[n1/4]; [s1/4] 4D[n1/4], 4F#[n1/4];
+MD2: [s1]
+ME:  [p1/8] 3A[n1/8]; 3B[n1/8]; 4C[n1/8]; 4C[n1/8]; {3:2 4C[n1/16]; 4D[n1/16]; 4C[n1/16]; } 3B[n1/8]; 3A[n1/8];
+ME2: 2C[n1/4]; [s1/4] 2D[n1/4]; [s1/4]
+
+Compasso 43:
+MD:  [s1/4] 5D[n1/4], 6D[n1/4]; 5E[n1/4], 6C[n1/4]; 5F#[n1/4], 5A[n1/4];
+MD2: [s1/4] 5G[n1/2]; [s1/4]
+ME:  3B[n1/8]; [p1/8] 4B[n1/4]; 4A[n1/4]; 4D[n1/4], 5C[n1/4];
+ME2: 2G[n1/4]; [s1/2.]
+
+Compasso 44:
+MD:  [s1/4] 4D[n1/4], 4G[n1/4]; [s1/4] 4E[n1/4], 4F#[n1/4];
+MD2: [s1]
+ME:  2G[n1/4], 3G[n1/4]; 3A[n1/8]; 3B[n1/8]; 4C[n1/8]; {3:2 4C[n1/16]; 4D[n1/16]; 4C[n1/16]; } 3B[n1/8]; 3A[n1/8];
+ME2: [s1/2] 2G[n1/4]; [s1/4]
+
+Compasso 45:
+MD:  [s1/4] 4G[n1/4], 4B[n1/4], 5D[n1/4], 5G[n1/4], 5B[n1/4], 6G[n1/4]; [s1/4] 4B[n1/4], 5E[n1/4], 5G[n1/4], 5B[n1/4], 6G[n1/4];
+MD2: [s1]
+ME:  4D[n1/2]; 3G[n1/2];
+ME2: 2G[n1/4]; [s1/4] 2E[n1/4]; [s1/4]
+
+Compasso 46:
+MD:  [s1/4] 4E[n1/4], 4G[n1/4]; [s1/4] 4D[n1/4], 4F#[n1/4];
+MD2: [s1]
+ME:  [p1/8] 3A[n1/8]; 3B[n1/8]; 4C[n1/8]; 4C[n1/8]; {3:2 4C[n1/16]; 4D[n1/16]; 4C[n1/16]; } 3B[n1/8]; 3A[n1/8];
+ME2: 2C[n1/4]; [s1/4] 2D[n1/4]; [s1/4]
+
+Compasso 47:
+MD:  [s1/4] 4G[n1/4], 4B[n1/4], 5D[n1/4], 5G[n1/4], 5B[n1/4], 6D[n1/4]; 4G[n1/4], 4B[n1/4], 5D[n1/4], 5G[n1/4], 5B[n1/4], 6D[n1/4], 6G[n1/4]; [p1/4]
+MD2: [s1]
+ME:  2G[n1/4], 3G[n1/4]; [s1/2] [p1/4]
+ME2: [s1]
+
+Compasso 48:
+MD:  [p1/4] 4G[n1/4], 4B[n1/4], 5E[n1/4], 5G[n1/4], 5B[n1/4], 6E[n1/4], 6G[n1/4], 6B[n1/4]; [p1/4] 4F[n1/4], 4B[n1/4], 5D[n1/4], 5F[n1/4], 5B[n1/4], 6D[n1/4], 6F[n1/4], 6B[n1/4];
+MD2: 3G[n1/2], 3B[n1/2], 4E[n1/2], 4G[n1/2]; 3F[n1/2], 3B[n1/2], 4D[n1/2], 4F[n1/2];
+ME:  2E[n1/4], 3E[n1/4]; [s1/4] 1B[n1/4], 2B[n1/4]; [s1/4]
+ME2: [s1]
+
+Compasso 49:
+MD:  [p1/4] 4E[n1/4], 4G[n1/4], 5C[n1/4], 5E[n1/4], 5G[n1/4], 6C[n1/4], 6E[n1/4], 6G[n1/4]; [p1/4] 4F#[n1/4], 4A[n1/4], 5D[n1/4], 5F#[n1/4], 5A[n1/4], 6D[n1/4], 6F#[n1/4], 6A[n1/4];
+MD2: 4C[n1/2], 4E[n1/2]; 4D[n1/2];
+ME:  3E[n1/2], 3G[n1/2]; 3F#[n1/2], 3A[n1/2];
+ME2: 2C[n1/4], 3C[n1/4]; [s1/4] 2D[n1/4], 3D[n1/4]; [s1/4]
+
+Compasso 50:
+MD:  [p1/8] 5D[n1/8], 5F[n1/8], 6D[n1/8]; 5D[n1/8], 5F[n1/8], 6D[n1/8]; 5E[n1/8], 5G[n1/8], 6E[n1/8]; 5D[n1/8], 5F[n1/8], 6D[n1/8]; 5C[n1/8], 5E[n1/8], 6C[n1/8]; 4B[n1/8], 5D[n1/8], 5B[n1/8]; 4A[n1/8], 5C[n1/8], 5A[n1/8];
+MD2: [s1]
+ME:  2G[n1/4]; 3B=[n1/4], 4F[n1/4], 4G[n1/4]; 3C[n1/4]; 4C[n1/4], 4E[n1/4], 4G[n1/4];
+ME2: [s1]
+
+Compasso 51:
+MD:  4B[n1/8], 5D[n1/8], 5B[n1/8]; 4B[n1/4], 5D[n1/4], 5B[n1/4]; 4A[n1/8], 5C[n1/8], 5A[n1/8]; 4G[n1/2], 4B[n1/2], 5G[n1/2];
+MD2: [s1]
+ME:  3D[n1/4]; 3F#[n1/4], 4C[n1/4], 4D[n1/4]; 2G[n1/4]; 3G[n1/4], 3B[n1/4], 4D[n1/4];
+ME2: [s1]
+
+Compasso 52:
+MD:  [p1/4] 4G[n1/4], 4B[n1/4], 5E[n1/4], 5G[n1/4], 5B[n1/4], 6E[n1/4], 6G[n1/4], 6B[n1/4]; [p1/4] 4F[n1/4], 4B[n1/4], 5D[n1/4], 5F[n1/4], 5B[n1/4], 6D[n1/4], 6F[n1/4], 6B[n1/4];
+MD2: 3G[n1/2], 3B[n1/2], 4E[n1/2], 4G[n1/2]; 3F[n1/2], 3B[n1/2], 4D[n1/2], 4F[n1/2];
+ME:  2E[n1/4], 3E[n1/4]; [s1/4] 1B[n1/4], 2B[n1/4]; [s1/4]
+ME2: [s1]
+
+Compasso 53:
+MD:  [p1/4] 4E[n1/4], 4G[n1/4], 5C[n1/4], 5E[n1/4], 5G[n1/4], 6C[n1/4], 6E[n1/4], 6G[n1/4]; [p1/4] 4F#[n1/4], 4A[n1/4], 5D[n1/4], 5F#[n1/4], 5A[n1/4], 6D[n1/4], 6F#[n1/4], 6A[n1/4];
+MD2: 4C[n1/2], 4E[n1/2]; 4D[n1/2];
+ME:  3E[n1/2], 3G[n1/2]; 3F#[n1/2], 3A[n1/2];
+ME2: 2C[n1/4], 3C[n1/4]; [s1/4] 2D[n1/4], 3D[n1/4]; [s1/4]
+
+Compasso 54:
+MD:  [p1/8] 5D[n1/8], 5F[n1/8], 6D[n1/8]; 5D[n1/8], 5F[n1/8], 6D[n1/8]; 5E[n1/8], 5G[n1/8], 6E[n1/8]; 5D[n1/8], 5F[n1/8], 6D[n1/8]; 5C[n1/8], 5E[n1/8], 6C[n1/8]; 4B[n1/8], 5D[n1/8], 5B[n1/8]; 4A[n1/8], 5C[n1/8], 5A[n1/8];
+MD2: [s1]
+ME:  2G[n1/4]; 3B=[n1/4], 4F[n1/4], 4G[n1/4]; 2C[n1/4]; 4C[n1/4], 4E[n1/4], 4G[n1/4];
+ME2: [s1]
+
+Compasso: 2/4
+
+Compasso 55:
+MD:  4B[n1/4.], 5D[n1/4.], 5B[n1/4.]; 4A[n1/8], 5C[n1/8], 5A[n1/8];
+MD2: [s1/2]
+ME:  2D[n1/8]; [s1/8] 4D[n1/4];
+ME2: [s1/8] 4D[n1/8]; [s1/4]
+
+Tom: Sol maior
+Compasso: 3/4
+Andamento: semínima = 54   (Dolce)
+
+Compasso 56:
+MD:  5B[n1/4], 6D[n1/4], 6G[n1/4], 6B[n1/4]; 5G[n1/4], 5B[n1/4], 6D[n1/4], 6G[n1/4]; 5E[n1/4], 5G#[n1/4], 5A[n1/4], 6E[n1/4];
+MD2: [s1/2.]
+ME:  {3:2 2G[n1/8]; 3B[n1/8]; 4D[n1/8]; } {3:2 4G[n1/8]; 4D[n1/8]; 3B[n1/8]; } {3:2 4G[n1/8]; 4C#[n1/8]; 3A#[n1/8]; }
+ME2: [s1/2.]
+
+Compasso 57:
+MD:  5D[n1/4..], 5G[n1/4..], 5B[n1/4..], 6D[n1/4..]; 5E[n1/16], 6E[n1/16]; 5D[n1/4], 5G[n1/4], 5B[n1/4], 6D[n1/4];
+MD2: [s1/2.]
+ME:  {3:2 2G[n1/8]; 3B[n1/8]; 4D[n1/8]; } {3:2 4G[n1/8]; 4D[n1/8]; 3B[n1/8]; } {3:2 4G[n1/8]; 4D[n1/8]; 3B[n1/8]; }
+ME2: [s1/2.]
+
+Compasso 58:
+MD:  5B[n1/4], 6D[n1/4], 6G[n1/4], 6B[n1/4]; 5G[n1/4], 5B[n1/4], 6D[n1/4], 6G[n1/4]; 5E[n1/4], 5G#[n1/4], 5A[n1/4], 6E[n1/4];
+MD2: [s1/2.]
+ME:  {3:2 2G[n1/8]; 3B[n1/8]; 4D[n1/8]; } {3:2 4G[n1/8]; 4D[n1/8]; 3B[n1/8]; } {3:2 4G[n1/8]; 4C#[n1/8]; 3A#[n1/8]; }
+ME2: [s1/2.]
+
+Compasso 59:
+MD:  5D[n1/4..], 5G[n1/4..], 5B[n1/4..], 6D[n1/4..]; 5E[n1/16], 6E[n1/16]; 5D[n1/4], 5G[n1/4], 5B[n1/4], 6D[n1/4];
+MD2: [s1/2.]
+ME:  {3:2 2G[n1/8]; 3B[n1/8]; 4D[n1/8]; } {3:2 4G[n1/8]; 4D[n1/8]; 3B[n1/8]; } {3:2 4G[n1/8]; 4D[n1/8]; 3B[n1/8]; }
+ME2: [s1/2.]
+
+Compasso 60:
+MD:  {3:2 4B[n1/8]; 5C[n1/8]; 5C#[n1/8]; } {3:2 5D[n1/8]; 5C#[n1/8]; 5D[n1/8]; } {3:2 5B[n1/8]; 5A[n1/8]; 5G[n1/8]; }
+MD2: [s1/2.]
+ME:  {3:2 2G[n1/8]; 3B[n1/8]; 4D[n1/8]; } {3:2 4G[n1/8]; 4D[n1/8]; 3B[n1/8]; } {3:2 4G[n1/8]; 4D[n1/8]; 3B[n1/8]; }
+ME2: [s1/2.]
+
+Compasso 61:
+MD:  5G[n1/2]; 5F[n1/4];
+MD2: [s1/2.]
+ME:  {3:2 2G[n1/8]; 3A[n1/8]; 3B[n1/8]; } {3:2 4D#[n1/8]; 3B[n1/8]; 3A[n1/8]; } {3:2 4D#[n1/8]; 3B[n1/8]; 3A[n1/8]; }
+ME2: [s1/2.]
+
+Compasso 62:
+MD:  {3:2 4E[n1/8]; 4F=[n1/8]; 4F[n1/8]; } {3:2 4G[n1/8]; 4B[n1/8]; 5C[n1/8]; } {3:2 5E[n1/8]; 5D[n1/8]; 5C[n1/8]; }
+MD2: [s1/2.]
+ME:  {3:2 2C[n1/8]; 3G[n1/8]; 4C[n1/8]; } {3:2 4E[n1/8]; 4C[n1/8]; 3G[n1/8]; } {3:2 4E[n1/8]; 4C[n1/8]; 3G[n1/8]; }
+ME2: [s1/2.]
+
+Compasso 63:
+MD:  5C[n1/2]; 4B[n1/4];
+MD2: [s1/2.]
+ME:  {3:2 2E[n1/8]; 4D[n1/8]; 4F=[n1/8]; } {3:2 3G#[n1/8]; 4D[n1/8]; 4E[n1/8]; } {3:2 3E[n1/8]; 4D[n1/8]; 4E[n1/8]; }
+ME2: [s1/2.]
+
+Compasso 64:
+MD:  {3:2 4E[n1/8]; 4F[n1/8]; 4G#[n1/8]; } {3:2 4A[n1/8]; 4B[n1/8]; 5C[n1/8]; } {3:2 5D#[n1/8]; 5F[n1/8.]; 5E[n1/16]; }
+MD2: [s1/2.]
+ME:  {3:2 2A[n1/8]; 3A[n1/8]; 4C[n1/8]; } {3:2 4E[n1/8]; 4C[n1/8]; 3A[n1/8]; } {3:2 4A[n1/8]; 4E[n1/8]; 4C[n1/8]; }
+ME2: [s1/2.]
+
+Compasso 65:
+MD:  5E[n1/2]; 5D[n1/4];
+MD2: [s1/2.]
+ME:  {3:2 3D[n1/8]; 3G[n1/8]; 3B[n1/8]; } {3:2 4D[n1/8]; 3B[n1/8]; 3G[n1/8]; } {3:2 4G[n1/8]; 4D[n1/8]; 3B[n1/8]; }
+ME2: [s1/2.]
+
+Compasso 66:
+MD:  {3:2 6C[n1/8], 6Eb[n1/8]; 5A[n1/8], 6C[n1/8]; 5F[n1/8], 5A[n1/8]; } {3:2 5Eb[n1/8], 5F[n1/8]; 5C[n1/8], 5Eb[n1/8]; 4A[n1/8], 5C[n1/8]; } {3:2 4B[n1/8]; 4D[n1/8.], 4F[n1/8.], 4B[n1/8.]; [s1/16] }
+MD2: [s1/2.]
+ME:  {3:2 2D[n1/8]; 3A[n1/8]; 4C[n1/8]; } 4Eb[n1/4]; 2D[n1/8]; 3D[n1/8];
+ME2: [s1/2] {3:2 [s1/4] [s1/16] 4C[n1/16], 4A[n1/16]; }
+
+Compasso 67:
+MD:  5B[n1/4], 6D[n1/4], 6G[n1/4], 6B[n1/4]; 5G[n1/4], 5B[n1/4], 6D[n1/4], 6G[n1/4]; 5E[n1/4], 5G[n1/4], 5B[n1/4], 6E[n1/4];
+MD2: [s1/2.]
+ME:  3B[n1/4], 4G[n1/4]; [s1/4] 4B[n1/4];
+ME2: {3:2 3G[n1/8]; 4D[n1/8]; 4G[n1/8]; } {3:2 4B[n1/8]; 4G[n1/8]; 4D[n1/8]; } [s1/4]
+
+Compasso 68:
+MD:  5D[n1/4..], 5F[n1/4..], 5A[n1/4..], 6D[n1/4..]; 5E[n1/16], 6E[n1/16]; 5D[n1/4], 6D[n1/4];
+MD2: [s1/2.]
+ME:  {3:2 3G[n1/8]; 4D[n1/8]; 4F[n1/8]; } {3:2 5C[n1/8]; 4F[n1/8]; 4D[n1/8]; } 5C[n1/4];
+ME2: [s1/2.]
+
+Compasso 69:
+MD:  4B[n1/4], 5D[n1/4], 5G[n1/4], 5B[n1/4]; 4G[n1/4], 4B[n1/4], 5D[n1/4], 5G[n1/4]; 4E[n1/4], 4G#[n1/4], 4A[n1/4], 5E[n1/4];
+MD2: [s1/2.]
+ME:  {3:2 2G[n1/8]; 3D[n1/8]; 3G[n1/8]; } {3:2 3B[n1/8]; 3G[n1/8]; 3D[n1/8]; } 3C#[n1/4];
+ME2: [s1/2.]
+
+Compasso 70:
+MD:  4D[n1/4..], 4F[n1/4..], 4A[n1/4..], 5D[n1/4..]; 4E[n1/16], 5E[n1/16]; 4D[n1/4], 4F[n1/4], 4A[n1/4], 5D[n1/4];
+MD2: [s1/2.]
+ME:  {3:2 2G[n1/8]; 3D[n1/8]; 3F[n1/8]; } {3:2 4C[n1/8]; 3F[n1/8]; 3D[n1/8]; } 4C[n1/4];
+ME2: [s1/2.]
+
+Compasso 71:
+MD:  4B[n1/4]~; {3:2 4B[n1/8]; 4G[n1/8]; 4C[n1/8], 4E[n1/8]; } {3:2 3B[n1/8], 4D[n1/8]; [s1/4] }
+MD2: [s1/2.]
+ME:  {3:2 2G[n1/8]; 3D[n1/8]; 3G[n1/8]; } {3:2 3B[n1/4]; [p1/8] } {3:2 [p1/4] 3E[n1/8], 3G[n1/8]; }
+ME2: [s1/2] {3:2 [s1/8] 3G[n1/8], 3B[n1/8]; [s1/8] }
+
+Compasso 72:
+MD:  [s1/2] 4G[n1/4], 5C[n1/4], 5G[n1/4];
+MD2: [s1/2.]
+ME:  2G[n1/2], 3D[n1/2], 3G[n1/2], 3B[n1/2]; 3G[n1/4], 4E[n1/4];
+ME2: [s1/2.]
+
+Compasso 73:
+MD:  4B[n1/2], 5D[n1/2], 5G[n1/2], 5B[n1/2]; 5G[n1/4], 6C[n1/4], 6G[n1/4];
+MD2: [s1/2.]
+ME:  3G[n1/2], 4D[n1/2], 4G[n1/2]; 4G[n1/4], 5Eb[n1/4];
+ME2: [s1/2.]
+
+Compasso 74:
+MD:  5B[n1/4], 6D[n1/4], 6G[n1/4], 6B[n1/4]; [p1/2]
+MD2: [s1/2.]
+ME:  4G[n1/4], 5D[n1/4], 5G[n1/4]; 1G[n1/2];
+ME2: [s1/2.]
+
+Fim`;
+
     const CLAIR = `Música: Clair de Lune – Claude Debussy
 Transcrição em texto: a música inteira, 72 compassos (as duas mãos)
 
@@ -1781,6 +2287,7 @@ Fim
             { id: "elise", title: "⭐⭐ Pour Elise — Beethoven (médio)", short: "Pour Elise", file: "Pour_Elise_notas.txt", text: SONG_ELISE },
             { id: "canon", title: "⭐⭐ Cânone em Ré — Pachelbel (médio)", short: "Cânone em Ré", file: "Canone_em_Re_notas.txt", text: SONG_CANON },
             { id: "clair", title: "⭐⭐⭐ Clair de Lune — Debussy (difícil)", short: "Clair de Lune", file: "Clair_de_Lune_notas.txt", text: CLAIR },
+            { id: "swan", title: "⭐⭐⭐ The Dying Swan — Gottschalk (difícil)", short: "The Dying Swan", file: "The_Dying_Swan_notas.txt", text: SWAN },
         ],
     };
 })();

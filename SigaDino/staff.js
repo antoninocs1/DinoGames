@@ -197,6 +197,9 @@
         let afterKey = false;    // acabou de trocar a armadura (a próxima coluna não ganha barra)
         let keyNow = 0;          // armadura valendo para a próxima nota (muda com keyChange)
         let keyShown = 0;        // armadura desenhada depois da clave (a da 1ª nota à vista)
+        let meterNow = "";       // compasso valendo para a próxima nota (muda com meterChange)
+        let meterShown = "";     // compasso desenhado depois da clave (o da 1ª nota à vista)
+        let meterCx = 0;         // x da fórmula depois da clave
 
         let W = W_NORMAL, SLOTS = slotsFor(W);
         let baseW = W_NORMAL;    // largura mínima do desenho; W cresce além dela para encher a caixa
@@ -438,6 +441,24 @@
             };
         };
 
+        /** Fórmula de compasso ("3/4", "C", "¢") centrada em x = cx, nas duas pautas da pauta dupla. */
+        const meterSvg = (meterText, cx) => {
+                const mt = meterText.match(/^(\d{1,2})\/(\d{1,2})$/);
+                const sym = /^(C|¢)$/.test(meterText) ? meterText : "";
+                // C (tempo comum) e ¢ (tempo cortado): um "C" desenhado no meio da pauta; o ¢ ganha o traço vertical.
+                const cSym = `<path class="meter-c" d="M${cx + 6.5} 16.5C${cx + 5} 12.6 ${cx + 1.4} 11.6 ${cx - 1.2} 12C${cx - 6.6} 12.8 ${cx - 8.6} 18.4 ${cx - 8.6} 24
+                    C${cx - 8.6} 30.4 ${cx - 5.4} 36 ${cx} 36C${cx + 3.6} 36 ${cx + 6.2} 33.6 ${cx + 7.4} 30.4C${cx + 4.6} 33 ${cx + 2.6} 33.6 ${cx + 0.8} 33.4
+                    C${cx - 2.6} 33 ${cx - 4} 29.4 ${cx - 4} 24C${cx - 4} 18.8 ${cx - 2.8} 14.4 ${cx} 14.2C${cx + 1.8} 14.1 ${cx + 2.2} 15.4 ${cx + 1.4} 16.4
+                    C${cx + 0.4} 17.8 ${cx + 1.6} 20 ${cx + 3.6} 19.8C${cx + 5.6} 19.6 ${cx + 7} 18.4 ${cx + 6.5} 16.5Z" fill="${INK}"/>`;
+                const cut = `<line x1="${cx + 0.6}" x2="${cx + 0.6}" y1="6" y2="42" stroke="${INK}" stroke-width="1.6"/>`;
+                /** Fórmula numa pauta cuja 5ª linha fica em y = base. Número de cima na metade de cima. */
+                const meterAt = (base) => {
+                    const g = (inner) => (base ? `<g transform="translate(0 ${base})">${inner}</g>` : inner);
+                    if (mt) return g(`<text x="${cx}" y="${BOTTOM - 3 * SP}">${mt[1]}</text><text x="${cx}" y="${BOTTOM - SP}">${mt[2]}</text>`);
+                    return g(sym === "C" ? cSym : sym === "¢" ? cSym + cut : "");
+                };
+            return meterAt(0) + (grand ? meterAt(BASS_TOP) : "");
+        };
         /** Armadura depois da clave (nas duas pautas da pauta dupla). */
         const drawKey = (count) => {
             keyShown = count;
@@ -502,6 +523,9 @@
             const seen = notes[goneN];
             const k = seen ? seen.key ?? keyCount : keyCount;
             if (k !== keyShown) drawKey(k);
+            // Idem com a fórmula de compasso, depois de uma troca de compasso.
+            const mt = seen ? seen.meter ?? meter : meter;
+            if (meter && mt && mt !== meterShown) { meterShown = mt; meterEl.innerHTML = meterSvg(mt, meterCx); }
             emitScroll();
         };
         // Rolagem pela barra ou arrastando: um desenho por quadro de tela (requestAnimationFrame).
@@ -658,21 +682,9 @@
                 const keyW = n ? n * KEY_DX + 4 : 0;
                 drawKey(keyCount);
                 const cx = 50 + keyW;
-                const mt = meter.match(/^(\d{1,2})\/(\d{1,2})$/);
-                const sym = /^(C|¢)$/.test(meter) ? meter : "";
-                // C (tempo comum) e ¢ (tempo cortado): um "C" desenhado no meio da pauta; o ¢ ganha o traço vertical.
-                const cSym = `<path class="meter-c" d="M${cx + 6.5} 16.5C${cx + 5} 12.6 ${cx + 1.4} 11.6 ${cx - 1.2} 12C${cx - 6.6} 12.8 ${cx - 8.6} 18.4 ${cx - 8.6} 24
-                    C${cx - 8.6} 30.4 ${cx - 5.4} 36 ${cx} 36C${cx + 3.6} 36 ${cx + 6.2} 33.6 ${cx + 7.4} 30.4C${cx + 4.6} 33 ${cx + 2.6} 33.6 ${cx + 0.8} 33.4
-                    C${cx - 2.6} 33 ${cx - 4} 29.4 ${cx - 4} 24C${cx - 4} 18.8 ${cx - 2.8} 14.4 ${cx} 14.2C${cx + 1.8} 14.1 ${cx + 2.2} 15.4 ${cx + 1.4} 16.4
-                    C${cx + 0.4} 17.8 ${cx + 1.6} 20 ${cx + 3.6} 19.8C${cx + 5.6} 19.6 ${cx + 7} 18.4 ${cx + 6.5} 16.5Z" fill="${INK}"/>`;
-                const cut = `<line x1="${cx + 0.6}" x2="${cx + 0.6}" y1="6" y2="42" stroke="${INK}" stroke-width="1.6"/>`;
-                /** Fórmula numa pauta cuja 5ª linha fica em y = base. Número de cima na metade de cima. */
-                const meterAt = (base) => {
-                    const g = (inner) => (base ? `<g transform="translate(0 ${base})">${inner}</g>` : inner);
-                    if (mt) return g(`<text x="${cx}" y="${BOTTOM - 3 * SP}">${mt[1]}</text><text x="${cx}" y="${BOTTOM - SP}">${mt[2]}</text>`);
-                    return g(sym === "C" ? cSym : sym === "¢" ? cSym + cut : "");
-                };
-                meterEl.innerHTML = meter ? meterAt(0) + (grand ? meterAt(BASS_TOP) : "") : "";
+                meterCx = cx;
+                meterShown = meter;
+                meterEl.innerHTML = meter ? meterSvg(meter, cx) : "";
                 x0 = X0 + keyW + (meter ? METER_W : 0);
                 clipToHeader();
                 SLOTS = slotsFor(W, x0);
@@ -691,6 +703,8 @@
                 afterKey = false;
                 keyNow = keyCount;
                 if (keyShown !== keyCount) drawKey(keyCount);
+                meterNow = meter;
+                if (meter && meterShown !== meter) { meterShown = meter; meterEl.innerHTML = meterSvg(meter, meterCx); }
                 notes = [];
                 first = 0;
                 shift = 0;
@@ -772,9 +786,37 @@
                 const el = layer.lastElementChild;
                 el.classList.add("done");
                 const slot = first + notes.length;
-                notes.push({ el, x: left, pads: [], rest: true, figure: "", extras: [], extraRight: 0, rightEdge: end, top: 0, clef: "sol", key: count });
+                notes.push({ el, x: left, pads: [], rest: true, figure: "", extras: [], extraRight: 0, rightEdge: end, top: 0, clef: "sol", key: count, meter: meterNow });
                 if (notes.length - 1 === vb) vb++; else setFar(notes[notes.length - 1], true);
                 keyNow = count;
+                prevCol = col;
+                col = { at: {}, x: end + 10 - DX, right: end, extraRight: 0, count: 1, barEl: null, isKey: true };
+                notes[notes.length - 1].colRef = col;
+                afterKey = true;
+                return slot;
+            },
+            /**
+             * Troca de compasso no meio da música ("Compasso: 3/4" no texto): a nova fórmula
+             * nas duas pautas, ocupando um lugar na pauta como a troca de armadura. Logo depois
+             * de uma troca de armadura fica ao lado dela; senão ganha a barra de compasso antes.
+             */
+            meterChange(text) {
+                if (!mode) return -1;
+                const t = String(text || "").trim();
+                if (!/^(\d{1,2}\/\d{1,2}|C|¢)$/.test(t)) return -1;
+                const joined = !!col?.isKey;
+                const left = joined ? col.right : (col ? Math.max(col.right, col.x + 8) : x0 - 14) + 9;
+                const yEnd = grand ? BASS_BOTTOM : BOTTOM;
+                const cx = left + 12;
+                const end = cx + 9;
+                const bar = joined ? "" : `<line class="bar" x1="${f(left)}" x2="${f(left)}" y1="0" y2="${yEnd}"/>`;
+                layer.insertAdjacentHTML("beforeend", `<g class="note keychange">${bar}<g class="meter">${meterSvg(t, cx)}</g></g>`);
+                const el = layer.lastElementChild;
+                el.classList.add("done");
+                const slot = first + notes.length;
+                notes.push({ el, x: left, pads: [], rest: true, figure: "", extras: [], extraRight: 0, rightEdge: end, top: 0, clef: "sol", key: keyNow, meter: t });
+                if (notes.length - 1 === vb) vb++; else setFar(notes[notes.length - 1], true);
+                meterNow = t;
                 prevCol = col;
                 col = { at: {}, x: end + 10 - DX, right: end, extraRight: 0, count: 1, barEl: null, isKey: true };
                 notes[notes.length - 1].colRef = col;
@@ -852,7 +894,7 @@
                     if (scroll) el.classList.add("pop");
                     // Nota que não cabe no compasso (fórmula de compasso): fica marcada em vermelho.
                     if (data.over) el.classList.add("over");
-                    notes.push({ ...data, el, barEl, x, extraRight: drawn.extraRight, rightEdge: drawn.rightEdge, leftEdge: drawn.leftEdge, top: drawn.top, extras: [], key: keyNow, colRef: col });
+                    notes.push({ ...data, el, barEl, x, extraRight: drawn.extraRight, rightEdge: drawn.rightEdge, leftEdge: drawn.leftEdge, top: drawn.top, extras: [], key: keyNow, meter: meterNow, colRef: col });
                     // Nota nova: desenhada se encosta no trecho desenhado; senão fica escondida até chegar a vez dela.
                     if (notes.length - 1 === vb) vb++; else setFar(notes[notes.length - 1], true);
                     if (barEl) col.barEl = barEl;

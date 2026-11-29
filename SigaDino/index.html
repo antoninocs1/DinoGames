@@ -6,8 +6,8 @@
     <meta name="theme-color" content="#14121a">
     <title>Siga o Dino (e Piano Mágico)</title>
     <link rel="icon" type="image/svg+xml" href="../assets/dino.svg">
-    <link rel="stylesheet" href="../assets/combobox.css?v=1.092">
-    <link rel="stylesheet" href="style.css?v=1.092">
+    <link rel="stylesheet" href="../assets/combobox.css?v=1.093">
+    <link rel="stylesheet" href="style.css?v=1.093">
 </head>
 <body>
     <main class="app">
@@ -229,6 +229,21 @@
                                 <option value="0.25" data-icon="snail">Bem devagar (25%)</option>
                             </select>
                         </label>
+                        <label class="mini-field"><span>Luz × som</span>
+                            <select id="song-sync" aria-label="Acertar a luz com o som ao tocar a música">
+                                <option value="auto" data-icon="zap">Automático</option>
+                                <option value="-200">Som 200 ms depois</option>
+                                <option value="-150">Som 150 ms depois</option>
+                                <option value="-100">Som 100 ms depois</option>
+                                <option value="-50">Som 50 ms depois</option>
+                                <option value="0">Juntos (sem ajuste)</option>
+                                <option value="50">Luz 50 ms depois</option>
+                                <option value="100">Luz 100 ms depois</option>
+                                <option value="150">Luz 150 ms depois</option>
+                                <option value="200">Luz 200 ms depois</option>
+                                <option value="300">Luz 300 ms depois</option>
+                            </select>
+                        </label>
                     </div>
                     <input id="song-file" type="file" accept=".txt,text/plain" hidden>
                     <textarea id="song-text" class="song-text" spellcheck="false" autocomplete="off" aria-label="Notas da música (código)"
@@ -290,6 +305,7 @@
                                 <li><strong>Andamento</strong>: escreva <code>semínima = 160</code> no texto (ou mude no ♩ =): 160 semínimas por minuto. <strong>Mudar o andamento no meio da música</strong>: escreva outra linha <code>Andamento: semínima = 100</code> antes do compasso onde ele muda (vale dali em diante, nas duas mãos); <code>Andamento: a tempo</code> volta ao andamento do começo. O pentagrama mostra o novo andamento (♩ = 100) em cima da nota. Se você mudar o ♩ = ou a Velocidade, as mudanças acompanham na mesma proporção. Vale dizer outra figura: <code>mínima = 80</code>, <code>colcheia = 200</code>, <code>semínima. = 60</code> (pontuada). Só o número (<code>Andamento: 120</code>) conta os tempos do compasso: no 2/2, 120 mínimas por minuto.</li>
                                 <li><strong>Fórmula de compasso</strong>: uma linha <code>Compasso: x1/x2</code> (com dois-pontos), logo no começo, mostra a fórmula depois da clave. <strong>x1</strong> = quantos tempos tem o compasso; <strong>x2</strong> = a figura que vale <strong>um tempo</strong> (1 semibreve, 2 mínima, 4 semínima, 8 colcheia, 16 semicolcheia).</li>
                                 <li><strong>Compassos automáticos</strong>: com a fórmula, o jogo soma a duração das notas e põe a <strong>barra de compasso</strong> sozinho quando o compasso enche; as linhas do texto servem só para organizar. Uma nota (ou pausa) que <strong>não cabe</strong> no que sobra do compasso fica com <strong>contorno vermelho</strong> no pentagrama e aparece um aviso embaixo do editor (o último compasso incompleto também avisa).</li>
+                                <li><strong>Trocar o compasso no meio da música</strong>: escreva outra linha <code>Compasso: 3/4</code> antes do compasso onde ele muda (vale dali em diante, nas duas mãos); o pentagrama desenha a nova fórmula. A Dying Swan passa de 4/4 para 3/4 e volta.</li>
                             </ul>
                             <table>
                                 <thead><tr><th>Escreva</th><th>Compasso</th><th>Cabe em cada compasso</th></tr></thead>
@@ -322,10 +338,11 @@
                                 <li><strong>⏯ Do cursor</strong> (ou <strong>Ctrl+Enter</strong>): toca a partir da posição do cursor no texto; se houver um <strong>trecho marcado</strong>, toca só ele. <strong>▶ Tocar</strong> toca a música inteira.</li>
                                 <li><strong>🎹 Praticar</strong>: a música <strong>espera você</strong>. As teclas da próxima nota piscam e a nota fica marcada no pentagrama; a música só segue quando você toca todas (no acorde, em qualquer ordem). Em <strong>Mão</strong>, escolha praticar a <strong>direita</strong>, a <strong>esquerda</strong> ou <strong>as duas</strong>: a outra mão toca sozinha. <strong>Dica: Sem dica</strong> deixa só a pauta (a tecla certa pisca depois de 2 erros). <strong>Marque um trecho</strong> no texto antes de tocar em Praticar para repetir só ele, sem parar; sem marcação, começa no cursor. No fim aparecem os acertos, os erros e as estrelas.</li>
                                 <li><strong>Velocidade</strong> (100%, 75%, 50%, 25%): deixa a música mais lenta no ▶ Tocar e nas partes que tocam sozinhas no Praticar, sem mudar o ♩ = do texto.</li>
+                                <li><strong>Luz × som</strong>: acerta a luz da tecla e da nota com o som, porque cada celular (e o fone Bluetooth) demora um pouco para tocar. <strong>Automático</strong> usa o atraso que o aparelho informa. Se o som vier antes da luz, escolha <strong>Som … ms depois</strong>; se a luz vier antes do som, <strong>Luz … ms depois</strong>. Teste em Devagar (50%) e depois na velocidade normal: o ajuste vale para todas as velocidades.</li>
                                 <li>No editor valem <strong>Ctrl+Z</strong> (desfazer), <strong>Ctrl+Y</strong> (refazer), <strong>Ctrl+C</strong> (copiar), <strong>Ctrl+X</strong> (recortar), <strong>Ctrl+V</strong> ou <strong>Ctrl+P</strong> (colar) e <strong>Ctrl+S</strong> (salvar).</li>
                                 <li>Títulos, “Compasso 1:” e outros textos são ignorados (sem fórmula de compasso, só marcam o compasso); <code>//</code> começa um comentário.</li>
                                 <li>Ao tocar, as teclas do piano e as notas do pentagrama acendem. Use <strong>Abrir</strong>, <strong>Salvar</strong> e <strong>Salvar como…</strong> para guardar as suas músicas em arquivos .txt; o texto também fica guardado neste aparelho.</li>
-                                <li>A lista <strong>🎼 Músicas…</strong> carrega as músicas guardadas no jogo, da mais fácil (⭐) à mais difícil (⭐⭐⭐): <strong>Brilha, brilha, estrelinha</strong>, <strong>Ode à Alegria</strong> (Beethoven), <strong>Irmão João</strong> (em cânone: a mão esquerda repete a melodia 2 compassos depois), <strong>Parabéns a você</strong>, <strong>Minueto em Sol</strong> (Bach/Petzold), <strong>Pour Elise</strong> (Beethoven, a parte A), <strong>Cânone em Ré</strong> (Pachelbel, simplificado) e <strong>Clair de Lune</strong> (Debussy, a música inteira, 72 compassos). Todas são de domínio público; use-as para tocar, praticar (🎹 Praticar) ou de modelo para escrever as suas.</li>
+                                <li>A lista <strong>🎼 Músicas…</strong> carrega as músicas guardadas no jogo, da mais fácil (⭐) à mais difícil (⭐⭐⭐): <strong>Brilha, brilha, estrelinha</strong>, <strong>Ode à Alegria</strong> (Beethoven), <strong>Irmão João</strong> (em cânone: a mão esquerda repete a melodia 2 compassos depois), <strong>Parabéns a você</strong>, <strong>Minueto em Sol</strong> (Bach/Petzold), <strong>Pour Elise</strong> (Beethoven, a parte A), <strong>Cânone em Ré</strong> (Pachelbel, simplificado) <strong>Clair de Lune</strong> (Debussy, a música inteira, 72 compassos) e <strong>The Dying Swan</strong> (Gottschalk, a música inteira, com trocas de tom e de compasso). Todas são de domínio público; use-as para tocar, praticar (🎹 Praticar) ou de modelo para escrever as suas.</li>
                             </ul>
                         </div>
                     </details>
@@ -394,13 +411,13 @@
 
     <div class="confetti" id="confetti" aria-hidden="true"></div>
 
-    <script src="../assets/combobox.js?v=1.092"></script>
-    <script src="sounds.js?v=1.092"></script>
-    <script src="modes.js?v=1.092"></script>
-    <script src="engine.js?v=1.092"></script>
-    <script src="staff.js?v=1.092"></script>
-    <script src="select-icons.js?v=1.092"></script>
-    <script src="music.js?v=1.092"></script>
-    <script src="game.js?v=1.092"></script>
+    <script src="../assets/combobox.js?v=1.093"></script>
+    <script src="sounds.js?v=1.093"></script>
+    <script src="modes.js?v=1.093"></script>
+    <script src="engine.js?v=1.093"></script>
+    <script src="staff.js?v=1.093"></script>
+    <script src="select-icons.js?v=1.093"></script>
+    <script src="music.js?v=1.093"></script>
+    <script src="game.js?v=1.093"></script>
 </body>
 </html>

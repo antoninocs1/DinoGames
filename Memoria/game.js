@@ -434,7 +434,17 @@
             if (restart) newGame(); else render();
         });
     };
+    // Pares: só as quantidades que o tema tem (todos os temas chegam a 24).
+    const PAIR_OPTIONS = [...ui.pairs.options].map((o) => Number(o.value));
+    const renderPairs = () => {
+        const max = DECKS[prefs.deck].items.length;
+        ui.pairs.innerHTML = PAIR_OPTIONS.filter((n) => n <= max).map((n) => `<option value="${n}">${n} pares</option>`).join("");
+        const want = Math.min(Number(prefs.pairs), max);
+        ui.pairs.value = String(PAIR_OPTIONS.filter((n) => n <= want).pop() || PAIR_OPTIONS[0]);
+    };
+    renderPairs();
     bind(ui.deck, "deck");
+    ui.deck.addEventListener("change", renderPairs); // depois do bind: o tema novo já está em prefs
     bind(ui.pairs, "pairs");
     bind(ui.mode, "mode");
     bind(ui.level, "level", false);

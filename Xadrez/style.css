@@ -237,6 +237,17 @@ body[data-mode="desafio"] .color-field, body[data-mode="desafio"] .clock-field, 
 @media (max-width: 860px) and (orientation: landscape) and (max-height: 520px) {
     .layout { --size: min(calc(100vh - 120px), 420px); grid-template-columns: auto 1fr; }
 }
+/* Celular em pé: as opções ficam em "⚙ Opções" (o tabuleiro aparece logo), como no Siga o Dino. */
+.opts-toggle, .opts-chev { display: none; }
+.opts-sum { font-weight: 500; color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 560px) {
+    .opts-toggle { display: flex; align-items: baseline; gap: 6px; width: 100%; max-width: 100%; justify-content: flex-start; padding: 9px 12px; font-size: 14px; }
+    body:not(.opts-open) .settings { display: none; }
+    .opts-open .opts-sum { display: none; }
+    .opts-chev { display: block; margin-left: auto; align-self: center; flex: 0 0 auto; width: 20px; height: 20px; padding: 2px; border-radius: 6px; background: rgba(255,255,255,.08);
+        fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s; }
+    .opts-open .opts-chev { transform: rotate(180deg); }
+}
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
