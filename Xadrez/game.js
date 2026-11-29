@@ -10,7 +10,7 @@
     const VERSION = (document.currentScript?.src.match(/[?&]v=([\w.]+)/) || [])[1] || "";
     const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-    const KEYS = { prefs: "dinogames-xadrez-prefs", game: "dinogames-xadrez-jogo", link: "dinogames-xadrez-link", score: "dinogames-xadrez-placar", sound: "dinogames-xadrez-sound" };
+    const KEYS = { prefs: "dinogames-xadrez-prefs", game: "dinogames-xadrez-jogo", link: "dinogames-xadrez-link", score: "dinogames-xadrez-placar", puzzles: "dinogames-xadrez-desafios", sound: "dinogames-xadrez-sound" };
     const storage = {
         get(key) { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } },
         set(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* indisponível */ } },
@@ -120,7 +120,7 @@
     // No link não há tempo: entre um WhatsApp e outro podem passar horas.
     let turnStart = performance.now();
     let hiddenAt = 0;
-    const timed = () => prefs.mode !== "link";
+    const timed = () => prefs.mode !== "link" && prefs.mode !== "desafio";
     const turnRunning = () => !!game && !game.result && timed() && (prefs.mode !== "online" || net.ready);
     const turnMs = () => (turnRunning() ? Math.max(0, performance.now() - turnStart) : 0);
     const usedMs = (c) => game.moves.reduce((s, m) => s + (m.color === c ? m.ms || 0 : 0), 0) + (cur().turn === c ? turnMs() : 0);
@@ -175,6 +175,7 @@
         thinking = false;
         const st0 = E.parseFen(startFen);
         game = { start: startFen, moves: [], states: [st0], keys: [E.posKey(st0)], result: null };
+        headerStop = 0;
         for (let i = 0; i < ucis.length; i++) {
             const m = E.parseMove(cur(), ucis[i]);
             if (!m) break;
@@ -212,6 +213,7 @@
         const turn = cur().turn;
         if (prefs.mode === "two") return true;
         if (prefs.mode === "online") return net.ready && turn === myColor;
+        if (prefs.mode === "desafio") return turn === myColor && !puzzle.locked;
         return turn === myColor;
     };
 
@@ -247,6 +249,8 @@
         else audio.move();
         if (st.check && !st.over) setTimeout(() => audio.check(), 120);
         if (prefs.mode === "link" && by === "human") { linkShared = false; }
+        fx(m, st, mover);
+        if (prefs.mode === "desafio" && by === "human") puzzleMove(after, st);
         if (st.over) finish(st.result, st.reason);
         render();
         save();
@@ -274,6 +278,8 @@
         if (game.result) return;
         game.result = { result, reason };
         if (clock) { clock.running = null; }
+        headerStop = performance.now();
+        if (prefs.mode === "desafio") { puzzleSolved(); return; }
         const winner = result === "1-0" ? "w" : result === "0-1" ? "b" : null;
         let icon = "🤝", title = "Empate", text = `Empate por ${reason}.`;
         if (winner) {
@@ -298,6 +304,7 @@
     }
 
     function newGame() {
+        if (prefs.mode === "desafio") { loadPuzzle(puzzle.solved ? puzzle.idx + 1 : puzzle.idx); return; }
         if (prefs.mode === "online") {
             // Online: a nova partida é a revanche (cores trocadas) na mesma sala.
             if (net.code && game?.result) { net.send({ type: "rematch" }); toast("Revanche pedida. Começa quando o adversário aceitar."); }
@@ -320,6 +327,7 @@
     function undo() {
         if (!game || thinking && prefs.mode !== "cpu") return;
         if (prefs.mode === "online") return;
+        if (prefs.mode === "desafio") { loadPuzzle(puzzle.idx); return; }
         if (prefs.mode === "link" && (linkShared || cur().turn === myColor)) { toast("No link, só dá para desfazer o seu lance antes de enviar."); return; }
         if (!game.moves.length) return;
         aiToken++;
@@ -340,6 +348,7 @@
 
     async function showHint() {
         if (!humanCanMove()) return;
+        if (prefs.mode === "desafio") { puzzleHint(); return; }
         const token = aiToken;
         ui.hint.disabled = true;
         const uci = await think(cur(), "medio", game.keys.slice(-12));
@@ -523,6 +532,7 @@
         if (prefs.mode === "cpu") return c === myColor ? "Você" : `Computador · ${LEVEL_NAMES[prefs.level]}`;
         if (prefs.mode === "online") return c === myColor ? "Você" : (net.players?.[c] ? "Adversário" : "Aguardando adversário…");
         if (prefs.mode === "link") return c === myColor ? "Você" : "Amigo (por link)";
+        if (prefs.mode === "desafio") return c === myColor ? "Você" : "Defesa";
         return cap1(COLOR_NAME[c]);
     }
     function stripHtml(c, el) {
@@ -546,7 +556,7 @@
         el.innerHTML = `<span class="avatar">${AVATAR(c)}</span>
             <span class="who"><strong>${playerName(c)}</strong><small>${prefs.mode === "two" ? "" : cap1(COLOR_NAME[c])} <span class="dots"><i></i><i></i><i></i></span></small></span>
             ${netDot}
-            <span class="caps">${caps}${adv > 0 ? `<span class="adv">+${adv}</span>` : ""}</span>
+            ${prefs.mode === "desafio" ? "" : `<span class="caps">${caps}${adv > 0 ? `<span class="adv">+${adv}</span>` : ""}</span>`}
             ${timeBox(c)}`;
     }
 
@@ -578,6 +588,11 @@
 
     function renderStatus() {
         const st = cur();
+        if (prefs.mode === "desafio") {
+            const chk = !game.result && E.inCheck(st) ? "Xeque! " : "";
+            setStatus(puzzle.status || `${chk}${puzzleGoal()}`, puzzle.tone || (chk ? "captura" : ""));
+            return;
+        }
         if (game.result) {
             const r = game.result;
             const winner = r.result === "1-0" ? "brancas" : r.result === "0-1" ? "pretas" : null;
@@ -619,7 +634,7 @@
         const local = prefs.mode === "cpu" || prefs.mode === "two";
         ui.undo.disabled = !game.moves.length || prefs.mode === "online" || !!game.result && !local || (prefs.mode === "link" && (linkShared || cur().turn === myColor));
         ui.hint.disabled = !humanCanMove();
-        ui.resign.disabled = !!game.result || (prefs.mode === "online" ? !net.ready : !game.moves.length);
+        ui.resign.disabled = !!game.result || prefs.mode === "desafio" || (prefs.mode === "online" ? !net.ready : !game.moves.length);
         ui.moveInput.disabled = !humanCanMove();
         // Link: botão de enviar acende quando é a vez do amigo.
         const needSend = prefs.mode === "link" && !game.result && cur().turn !== myColor && !linkShared;
@@ -629,6 +644,8 @@
         ui.share.textContent = invite ? "📤 Enviar convite" : "📤 Enviar lance";
         ui.copyLink.disabled = ui.share.disabled;
         renderOnline();
+        renderPuzzle();
+        renderHeaderClock();
     }
 
     // =================================================================
@@ -798,6 +815,208 @@
             maybeComputer();
         } catch (err) { toast(err.message || "FEN inválido."); }
     });
+
+
+    // =================================================================
+    // Efeitos: faíscas na captura, onda no xeque, rei caído no mate
+    // =================================================================
+    const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    function fxAt(sq, cls, html = "", ms = 1100) {
+        const v = view(sq);
+        const el = document.createElement("div");
+        el.className = `fx ${cls}`;
+        el.style.left = `${(v % 8) * 12.5}%`;
+        el.style.top = `${(v >> 3) * 12.5}%`;
+        el.innerHTML = html;
+        ui.board.appendChild(el);
+        setTimeout(() => el.remove(), ms);
+        return el;
+    }
+    function fx(m, st, mover) {
+        if (reduceMotion) return;
+        const after = cur();
+        const kSq = after.board.indexOf(after.turn === "w" ? "K" : "k");
+        const mate = st.over && st.check;
+        if (m.captured) {
+            const colors = mover === "w" ? ["#fff6dc", "#f3cf8a", "#ffb085"] : ["#9fb6d8", "#5294fa", "#c9d3e0"];
+            const sparks = Array.from({ length: 14 }, (_, i) => {
+                const a = (i / 14) * Math.PI * 2 + Math.random() * 0.4, d = 70 + Math.random() * 70;
+                return `<i style="--dx:${Math.cos(a) * d}%;--dy:${Math.sin(a) * d}%;background:${colors[i % 3]};animation-delay:${Math.random() * 0.06}s"></i>`;
+            }).join("");
+            fxAt(m.to, "faiscas", sparks, 900);
+            ui.frame.classList.remove("tremor");
+            void ui.frame.offsetWidth;
+            ui.frame.classList.add("tremor");
+        }
+        if (mate) {
+            fxAt(m.to, "onda mate", "", 1400);
+            setTimeout(() => fxAt(m.to, "onda mate", "", 1400), 220);
+            const id = liveIds[kSq];
+            setTimeout(() => ui.board.querySelector(`.piece[data-id="${id}"]`)?.classList.add("caido"), 380);
+        } else if (st.check) fxAt(kSq, "onda xeque", "", 1000);
+    }
+
+    // =================================================================
+    // Relógio do cabeçalho (HH:MM:SS): duração da partida ou do desafio
+    // =================================================================
+    let headerStop = 0;
+    const hms = (ms) => {
+        const s = Math.max(0, Math.floor(ms / 1000));
+        return [Math.floor(s / 3600), Math.floor((s % 3600) / 60), s % 60].map((x) => String(x).padStart(2, "0")).join(":");
+    };
+    const headerMs = () => {
+        if (prefs.mode === "desafio") return (headerStop || performance.now()) - puzzle.t0;
+        return game.moves.reduce((s, m) => s + (m.ms || 0), 0) + turnMs();
+    };
+    function renderHeaderClock() {
+        const box = $("head-clock");
+        if (!box || !game) return;
+        box.hidden = prefs.mode === "link";
+        const running = prefs.mode === "desafio" ? !headerStop : turnRunning() && (game.moves.length > 0 || prefs.mode !== "online");
+        box.classList.toggle("parado", !running);
+        box.title = prefs.mode === "desafio" ? "Tempo neste desafio" : "Tempo total da partida";
+        box.querySelector("span").textContent = hms(headerMs());
+    }
+    setInterval(renderHeaderClock, 500);
+    document.addEventListener("visibilitychange", () => {
+        // Página escondida não conta no desafio (como já acontece com a vez do jogador).
+        if (document.hidden) puzzle.hiddenAt = performance.now();
+        else if (puzzle.hiddenAt) { if (!headerStop) puzzle.t0 += performance.now() - puzzle.hiddenAt; puzzle.hiddenAt = 0; }
+    });
+
+    // =================================================================
+    // Desafios de mate (Xadrez/desafios.js)
+    // =================================================================
+    const PUZZLES = window.XadrezDesafios || [];
+    // done[i]: 2 = resolvido de primeira (sem erro e sem dica), 1 = resolvido.
+    const puzzleData = Object.assign({ idx: 0, done: {} }, storage.get(KEYS.puzzles) || {});
+    const puzzle = { idx: 0, step: 0, errors: 0, hinted: false, solved: false, locked: false, status: "", tone: "", hintStep: 0, t0: performance.now(), hiddenAt: 0 };
+    let puzzleToken = 0;
+    const savePuzzles = () => storage.set(KEYS.puzzles, puzzleData);
+    const isMate = (st) => E.inCheck(st) && !E.legalMoves(st).length;
+    /** Lances que dão mate em até n lances (n = 1 ou 2) contra qualquer defesa. */
+    function mateMoves(st, n) {
+        return E.legalMoves(st).filter((m) => {
+            const a = E.makeMove(st, m);
+            if (isMate(a)) return true;
+            if (n < 2) return false;
+            const replies = E.legalMoves(a);
+            return replies.length > 0 && replies.every((r) => mateMoves(E.makeMove(a, r), n - 1).length > 0);
+        });
+    }
+    const puzzleLeft = () => PUZZLES[puzzle.idx].n - puzzle.step;
+    const puzzleGoal = () => {
+        const p = PUZZLES[puzzle.idx];
+        const left = puzzleLeft();
+        const who = cap1(COLOR_NAME[myColor]);
+        if (p.n === 1) return `${who} jogam e dão mate em 1 lance.`;
+        return left === 1 ? "Agora dê o xeque-mate!" : `${who} jogam e dão mate em ${left} lances.`;
+    };
+    function loadPuzzle(i) {
+        if (!PUZZLES.length) return;
+        puzzleToken++;
+        puzzle.idx = ((i % PUZZLES.length) + PUZZLES.length) % PUZZLES.length;
+        Object.assign(puzzle, { step: 0, errors: 0, hinted: false, solved: false, locked: false, status: "", tone: "", hintStep: 0, t0: performance.now() });
+        puzzleData.idx = puzzle.idx;
+        savePuzzles();
+        const p = PUZZLES[puzzle.idx];
+        myColor = E.parseFen(p.fen).turn;
+        flipped = myColor === "b";
+        $("overlay-new").textContent = "Próximo desafio ▶";
+        setupGame(p.fen, [], { clock: null });
+        audio.start();
+    }
+    /** Confere o lance do jogador no desafio (chamado logo depois do lance). */
+    function puzzleMove(after, st) {
+        const my = ++puzzleToken;
+        if (st.over && st.check) return; // xeque-mate: finish() cuida
+        const left = puzzleLeft() - 1;
+        const ok = !st.over && left > 0 && E.legalMoves(after).every((r) => mateMoves(E.makeMove(after, r), left).length > 0);
+        hint = null;
+        puzzle.hintStep = 0;
+        if (!ok) {
+            puzzle.errors++;
+            puzzle.locked = true;
+            puzzle.status = st.over ? "Ops, isso afoga o rei: seria empate, não mate! Tente outro lance." : "Não é esse… o rei adversário escapa. Tente outro lance.";
+            puzzle.tone = "captura";
+            game.result = { result: "*", reason: "" }; // impede o fim normal da partida
+            setTimeout(() => audio.illegal(), 150);
+            setTimeout(() => {
+                if (my !== puzzleToken) return;
+                const ucis = game.moves.slice(0, -1).map((mv) => mv.uci);
+                setupGame(game.start, ucis, { clock: null });
+                puzzle.locked = false;
+                puzzle.status = "";
+                puzzle.tone = "";
+                render();
+            }, 1300);
+            return;
+        }
+        // Lance certo, mas ainda não é o mate: a defesa responde.
+        puzzle.step++;
+        puzzle.locked = true;
+        puzzle.status = "Boa! 👍 A defesa responde…";
+        puzzle.tone = "pensando";
+        setTimeout(() => {
+            if (my !== puzzleToken || prefs.mode !== "desafio") return;
+            const now = cur();
+            // A defesa prefere capturar ou dar xeque (é o que mais parece salvar o rei).
+            const scored = E.legalMoves(now).map((r) => ({ r, s: (r.captured ? 2 : 0) + (E.inCheck(E.makeMove(now, r)) ? 1 : 0) + Math.random() }));
+            scored.sort((a, b) => b.s - a.s);
+            puzzle.locked = false;
+            puzzle.status = "";
+            puzzle.tone = "";
+            if (scored.length) playMove(scored[0].r, { by: "cpu" }); else render();
+        }, 700);
+    }
+    function puzzleSolved() {
+        puzzle.solved = true;
+        puzzle.locked = false;
+        const first = puzzle.errors === 0 && !puzzle.hinted;
+        puzzleData.done[puzzle.idx] = Math.max(puzzleData.done[puzzle.idx] || 0, first ? 2 : 1);
+        savePuzzles();
+        puzzle.status = first ? "Xeque-mate! ⭐ De primeira!" : "Xeque-mate! Desafio resolvido.";
+        puzzle.tone = "fim";
+        audio.win();
+        confetti();
+        const total = Object.keys(puzzleData.done).length;
+        const stars = Object.values(puzzleData.done).filter((v) => v === 2).length;
+        ui.overlayIcon.textContent = first ? "⭐" : "🏆";
+        ui.overlayTitle.textContent = first ? "De primeira!" : "Desafio resolvido!";
+        ui.overlayText.textContent = `${PUZZLES[puzzle.idx].title}: xeque-mate em ${hms(headerMs())}. ${total}/${PUZZLES.length} desafios resolvidos (⭐ ${stars} de primeira).` +
+            (total === PUZZLES.length ? " Você resolveu todos! 🎉" : "");
+        setTimeout(() => { if (game.result && prefs.mode === "desafio") ui.overlay.hidden = false; }, 900);
+    }
+    /** 1º toque: a ideia e a peça que joga; 2º toque: o lance inteiro. */
+    function puzzleHint() {
+        const sol = mateMoves(cur(), puzzleLeft());
+        if (!sol.length) return;
+        const m = sol[0];
+        puzzle.hinted = true;
+        puzzle.hintStep++;
+        hint = puzzle.hintStep === 1 ? { from: m.from, to: m.from } : { from: m.from, to: m.to };
+        puzzle.status = puzzle.hintStep === 1 ? `💡 ${PUZZLES[puzzle.idx].tip} (toque de novo em Dica para ver o lance)` : `💡 Lance: ${sanPt(E.toSan(cur(), m))}`;
+        puzzle.tone = "pensando";
+        audio.hint();
+        renderCells();
+        renderStatus();
+    }
+    function renderPuzzle() {
+        if (prefs.mode !== "desafio" || !PUZZLES.length) return;
+        const p = PUZZLES[puzzle.idx];
+        const total = Object.keys(puzzleData.done).length;
+        $("puzzle-count").textContent = `· ${total}/${PUZZLES.length} resolvidos`;
+        $("puzzle-title").innerHTML = `<strong>${puzzle.idx + 1}. ${p.title}</strong> <span class="tag">Mate em ${p.n}</span>`;
+        $("puzzle-info").textContent = `${cap1(COLOR_NAME[myColor])} jogam. Vale qualquer lance que force o mate.`;
+        $("puzzle-dots").innerHTML = PUZZLES.map((q, i) => {
+            const d = puzzleData.done[i];
+            return `<button type="button" data-p="${i}" class="${d === 2 ? "estrela" : d ? "feito" : ""}${i === puzzle.idx ? " atual" : ""}" title="${i + 1}. ${q.title} (mate em ${q.n})${d === 2 ? " · de primeira" : d ? " · resolvido" : ""}">${d === 2 ? "★" : i + 1}</button>`;
+        }).join("");
+    }
+    $("puzzle-dots").addEventListener("click", (e) => { const b = e.target.closest("button[data-p]"); if (b) loadPuzzle(Number(b.dataset.p)); });
+    $("puzzle-prev").addEventListener("click", () => loadPuzzle(puzzle.idx - 1));
+    $("puzzle-retry").addEventListener("click", () => loadPuzzle(puzzle.idx));
+    $("puzzle-next").addEventListener("click", () => loadPuzzle(puzzle.idx + 1));
 
     // =================================================================
     // Guardar a partida (continua de onde parou)
@@ -1028,7 +1247,8 @@
     // Botões, opções e teclado
     // =================================================================
     $("btn-new").addEventListener("click", newGame);
-    $("overlay-new").addEventListener("click", () => { if (prefs.mode === "online" && net.code) { ui.overlay.hidden = true; net.send({ type: "rematch" }); toast("Revanche pedida."); } else newGame(); });
+    $("overlay-new").addEventListener("click", () => {
+        if (prefs.mode !== "desafio") $("overlay-new").textContent = "Nova partida"; if (prefs.mode === "online" && net.code) { ui.overlay.hidden = true; net.send({ type: "rematch" }); toast("Revanche pedida."); } else newGame(); });
     $("overlay-close").addEventListener("click", () => { ui.overlay.hidden = true; });
     ui.undo.addEventListener("click", undo);
     ui.hint.addEventListener("click", showHint);
@@ -1045,7 +1265,9 @@
         prefs.mode = ui.mode.value;
         document.body.dataset.mode = prefs.mode;
         savePrefs();
-        if (!restore()) newGame();
+        $("overlay-new").textContent = "Nova partida";
+        if (prefs.mode === "desafio") loadPuzzle(puzzleData.idx);
+        else if (!restore()) newGame();
         if (prefs.mode === "online") setupGame(E.START, [], { clock: null });
     });
     ui.level.addEventListener("change", () => { prefs.level = ui.level.value; savePrefs(); render(); });
@@ -1098,6 +1320,7 @@
         try { history.replaceState(null, "", location.pathname); } catch { /* sem histórico */ }
     } else {
         if (prefs.mode === "online") { setupGame(E.START, [], { clock: null }); }
+        else if (prefs.mode === "desafio") loadPuzzle(puzzleData.idx);
         else if (!restore()) newGame();
         else maybeComputer();
     }

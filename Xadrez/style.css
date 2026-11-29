@@ -59,6 +59,8 @@ body:not([data-mode="cpu"]) .cpu-only { display: none !important; }
 body:not([data-mode="online"]) .online-only { display: none !important; }
 body:not([data-mode="link"]) .link-only { display: none !important; }
 body[data-mode="two"] .color-field { display: none; }
+body:not([data-mode="desafio"]) .desafio-only { display: none !important; }
+body[data-mode="desafio"] .color-field, body[data-mode="desafio"] .clock-field, body[data-mode="desafio"] #btn-resign { display: none; }
 
 /* ---------- Layout ---------- */
 .layout {
@@ -368,3 +370,55 @@ body[data-mode="two"] .color-field { display: none; }
 .lap { min-height: 12px; font-size: 10.5px; font-weight: 700; color: var(--gold-2); font-variant-numeric: tabular-nums; line-height: 1.1; }
 .moves small.t { margin-left: 5px; font-size: 10px; color: var(--muted); font-weight: 400; }
 .history h2 .game-time { margin-left: 8px; text-transform: none; letter-spacing: 0; color: var(--gold-2); font-variant-numeric: tabular-nums; }
+
+/* ---------- Relógio do cabeçalho (HH:MM:SS) ---------- */
+.head-clock {
+    display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 10px;
+    border: 1px solid var(--line); background: #0f1520; color: var(--gold-2);
+    font: 800 18px ui-monospace, Consolas, monospace; letter-spacing: .06em; font-variant-numeric: tabular-nums;
+}
+.head-clock b { font-size: 14px; font-weight: 400; }
+.head-clock.parado { color: var(--muted); }
+.head-clock[hidden] { display: none; }
+@media (max-width: 760px) { .head-clock { align-self: center; font-size: 16px; } }
+
+/* ---------- Desafios de mate ---------- */
+.puzzle-title { margin: 0; font-size: 15px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.puzzle-title .tag { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: #d9ab6226; color: var(--gold-2); }
+.puzzle-dots { display: flex; flex-wrap: wrap; gap: 5px; margin: 4px 0 10px; }
+.puzzle-dots button {
+    width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--line); background: #0f1520;
+    color: var(--muted); font-family: inherit; font-weight: 700; font-size: 12px; cursor: pointer;
+}
+.puzzle-dots button.feito { background: #2f5d3a; color: #d8f3c8; border-color: #4f8a5c; }
+.puzzle-dots button.estrela { background: #6b5320; color: #ffe08a; border-color: #d9ab62; font-size: 15px; }
+.puzzle-dots button.atual { outline: 2px solid var(--gold-2); outline-offset: 1px; }
+.puzzle-row { display: flex; gap: 6px; flex-wrap: wrap; }
+.puzzle-row .btn { flex: 1; }
+
+/* ---------- Efeitos ---------- */
+.board { position: relative; }
+.fx { position: absolute; width: 12.5%; height: 12.5%; pointer-events: none; z-index: 30; }
+.fx.faiscas i {
+    position: absolute; left: 45%; top: 45%; width: 10%; height: 10%; border-radius: 50%;
+    animation: faisca .8s ease-out forwards; box-shadow: 0 0 6px currentColor;
+}
+@keyframes faisca {
+    0% { transform: translate(0, 0) scale(1.4); opacity: 1; }
+    100% { transform: translate(calc(var(--dx) * 5), calc(var(--dy) * 5)) scale(.2); opacity: 0; }
+}
+.fx.onda::before {
+    content: ""; position: absolute; inset: 0; border-radius: 50%;
+    animation: onda 1s ease-out forwards;
+}
+.fx.onda.xeque::before { box-shadow: 0 0 0 4px #ff5a5a, 0 0 22px 6px #ff5a5a88; }
+.fx.onda.mate::before { box-shadow: 0 0 0 5px #ffd36b, 0 0 30px 10px #ffd36b99; animation-duration: 1.3s; }
+@keyframes onda { 0% { transform: scale(.4); opacity: 1; } 100% { transform: scale(3.2); opacity: 0; } }
+.fx.onda.mate::before { animation-name: onda-mate; }
+@keyframes onda-mate { 0% { transform: scale(.4); opacity: 1; } 100% { transform: scale(7); opacity: 0; } }
+.board-frame.tremor { animation: tremor .28s ease-out; }
+@keyframes tremor {
+    0%, 100% { translate: 0 0; } 25% { translate: -3px 1px; } 50% { translate: 3px -1px; } 75% { translate: -1px 1px; }
+}
+.piece.caido .pc-svg { transition: transform .7s cubic-bezier(.5, -0.4, .7, 1.4), filter .7s; transform: rotate(82deg) translateY(8%); filter: grayscale(.8) drop-shadow(0 4px 4px #0008); }
+@media (prefers-reduced-motion: reduce) { .fx, .board-frame.tremor { animation: none; } }

@@ -6,8 +6,8 @@
     <meta name="theme-color" content="#151b26">
     <title>Xadrez</title>
     <link rel="icon" type="image/svg+xml" href="../assets/dino.svg">
-    <link rel="stylesheet" href="../assets/combobox.css?v=1.090">
-    <link rel="stylesheet" href="style.css?v=1.090">
+    <link rel="stylesheet" href="../assets/combobox.css?v=1.091">
+    <link rel="stylesheet" href="style.css?v=1.091">
 </head>
 <body data-board="madeira" data-mode="cpu">
     <main class="app">
@@ -22,11 +22,14 @@
                 </div>
             </div>
 
+            <div class="head-clock" id="head-clock" title="Tempo total da partida" aria-label="Tempo total"><b aria-hidden="true">⏱</b> <span>00:00:00</span></div>
+
             <div class="settings">
                 <label class="field">
                     <span>Modo</span>
                     <select id="mode" aria-label="Modo de jogo">
                         <option value="cpu">Computador</option>
+                        <option value="desafio">Desafios de mate</option>
                         <option value="two">2 jogadores</option>
                         <option value="online">Online (código)</option>
                         <option value="link">Por link (WhatsApp)</option>
@@ -102,6 +105,19 @@
             <aside class="panel">
                 <div class="status" id="status" aria-live="polite">Vez das brancas</div>
 
+                <!-- Desafios de mate -->
+                <div class="card puzzle desafio-only" id="puzzle-card">
+                    <h2>Desafios de mate <small id="puzzle-count"></small></h2>
+                    <p class="puzzle-title" id="puzzle-title"></p>
+                    <p class="net-info" id="puzzle-info"></p>
+                    <div class="puzzle-dots" id="puzzle-dots"></div>
+                    <div class="puzzle-row">
+                        <button class="btn" id="puzzle-prev" type="button">◀ Anterior</button>
+                        <button class="btn" id="puzzle-retry" type="button">↻ De novo</button>
+                        <button class="btn primary" id="puzzle-next" type="button">Próximo ▶</button>
+                    </div>
+                </div>
+
                 <!-- Online (servidor do DinoGames) -->
                 <div class="card net online-only" id="online-card">
                     <h2>Online</h2>
@@ -173,7 +189,8 @@
                         <li><strong>Promoção:</strong> o peão que chega à última linha vira dama, torre, bispo ou cavalo.</li>
                         <li><strong>Xeque-mate</strong> vence. Empate: afogamento, material insuficiente, 50 lances sem captura nem lance de peão, mesma posição 3 vezes ou acordo.</li>
                         <li>No relógio, quem deixar o tempo acabar perde.</li>
-                        <li><strong>Online:</strong> funciona com o DinoGames rodando no <code>npm start</code> (mesma rede, como no Labirinto). <strong>Por link</strong> funciona em qualquer lugar, até no GitHub Pages.</li>
+                        <li><strong>Online:</strong> funciona com o DinoGames rodando no <code>npm start</code> (mesma rede). <strong>Por link</strong> funciona em qualquer lugar, até no GitHub Pages.</li>
+                        <li><strong>Desafios de mate:</strong> ache o lance que dá xeque-mate (em 1 ou 2 lances). A 💡 Dica mostra primeiro a ideia e depois o lance; resolver sem erro e sem dica vale ⭐.</li>
                         <li>Na notação: R rei, D dama, T torre, B bispo, C cavalo (o campo de digitar aceita também K Q R B N e e2e4).</li>
                     </ul>
                 </details>
@@ -185,9 +202,10 @@
 
     <div class="confetti" id="confetti" aria-hidden="true"></div>
 
-    <script src="../assets/combobox.js?v=1.090"></script>
-    <script src="engine.js?v=1.090"></script>
-    <script src="pieces.js?v=1.090"></script>
-    <script src="game.js?v=1.090"></script>
+    <script src="../assets/combobox.js?v=1.091"></script>
+    <script src="engine.js?v=1.091"></script>
+    <script src="pieces.js?v=1.091"></script>
+    <script src="desafios.js?v=1.091"></script>
+    <script src="game.js?v=1.091"></script>
 </body>
 </html>

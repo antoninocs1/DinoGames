@@ -341,7 +341,8 @@
             const low = items[0].step, high = items[items.length - 1].step;
             // Haste: manda a nota mais longe da 3ª linha (Si na clave de Sol, Ré na de Fá).
             // Duas vozes na mesma pauta: a voz 1 com a haste para cima, a voz 2 para baixo.
-            const up = stemDir === "up" ? true : stemDir === "down" ? false : (cl.mid - low) >= (high - cl.mid);
+            // Nota na linha do meio (ou acorde equilibrado em volta dela): haste para baixo, como na partitura.
+            const up = stemDir === "up" ? true : stemDir === "down" ? false : (cl.mid - low) > (high - cl.mid);
             // Todas na mesma vertical (side 0), até as vizinhas (Dó e Ré).
             const shiftX = 2 * edge.half - 1.6;
             for (const it of items) it.side = 0;
@@ -907,7 +908,7 @@
                 const forced = infos.find((it) => it.forced);
                 const mid = infos[0].mid;
                 const low = Math.min(...infos.map((it) => it.low)), high = Math.max(...infos.map((it) => it.high));
-                const up = forced ? forced.up : (mid - low) >= (high - mid);
+                const up = forced ? forced.up : (mid - low) > (high - mid);
                 const levels = Math.max(...infos.map((it) => it.flags));
                 const xs = infos.map((it) => (up ? it.xUp : it.xDown));
                 const tip = (it) => (up ? it.yHigh - STEM : it.yLow + STEM);

@@ -115,7 +115,7 @@ window.DINO_GAMES = [
         icon: "chess",
         path: "Xadrez/index.html",
         color: "#d9ab62",
-        description: "Xadrez com as regras completas (roque, en passant, promoção, empates). Contra o computador em 5 níveis, 2 jogadores, online com código (como no Labirinto) ou à distância por link no WhatsApp. Relógio, dica, desfazer e rever a partida.",
+        description: "Xadrez com as regras completas (roque, en passant, promoção, empates). Contra o computador em 5 níveis, desafios de xeque-mate, 2 jogadores, online com código ou à distância por link no WhatsApp. Relógio, dica, desfazer, rever a partida e efeitos nas capturas e no mate.",
         controls: [
             ["Clique / toque", "Escolher a peça e a casa"],
             ["Arrastar", "Levar a peça até a casa"],

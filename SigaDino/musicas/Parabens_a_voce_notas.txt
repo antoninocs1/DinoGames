@@ -3,13 +3,13 @@ Nível: fácil
 Compasso: 3/4
 Andamento: semínima = 100
 
-A música começa no fim do compasso (anacruse): o 1º compasso tem uma pausa
-e só as duas notas "Pa-ra". A colcheia pontuada seguida da semicolcheia
+A música começa no fim do compasso (anacruse): o 1º compasso só tem as duas
+notas "Pa-ra" (o tempo antes delas é uma espera [s], sem pausa desenhada). A colcheia pontuada seguida da semicolcheia
 é o ritmo "longo-curto" de "Pa-ra".
 
 Compasso 1 (Pa-ra…):
-MD:  [p1/2]; 4G[n1/8.]; 4G[n1/16];
-ME:  [p1/2.];
+MD:  [s1/2]; 4G[n1/8.]; 4G[n1/16];
+ME:  [s1/2.];
 
 Compasso 2 (…béns a vo-cê):
 MD:  4A[n1/4]; 4G[n1/4]; 5C[n1/4];

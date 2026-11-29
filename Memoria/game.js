@@ -69,7 +69,12 @@
         overlay: $("overlay"), overlayIcon: $("overlay-icon"), overlayTitle: $("overlay-title"), overlayText: $("overlay-text"), overlayStats: $("overlay-stats"),
         records: $("records"), recordsTitle: $("records-title"),
     };
-    const prefs = Object.assign({ deck: "bichos", pairs: "9", mode: "solo", level: "medio", peek: "0" }, storage.get(KEYS.prefs) || {});
+    // Padrão: 8 pares no celular (grade 4×4) e 9 no computador. Só vale o salvo se a pessoa escolheu a quantidade.
+    const IS_PHONE = Math.min(screen.width, screen.height) < 600 || window.innerWidth < 600;
+    const DEFAULT_PAIRS = IS_PHONE ? "8" : "9";
+    const saved = storage.get(KEYS.prefs) || {};
+    if (!saved.pairsChosen) delete saved.pairs;
+    const prefs = Object.assign({ deck: "bichos", pairs: DEFAULT_PAIRS, mode: "solo", level: "medio", peek: "0" }, saved);
     if (!DECKS[prefs.deck]) prefs.deck = "bichos";
     const records = storage.get(KEYS.records) || {};
     const REMEMBER = { facil: 0.4, medio: 0.75, dificil: 1 }; // chance de o Dino lembrar de uma carta vista
@@ -423,6 +428,7 @@
         el.value = prefs[key];
         el.addEventListener("change", () => {
             prefs[key] = el.value;
+            if (key === "pairs") prefs.pairsChosen = true;
             storage.set(KEYS.prefs, prefs);
             document.body.dataset.mode = prefs.mode;
             if (restart) newGame(); else render();

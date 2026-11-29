@@ -186,6 +186,7 @@
                 step: (octave - 4) * 7 + letter,
                 // No pentagrama: só o acidente que foge da armadura (♮ quando volta ao natural).
                 acc: acc === inKey ? "" : acc === 0 ? "♮" : sign(acc),
+                alter: acc, inKey,
                 label: `${octave}${LETTERS[letter]}${sign(acc)}`,
             };
             const prev = events[events.length - 1];
@@ -211,6 +212,7 @@
             const who = two ? ` (${VOICE_NAME[hand]})` : "";
             resolveTies(list, warnings, who);
             if (meterInfo) measureBars(list, meterInfo, warnings, who);
+            measureAccidentals(list);
             // Início de cada evento na linha do tempo da mão (unidades inteiras).
             let at = 0;
             list.forEach((ev) => { ev.at = at; at += unitsOf(ev.frac); });
@@ -294,7 +296,7 @@
             const letter = LETTERS[word.length === 1 ? LETTERS.indexOf(word.toUpperCase()) : NAMES[word]];
             const name = letter + (/#|♯/.test(tom[2] || "") ? "#" : /b|♭/.test(tom[2] || "") ? "b" : "");
             const minor = /^m(enor)?$/i.test(tom[3] || "");
-            const base = MAJOR[name];
+            const base = minor ? { "G#": 8, "D#": 9, "A#": 10 }[name] ?? MAJOR[name] : MAJOR[name];
             if (base != null) count = Math.max(-7, Math.min(7, base - (minor ? 3 : 0)));
         }
         const acc = [0, 0, 0, 0, 0, 0, 0];
@@ -338,6 +340,29 @@
         const g = (x, y) => (y ? g(y, x % y) : x);
         const d = g(u, UNIT);
         return UNIT / d === 1 ? String(u / d) : `${u / d}/${UNIT / d}`;
+    };
+
+    /**
+     * Regra da partitura: o acidente escrito vale até o fim do compasso para a mesma nota
+     * (mesma linha/espaço e oitava). Então, no mesmo compasso, Fá♯ seguido de Fá natural
+     * precisa do ♮ e o 2º Fá♯ não repete o ♯. A barra de compasso cancela tudo (volta a
+     * armadura). Nota ligada que passa da barra não repete o acidente, mas também não
+     * "acende" a memória do compasso novo.
+     */
+    const measureAccidentals = (events) => {
+        const mem = new Map();
+        const sign = (a) => (a > 0 ? "♯".repeat(a) : a < 0 ? "♭".repeat(-a) : "♮");
+        events.forEach((ev) => {
+            if (ev.bar) mem.clear();
+            if (ev.kind !== "note") return;
+            ev.notes.forEach((n) => {
+                if (n.alter == null) return;
+                if (n.tied) { n.acc = ""; return; }
+                const expected = mem.has(n.step) ? mem.get(n.step) : n.inKey;
+                n.acc = n.alter === expected ? "" : sign(n.alter);
+                mem.set(n.step, n.alter);
+            });
+        });
     };
 
     /**
@@ -1079,13 +1104,13 @@ Nível: fácil
 Compasso: 3/4
 Andamento: semínima = 100
 
-A música começa no fim do compasso (anacruse): o 1º compasso tem uma pausa
-e só as duas notas "Pa-ra". A colcheia pontuada seguida da semicolcheia
+A música começa no fim do compasso (anacruse): o 1º compasso só tem as duas
+notas "Pa-ra" (o tempo antes delas é uma espera [s], sem pausa desenhada). A colcheia pontuada seguida da semicolcheia
 é o ritmo "longo-curto" de "Pa-ra".
 
 Compasso 1 (Pa-ra…):
-MD:  [p1/2]; 4G[n1/8.]; 4G[n1/16];
-ME:  [p1/2.];
+MD:  [s1/2]; 4G[n1/8.]; 4G[n1/16];
+ME:  [s1/2.];
 
 Compasso 2 (…béns a vo-cê):
 MD:  4A[n1/4]; 4G[n1/4]; 5C[n1/4];
@@ -1472,8 +1497,8 @@ Dica: pratique primeiro só a mão direita, devagar (Velocidade 50%). A mão esq
 toca arpejos curtos (Lá–Mi–Lá e Mi–Mi–Sol♯) e descansa no resto do compasso.
 
 Compasso 1 (anacruse: as 2 semicolcheias antes do 1º compasso):
-MD:  [p1/4]; 5E[n1/16]; 5D#[n1/16];
-ME:  [p1/4]; [p1/8];
+MD:  [s1/4]; 5E[n1/16]; 5D#[n1/16];
+ME:  [s1/4]; [s1/8];
 
 Compasso 2:
 MD:  5E[n1/16]; 5D#[n1/16]; 5E[n1/16]; 4B[n1/16]; 5D[n1/16]; 5C[n1/16];

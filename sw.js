@@ -1,6 +1,6 @@
 // Service worker do DinoGames: deixa os jogos disponíveis offline e permite instalar como app.
 // Ao alterar arquivos do projeto, aumente CACHE_VERSION para que os usuários recebam a atualização.
-const CACHE_VERSION = "dinogames-v1.090";
+const CACHE_VERSION = "dinogames-v1.091";
 
 const APP_FILES = [
     "./",
@@ -80,6 +80,7 @@ const APP_FILES = [
     "Xadrez/engine.js",
     "Xadrez/pieces.js",
     "Xadrez/game.js",
+    "Xadrez/desafios.js",
 
     "Paciencia/index.html",
     "Paciencia/style.css",

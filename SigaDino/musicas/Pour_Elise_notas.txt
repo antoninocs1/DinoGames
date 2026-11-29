@@ -12,8 +12,8 @@ Dica: pratique primeiro só a mão direita, devagar (Velocidade 50%). A mão esq
 toca arpejos curtos (Lá–Mi–Lá e Mi–Mi–Sol♯) e descansa no resto do compasso.
 
 Compasso 1 (anacruse: as 2 semicolcheias antes do 1º compasso):
-MD:  [p1/4]; 5E[n1/16]; 5D#[n1/16];
-ME:  [p1/4]; [p1/8];
+MD:  [s1/4]; 5E[n1/16]; 5D#[n1/16];
+ME:  [s1/4]; [s1/8];
 
 Compasso 2:
 MD:  5E[n1/16]; 5D#[n1/16]; 5E[n1/16]; 4B[n1/16]; 5D[n1/16]; 5C[n1/16];
