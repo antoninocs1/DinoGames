@@ -161,6 +161,29 @@
             osc.connect(g).connect(raw ? ctx.destination : this.out);
             osc.start(t);
             osc.stop(stopAt + 0.3);
+            this.track(osc, g);
+        },
+        // Notas soando agora (para a pausa da música calar tudo na hora).
+        live: new Set(),
+        track(node, g) {
+            const item = { node, g };
+            this.live.add(item);
+            node.onended = () => this.live.delete(item);
+        },
+        /** Cala as notas que estão soando (e as já agendadas), com um corte macio. */
+        silence() {
+            const ctx = this.ctx;
+            if (!ctx) return;
+            const now = ctx.currentTime;
+            this.live.forEach(({ node, g }) => {
+                try {
+                    g.gain.cancelScheduledValues(now);
+                    g.gain.setValueAtTime(Math.max(0.0001, g.gain.value), now);
+                    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.06);
+                    node.stop(now + 0.08);
+                } catch { /* já parou */ }
+            });
+            this.live.clear();
         },
         /** Baixa e decodifica o arquivo de uma opção de som (uma vez só). */
         load(name) {
@@ -192,6 +215,7 @@
             g.gain.value = 0.55;
             src.connect(g).connect(this.out);
             src.start(t);
+            this.track(src, g);
             const end = t + Math.max(0.12, seconds);
             const stopAt = opt.ring ? t + buffer.duration / rate : end + 0.06;
             if (opt.vib) {
@@ -534,7 +558,7 @@
     const enabledModes = Object.entries(MODES).filter(([, m]) => m.enabled);
     ui.fieldMode.hidden = enabledModes.length < 2; // só aparece quando houver mais de um conjunto
 
-    const DEFAULTS = { v: 3, mode: "cores4", play: "memoria", accidental: "sustenido", timbre: "suave", level: "normal", strict: "0", goal: "20", staff: "1", pauta: "auto", teclado: "auto", names: "nome", legend: true, kbKey: 0, beams: "0", scroll: "auto", measures: "1", keys: "cor", meter: "", practiceHand: "ambas", practiceHint: "1", speed: "1", sync: "auto" };
+    const DEFAULTS = { v: 3, mode: "cores4", play: "memoria", accidental: "sustenido", timbre: "suave", level: "normal", strict: "0", goal: "20", staff: "1", pauta: "auto", teclado: "auto", names: "nome", legend: true, kbKey: 0, beams: "0", scroll: "auto", measures: "1", keys: "cor", meter: "", practiceHand: "ambas", songHands: "ambas", practiceHint: "1", speed: "1", sync: "auto" };
     const saved = storage.get(PREFS_KEY) || {};
     // Versão 2: "Ouvir de novo" passou a ser o padrão (ajuda as crianças) e o modelo flor saiu.
     if ((saved.v || 0) < 2) delete saved.strict;
@@ -915,7 +939,8 @@
     };
     /** Pentagrama no mesmo atraso do som (ver light). */
     const staffLight = (slot, ms, done = false) => {
-        const go = () => { staff.light(slot, ms); if (done) staff.done(slot); };
+        const id = songRun; // parou ou pausou antes de acender: não acende na pauta nova
+        const go = () => { if (id === songRun) { staff.light(slot, ms); if (done) staff.done(slot); } };
         const lag = Math.max(0, sound.syncMs());
         if (lag > 5) setTimeout(go, lag); else go();
     };
@@ -1332,7 +1357,8 @@
     const mu = {
         text: $("song-text"), name: $("song-name"), tempo: $("song-tempo"), example: $("song-example"),
         open: $("btn-song-open"), save: $("btn-song-save"), saveAs: $("btn-song-saveas"),
-        play: $("btn-song-play"), playHere: $("btn-song-here"), practice: $("btn-song-practice"),
+        play: $("btn-song-play"), stop: $("btn-song-stop"), hands: $("song-hands"),
+        nav: $("practice-nav"), prev: $("btn-practice-prev"), next: $("btn-practice-next"), playHere: $("btn-song-here"), practice: $("btn-song-practice"),
         practiceHand: $("practice-hand"), practiceHint: $("practice-hint"), speed: $("song-speed"), sync: $("song-sync"), clear: $("btn-song-clear"), file: $("song-file"), info: $("song-info"),
     };
     const savedSong = storage.get(SONG_KEY);
@@ -1348,6 +1374,14 @@
     let songRun = 0;           // muda para cancelar a música tocando
     let songAt = -1;           // evento tocando agora (-1 = parada)
     const songPlaying = () => songAt >= 0;
+    // Música pausada: { at, stopAt, part } — o ▶ Continuar segue do instante at (em unidades
+    // de MUSIC.UNIT, para valer mesmo que o texto mude) até stopAt (fim do trecho; null = fim).
+    let songPause = null;
+    let songCur = null;        // instante tocando agora (para a pausa saber onde parou)
+    /** A mão que o jogo toca (opção Ouvir): as duas, só a direita (MD, MD2) ou só a esquerda. */
+    const hears = (ev, hands) => hands === "ambas" || (ev.hand || "md").startsWith(hands);
+    /** Opção Ouvir valendo para a música: só ME numa música sem mão esquerda toca tudo. */
+    const songHands = (parsed) => (prefs.songHands === "me" && parsed.hands < 2 ? "ambas" : prefs.songHands);
 
     /** Semitons a partir do Dó central de cada tecla (pela frequência). */
     const semiOf = (pad) => Math.round(12 * Math.log2(pad.freq / 261.63));
@@ -1526,18 +1560,32 @@
     };
 
     const updatePlayButton = () => {
-        mu.play.textContent = songPlaying() && !practice ? "⏹ Parar" : "▶ Tocar";
-        mu.playHere.disabled = songPlaying();
-        mu.play.classList.toggle("primary", !songPlaying());
-        mu.play.title = songPlaying() ? "Parar a música" : "Tocar a música do editor";
+        const playing = songPlaying() && !practice;
+        mu.play.textContent = playing ? "⏸ Pausar" : songPause ? "▶ Continuar" : "▶ Tocar";
+        mu.playHere.disabled = playing;
+        mu.play.classList.toggle("primary", !playing);
+        mu.play.title = playing ? "Pausar a música (P)" : songPause ? "Continuar de onde parou (P)" : "Tocar a música do editor";
+        mu.stop.hidden = !(playing || songPause);
         mu.practice.textContent = practice ? "⏹ Parar a prática" : "🎹 Praticar";
         mu.practice.classList.toggle("primary", !!practice);
+        mu.nav.hidden = !practice;
+        if (practice) {
+            const { stops = [], pos = -1 } = practice;
+            mu.prev.disabled = !stops.length || pos <= stops[0];
+            mu.next.disabled = !stops.length || pos >= stops[stops.length - 1];
+        }
     };
 
     const stopSong = () => {
         songRun++;
-        if (songAt >= 0) padEls.forEach((el) => el.classList.remove("lit"));
+        if (songAt >= 0 || songPause) {
+            padEls.forEach((el) => { clearTimeout(el._on); el.classList.remove("lit"); });
+            sound.silence();
+        }
+        if (songPause) staff.unmarkAll();
         songAt = -1;
+        songPause = null;
+        songCur = null;
         if (practice) {
             const done = practice.resolve;
             practice = null;
@@ -1546,6 +1594,22 @@
             staff.unmarkAll();
         }
         updatePlayButton();
+    };
+
+    /**
+     * Pausa o ▶ Tocar: cala o som e guarda o instante onde parou (a nota cortada toca de novo
+     * no ▶ Continuar; se ela já tinha quase acabado, segue da próxima). A nota fica marcada.
+     */
+    const pauseSong = () => {
+        if (!songPlaying() || practice || !songCur) return;
+        const cur = songCur;
+        const late = performance.now() - cur.t0 > cur.wait * 0.6 && cur.nextAt != null;
+        const at = late ? cur.nextAt : cur.at;
+        stopSong();
+        songPause = { at, stopAt: cur.stopAt, part: cur.part };
+        songEvents.forEach((ev, k) => { if (ev.at === at) (songSlots[k] || []).forEach((slot) => staff.mark(slot, true)); });
+        updatePlayButton();
+        setStatus("⏸ Música pausada. Toque em ▶ Continuar (ou P) para seguir de onde parou; ⏹ Parar volta ao começo.", "soft");
     };
 
     const describe = (ev) => {
@@ -1562,7 +1626,7 @@
      * Toca a música do editor. fromCursor: só o trecho marcado ou, sem marcação, do cursor
      * até o fim (as notas antes ficam fortes no pentagrama, como já tocadas).
      */
-    const playSong = async (fromCursor = false) => {
+    const playSong = async (fromCursor = false, resume = null) => {
         stopSong();
         sound.ensure();
         sound.load(prefs.timbre);
@@ -1576,9 +1640,17 @@
             setStatus("Não achei notas no editor. Exemplo: E[n1/4]; F[n1/4]; G[n1/2]; — veja a Ajuda.", "soft");
             return;
         }
-        const range = songRange(events, fromCursor);
+        let range;
+        if (resume) {
+            // Continuar: do instante onde pausou até o fim do trecho que estava tocando.
+            const k0 = events.findIndex((ev) => ev.at >= resume.at);
+            let k1 = resume.stopAt == null ? events.length : events.findIndex((ev) => ev.at >= resume.stopAt);
+            if (k1 < 0) k1 = events.length;
+            range = k0 < 0 || k0 >= k1 ? { error: "A música já tinha acabado. Toque em ▶ Tocar para ouvir de novo." } : { k0, k1, part: resume.part };
+        } else range = songRange(events, fromCursor);
         if (range.error) { renderSong(); setStatus(range.error, "soft"); return; }
         const { k0, k1, part } = range;
+        const stopAt = k1 < events.length ? events[k1].at : null;
         const U = MUSIC.UNIT;
         const endOf = (ev) => ev.at + Math.round(ev.frac * U);
         const id = songRun;
@@ -1611,7 +1683,10 @@
             while (kEnd < k1 && events[kEnd].at === at) kEnd++;
             const nextAt = kEnd < k1 ? events[kEnd].at : Math.max(...events.slice(k, kEnd).map(endOf));
             const wait = (nextAt - at) / U * 4 * quarterAt(events[k], quarter, parsed.tempo); // semibreve = 4 semínimas
-            const moment = events.slice(k, kEnd);
+            songCur = { at, nextAt: kEnd < k1 ? nextAt : null, stopAt, part, wait, t0: performance.now() };
+            // Opção Ouvir (lida a cada instante: dá para trocar com a música tocando).
+            const hands = songHands(parsed);
+            const moment = events.slice(k, kEnd).filter((ev) => hears(ev, hands));
             const struck = new Set(); // a mesma tecla em duas vozes no mesmo instante toca uma vez só
             moment.forEach((ev) => {
                 const q = quarterAt(ev, quarter, parsed.tempo);
@@ -1629,15 +1704,20 @@
                 (songSlots[events.indexOf(ev)] || []).forEach((slot) => staffLight(slot, on, true));
             });
             const main = moment.find((ev) => ev.hand !== "me") || moment[0];
-            setFigure(main.figure);
-            setStatus(`🎵 Tocando ${k + 1} de ${events.length}${part ? ` (${part})` : ""}: ${moment.map(describe).join(" · ")}`, "turn");
-            const label = main.kind === "rest" ? "--" : main.notes[0].label;
-            setCount(label.length <= 4 ? label : "♪", label.length > 3 ? 0.78 : 1);
+            if (main) {
+                setFigure(main.figure);
+                const extra = [part, hands === "md" ? "só a mão direita" : hands === "me" ? "só a mão esquerda"
+                    : prefs.songHands === "me" ? "a música não tem mão esquerda" : ""].filter(Boolean).join(", ");
+                setStatus(`🎵 Tocando ${k + 1} de ${events.length}${extra ? ` (${extra})` : ""}: ${moment.map(describe).join(" · ")}`, "turn");
+                const label = main.kind === "rest" ? "--" : main.notes[0].label;
+                setCount(label.length <= 4 ? label : "♪", label.length > 3 ? 0.78 : 1);
+            }
             k = kEnd;
             await sleep(wait);
         }
         if (id !== songRun) return;
         songAt = -1;
+        songCur = null;
         updatePlayButton();
         setCount("♪");
         setStatus(part === "trecho marcado"
@@ -1700,10 +1780,22 @@
         list.forEach((i) => padEls[i]?.classList.add("hint"));
         if (list.length) keepKeyVisible(list[0]);
     };
-    /** Espera as teclas do momento (acorde: todas, em qualquer ordem). false = parou. */
+    /** Espera as teclas do momento (acorde: todas, em qualquer ordem). true = acertou, false = parou, { jump } = seta. */
     const waitKeys = (need, hold) => new Promise((resolve) => Object.assign(practice, { need, hold, got: new Set(), resolve, wrongHere: 0 }));
 
     /** Tecla apertada durante a prática: certa (some a dica), repetida ou errada. */
+    /** Setas ◀ ▶ do Praticar: volta para a nota anterior ou pula para a próxima. */
+    const practiceJump = (dir) => {
+        const p = practice;
+        if (!p?.stops?.length) return;
+        if (p.resolve && p.need) {
+            const done = p.resolve;
+            p.need = null;
+            p.resolve = null;
+            done({ jump: dir });
+        } else p.jump = dir; // a outra mão está tocando: pula quando ela terminar o instante
+    };
+
     const practicePress = (i) => {
         const p = practice;
         if (!p.need) { light(i, 300); return; } // a outra mão está tocando: só soa
@@ -1774,52 +1866,92 @@
         const quarter = quarterMs();
         const startAt = events[k0].at;
         const slotsOf = (list) => list.flatMap((ev) => songSlots[events.indexOf(ev)] || []);
-        setStatus(`🎹 Praticando ${HAND_WORD[hand]}${note}${marked ? " no trecho marcado (ele se repete)" : ""}: toque as teclas que piscam. A música espera você.`, "turn");
-        for (let round = 0; ; round++) {
-            let prevAt = null;
-            for (let k = k0; k < k1;) {
-                if (id !== songRun) return;
-                songAt = k;
-                const at = events[k].at;
-                let kEnd = k;
-                while (kEnd < k1 && events[kEnd].at === at) kEnd++;
-                const moment = events.slice(k, kEnd);
-                // Teclas do momento: as da mão praticada esperam você; as outras tocam sozinhas.
-                const need = new Set(), hold = new Map(), others = new Map(), names = new Map();
-                moment.forEach((ev) => {
-                    if (ev.kind !== "note") return;
-                    ev.notes.forEach((n) => {
-                        const i = padForSemi(n.semi);
-                        if (i < 0 || (n.tied && at > startAt)) return; // ligada: continua soando
-                        const ms = Math.max(60, (n.hold || ev.frac) * 4 * quarterAt(ev, quarter, parsed.tempo) * 0.95);
-                        if (mine(ev)) { need.add(i); hold.set(i, Math.max(hold.get(i) || 0, ms)); names.set(i, spelledName(n)); }
-                        else others.set(i, { ms, freq: freqOfSemi(n.semi) });
-                    });
+        // Instantes do trecho (todos os eventos que começam juntos). Em cada um, as teclas da
+        // mão praticada esperam você (need); as outras tocam sozinhas (others).
+        const moments = [];
+        for (let k = k0; k < k1;) {
+            const at = events[k].at;
+            let kEnd = k;
+            while (kEnd < k1 && events[kEnd].at === at) kEnd++;
+            const evs = events.slice(k, kEnd);
+            const need = new Set(), hold = new Map(), others = [], names = new Map();
+            evs.forEach((ev) => {
+                if (ev.kind !== "note") return;
+                ev.notes.forEach((n) => {
+                    const i = padForSemi(n.semi);
+                    if (i < 0 || (n.tied && at > startAt)) return; // ligada: continua soando
+                    const ms = Math.max(60, (n.hold || ev.frac) * 4 * quarterAt(ev, quarter, parsed.tempo) * 0.95);
+                    if (mine(ev)) { need.add(i); hold.set(i, Math.max(hold.get(i) || 0, ms)); names.set(i, spelledName(n)); }
+                    else others.push({ i, ms, freq: freqOfSemi(n.semi), ev });
                 });
+            });
+            moments.push({ k, at, evs, need, hold, others, names });
+            k = kEnd;
+        }
+        // Instantes com notas para você tocar: as setas ◀ ▶ andam só entre eles.
+        practice.stops = moments.map((m, mi) => (m.need.size ? mi : -1)).filter((mi) => mi >= 0);
+        practice.pos = -1;         // instante (índice em moments) esperando você, ou o último que esperou
+        practice.jump = 0;         // seta apertada enquanto a outra mão tocava sozinha
+        updatePlayButton();
+        /** Instante para onde a seta leva (-1 = anterior, +1 = próxima). */
+        const jumpTarget = (dir, waiting) => {
+            const { stops, pos } = practice;
+            if (dir < 0) {
+                // Esperando: a nota anterior. Com a outra mão tocando: a que você acabou de tocar.
+                const before = stops.filter((mi) => (waiting ? mi < pos : mi <= pos));
+                return before.length ? before[before.length - 1] : stops[0];
+            }
+            return stops.find((mi) => mi > pos) ?? pos;
+        };
+        setStatus(`🎹 Praticando ${HAND_WORD[hand]}${note}${marked ? " no trecho marcado (ele se repete)" : ""}: toque as teclas que piscam. A música espera você. ◀ ▶ voltam ou pulam uma nota.`, "turn");
+        for (let round = 0; ; round++) {
+            let prevAt = null, jumped = false;
+            practice.pos = -1;
+            for (let mi = 0; mi < moments.length;) {
+                if (id !== songRun) return;
+                const m = moments[mi];
+                songAt = m.k;
+                const { at, evs, need, hold, names } = m;
+                let go = null; // seta: instante para onde pular
                 if (need.size) {
-                    const marks = slotsOf(moment.filter(mine));
+                    practice.pos = mi;
+                    updatePlayButton();
+                    const marks = slotsOf(evs.filter(mine));
                     marks.forEach((slot) => staff.mark(slot, true));
                     if (prefs.practiceHint !== "0") showHints([...need]);
                     const list = [...need].map((i) => names.get(i));
                     practice.names = names;
                     setCount(list.length === 1 && list[0].length <= 4 ? list[0].toUpperCase() : "♪", list[0]?.length > 3 ? 0.78 : 1);
-                    if (round || k > k0 || practice.hits) {
-                        setStatus(`${prefs.practiceHint !== "0" ? `Toque ${list.join(" + ")}` : "Toque a nota marcada no pentagrama"} · compasso ${moment[0].measure || "—"} · ✔ ${practice.hits} · ✖ ${practice.misses}`, "turn");
+                    if (round || mi > 0 || practice.hits || jumped) {
+                        setStatus(`${prefs.practiceHint !== "0" ? `Toque ${list.join(" + ")}` : "Toque a nota marcada no pentagrama"} · compasso ${evs[0].measure || "—"} · ✔ ${practice.hits} · ✖ ${practice.misses}`, "turn");
                     }
                     const ok = await waitKeys(need, hold);
                     if (!ok || id !== songRun) return;
                     clearHints();
                     marks.forEach((slot) => staff.mark(slot, false));
-                    practice.hits++;
+                    if (ok.jump) go = jumpTarget(ok.jump, true);
+                    else practice.hits++;
                 } else if (prevAt != null) {
                     // Só a outra mão (ou pausa): espera o ritmo desde o último instante.
-                    await sleep(((at - prevAt) / U) * 4 * quarterAt(events[k], quarter, parsed.tempo));
+                    await sleep(((at - prevAt) / U) * 4 * quarterAt(evs[0], quarter, parsed.tempo));
                     if (id !== songRun) return;
                 }
-                others.forEach(({ ms, freq }, i) => { if (!need.has(i)) light(i, ms, freq, true); });
-                slotsOf(moment).forEach((slot) => staffLight(slot, 260, true));
+                if (go == null && practice.jump) { go = jumpTarget(practice.jump, false); practice.jump = 0; }
+                if (go != null) {
+                    // Seta: vai direto ao instante escolhido (o pentagrama volta a mostrar
+                    // como tocadas só as notas antes dele).
+                    mi = go;
+                    prevAt = null;
+                    jumped = true;
+                    songAt = moments[mi].k;
+                    renderSong();
+                    continue;
+                }
+                const hands = songHands(parsed);
+                m.others.forEach(({ i, ms, freq, ev }) => { if (!need.has(i) && hears(ev, hands)) light(i, ms, freq, true); });
+                slotsOf(evs).forEach((slot) => staffLight(slot, 260, true));
                 prevAt = at;
-                k = kEnd;
+                mi++;
             }
             if (!marked || id !== songRun) break;
             setStatus(`🔁 Muito bem! De novo, desde o começo do trecho… · ✔ ${practice.hits} · ✖ ${practice.misses}`, "good");
@@ -1966,11 +2098,22 @@
     // O botão não tira a marcação do texto (o editor guarda a seleção mesmo sem foco).
     mu.playHere.addEventListener("mousedown", (e) => e.preventDefault());
     mu.playHere.addEventListener("click", () => playSong(true));
-    mu.play.addEventListener("click", () => {
-        if (!songPlaying()) { playSong(); return; }
+    // ▶ Tocar → ⏸ Pausar → ▶ Continuar (de onde parou); ⏹ Parar volta ao começo.
+    const togglePlay = () => {
+        if (practice) playSong();
+        else if (songPause) playSong(false, songPause);
+        else if (songPlaying()) pauseSong();
+        else playSong();
+    };
+    mu.play.addEventListener("click", togglePlay);
+    mu.stop.addEventListener("click", () => {
         stopSong();
-        setStatus("Música parada. Toque em ▶ Tocar para começar de novo.", "soft");
+        renderSong();
+        setCount("♪");
+        setStatus("Música parada. Toque em ▶ Tocar para começar do início.", "soft");
     });
+    mu.prev.addEventListener("click", () => practiceJump(-1));
+    mu.next.addEventListener("click", () => practiceJump(1));
     mu.practice.addEventListener("mousedown", (e) => e.preventDefault()); // não tira a marcação do texto
     mu.practice.addEventListener("click", () => {
         if (!practice) { practiceSong(); return; }
@@ -2225,6 +2368,7 @@
     bindSelect(ui.scrollOpt, "scroll", () => { staff.setManual(prefs.scroll === "barra"); staff.syncScroll(); });
     // Praticar (Executar música): mão, dica e velocidade
     bindSelect(mu.practiceHand, "practiceHand", () => { if (practice) practiceSong(); });
+    bindSelect(mu.hands, "songHands", () => {}); // lida a cada instante: vale na hora, mesmo tocando
     bindSelect(mu.practiceHint, "practiceHint", () => { if (practice) practiceSong(); });
     bindSelect(mu.sync, "sync", () => { sound.sync = prefs.sync; });
     sound.sync = prefs.sync;
@@ -2277,7 +2421,12 @@
             if (game) resetIdle("Partida interrompida. Toque em Jogar para começar.");
         } else if (k === "r") replay();
         else if (k === "m") toggleSound();
+        else if (k === "p" && isMusic()) { if ((songPlaying() && !practice) || songPause) togglePlay(); }
         else if (k === "p") togglePause();
+        else if ((k === "arrowleft" || k === "arrowright") && practice) {
+            event.preventDefault();
+            practiceJump(k === "arrowleft" ? -1 : 1);
+        }
     });
 
     // Ao trocar de aba ou minimizar, a partida pausa (evita perder por tempo).

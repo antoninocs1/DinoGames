@@ -250,6 +250,11 @@ body.music-play .staff-clear { display: none; }
 .music-practice { padding-top: 2px; }
 .mini-field { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 700; color: var(--muted); }
 .mini-field select { background: #100e15; }
+/* Praticar: setas para a nota anterior / próxima (só aparecem praticando) */
+.practice-nav { display: inline-flex; gap: 4px; }
+.practice-nav[hidden] { display: none; }
+.practice-nav .btn { min-width: 40px; border-color: #f59e0b88; color: #fbbf24; }
+.practice-nav .btn:disabled { opacity: .35; }
 /* Praticar: a tecla certa pisca (contorno amarelo) e a próxima nota fica marcada no pentagrama */
 .device .pad.hint .face { stroke: #ffd400; stroke-width: 3.2; animation: dica .75s ease-in-out infinite alternate; }
 @keyframes dica { from { stroke-opacity: .35; } to { stroke-opacity: 1; } }

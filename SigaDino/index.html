@@ -6,8 +6,8 @@
     <meta name="theme-color" content="#14121a">
     <title>Siga o Dino (e Piano Mágico)</title>
     <link rel="icon" type="image/svg+xml" href="../assets/dino.svg">
-    <link rel="stylesheet" href="../assets/combobox.css?v=1.097">
-    <link rel="stylesheet" href="style.css?v=1.097">
+    <link rel="stylesheet" href="../assets/combobox.css?v=1.098">
+    <link rel="stylesheet" href="style.css?v=1.098">
 </head>
 <body>
     <main class="app">
@@ -196,6 +196,7 @@
                     </div>
                     <div class="music-tools">
                         <button class="btn primary" id="btn-song-play" type="button">▶ Tocar</button>
+                        <button class="btn" id="btn-song-stop" type="button" title="Parar a música (o próximo ▶ Tocar começa do início)" hidden>⏹ Parar</button>
                         <button class="btn" id="btn-song-here" type="button" title="Tocar a partir do cursor, ou só o trecho marcado (Ctrl+Enter)">⏯ Do cursor</button>
                         <button class="btn" id="btn-song-open" type="button" title="Abrir um arquivo .txt com as notas">📂 Abrir</button>
                         <button class="btn" id="btn-song-save" type="button" title="Salvar (Ctrl+S)">💾 Salvar</button>
@@ -208,11 +209,22 @@
                     </div>
                     <div class="music-tools music-practice" role="group" aria-label="Praticar a música">
                         <button class="btn" id="btn-song-practice" type="button" title="A música espera você tocar a tecla certa (com um trecho marcado no texto, ele se repete)">🎹 Praticar</button>
+                        <span class="practice-nav" id="practice-nav" hidden>
+                            <button class="btn" id="btn-practice-prev" type="button" title="Voltar para a nota anterior (seta ←)" aria-label="Voltar para a nota anterior">◀</button>
+                            <button class="btn" id="btn-practice-next" type="button" title="Pular para a próxima nota (seta →)" aria-label="Pular para a próxima nota">▶</button>
+                        </span>
                         <label class="mini-field"><span>Mão</span>
                             <select id="practice-hand" aria-label="Mão que você vai tocar ao praticar">
                                 <option value="ambas" data-icon="hands">As duas</option>
                                 <option value="md" data-icon="handRight">Direita (MD)</option>
                                 <option value="me" data-icon="handLeft">Esquerda (ME)</option>
+                            </select>
+                        </label>
+                        <label class="mini-field"><span>Ouvir</span>
+                            <select id="song-hands" aria-label="Mãos que o jogo toca no ▶ Tocar e no Praticar">
+                                <option value="ambas" data-icon="hands">As duas mãos</option>
+                                <option value="md" data-icon="handRight">Só a direita (MD)</option>
+                                <option value="me" data-icon="handLeft">Só a esquerda (ME)</option>
                             </select>
                         </label>
                         <label class="mini-field"><span>Dica</span>
@@ -335,8 +347,10 @@
                                 <li><strong>Número do compasso</strong>: o pé da pauta mostra o número de cada compasso (1, 2, 3…), embaixo da 1ª nota dele — o mesmo dos comentários <code>Compasso 27:</code> do texto e do que o 🎹 Praticar mostra. Com fórmula de compasso, ele sai da soma das figuras; sem ela, de cada linha nova (ou <code>|</code>). Para esconder, escolha <strong>Nº do compasso: Esconder</strong> nas opções. No Tocar livre aparece quando há <strong>Compasso</strong> escolhido.</li>
                                 <li><strong>Rolar a partitura</strong> (opção <strong>Rolagem</strong>): <strong>Acompanha a música</strong> (o padrão) vai mostrando a parte que está tocando; <strong>Com barra de rolagem</strong> mostra uma barra embaixo da pauta e deixa arrastar a pauta para os lados com o dedo (ou o mouse), para ler qualquer parte. A clave, a armadura e a fórmula de compasso ficam paradas no começo da pauta.</li>
                                 <li><strong>Acordes</strong>: notas vizinhas (Dó e Ré juntas) ficam na mesma vertical, uma em cima da outra.</li>
+                                <li><strong>⏸ Pausar</strong>: enquanto a música toca, o <strong>▶ Tocar</strong> vira <strong>⏸ Pausar</strong>; tocando de novo (<strong>▶ Continuar</strong>) ela segue de onde parou — a nota onde ela parou fica marcada em laranja no pentagrama. <strong>⏹ Parar</strong> volta para o começo. A tecla <strong>P</strong> também pausa e continua.</li>
+                                <li><strong>Ouvir</strong>: <strong>As duas mãos</strong>, <strong>Só a direita (MD)</strong> ou <strong>Só a esquerda (ME)</strong> — o ▶ Tocar toca só a mão escolhida, no ritmo da música (dá para trocar com a música tocando). No 🎹 Praticar vale para a mão que toca sozinha: praticando a direita com <strong>Ouvir: Só a direita</strong>, a esquerda fica muda.</li>
                                 <li><strong>⏯ Do cursor</strong> (ou <strong>Ctrl+Enter</strong>): toca a partir da posição do cursor no texto; se houver um <strong>trecho marcado</strong>, toca só ele. <strong>▶ Tocar</strong> toca a música inteira.</li>
-                                <li><strong>🎹 Praticar</strong>: a música <strong>espera você</strong>. As teclas da próxima nota piscam e a nota fica marcada no pentagrama; a música só segue quando você toca todas (no acorde, em qualquer ordem). Em <strong>Mão</strong>, escolha praticar a <strong>direita</strong>, a <strong>esquerda</strong> ou <strong>as duas</strong>: a outra mão toca sozinha. <strong>Dica: Sem dica</strong> deixa só a pauta (a tecla certa pisca depois de 2 erros). <strong>Marque um trecho</strong> no texto antes de tocar em Praticar para repetir só ele, sem parar; sem marcação, começa no cursor. No fim aparecem os acertos, os erros e as estrelas.</li>
+                                <li><strong>🎹 Praticar</strong>: a música <strong>espera você</strong>. As teclas da próxima nota piscam e a nota fica marcada no pentagrama; a música só segue quando você toca todas (no acorde, em qualquer ordem). Em <strong>Mão</strong>, escolha praticar a <strong>direita</strong>, a <strong>esquerda</strong> ou <strong>as duas</strong>: a outra mão toca sozinha. <strong>Dica: Sem dica</strong> deixa só a pauta (a tecla certa pisca depois de 2 erros). <strong>Marque um trecho</strong> no texto antes de tocar em Praticar para repetir só ele, sem parar; sem marcação, começa no cursor. Enquanto pratica, as setas <strong>◀ ▶</strong> (ou as setas ← → do teclado do computador) voltam para a nota anterior ou pulam para a próxima — só as notas que você toca, as marcadas em laranja no pentagrama e nas teclas. No fim aparecem os acertos, os erros e as estrelas.</li>
                                 <li><strong>Velocidade</strong> (100%, 75%, 50%, 25%): deixa a música mais lenta no ▶ Tocar e nas partes que tocam sozinhas no Praticar, sem mudar o ♩ = do texto.</li>
                                 <li><strong>Luz × som</strong>: acerta a luz da tecla e da nota com o som, porque cada celular (e o fone Bluetooth) demora um pouco para tocar. <strong>Automático</strong> usa o atraso que o aparelho informa. Se o som vier antes da luz, escolha <strong>Som … ms depois</strong>; se a luz vier antes do som, <strong>Luz … ms depois</strong>. Teste em Devagar (50%) e depois na velocidade normal: o ajuste vale para todas as velocidades.</li>
                                 <li>No editor valem <strong>Ctrl+Z</strong> (desfazer), <strong>Ctrl+Y</strong> (refazer), <strong>Ctrl+C</strong> (copiar), <strong>Ctrl+X</strong> (recortar), <strong>Ctrl+V</strong> ou <strong>Ctrl+P</strong> (colar) e <strong>Ctrl+S</strong> (salvar).</li>
@@ -411,13 +425,13 @@
 
     <div class="confetti" id="confetti" aria-hidden="true"></div>
 
-    <script src="../assets/combobox.js?v=1.097"></script>
-    <script src="sounds.js?v=1.097"></script>
-    <script src="modes.js?v=1.097"></script>
-    <script src="engine.js?v=1.097"></script>
-    <script src="staff.js?v=1.097"></script>
-    <script src="select-icons.js?v=1.097"></script>
-    <script src="music.js?v=1.097"></script>
-    <script src="game.js?v=1.097"></script>
+    <script src="../assets/combobox.js?v=1.098"></script>
+    <script src="sounds.js?v=1.098"></script>
+    <script src="modes.js?v=1.098"></script>
+    <script src="engine.js?v=1.098"></script>
+    <script src="staff.js?v=1.098"></script>
+    <script src="select-icons.js?v=1.098"></script>
+    <script src="music.js?v=1.098"></script>
+    <script src="game.js?v=1.098"></script>
 </body>
 </html>
