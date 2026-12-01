@@ -1,6 +1,6 @@
 // Service worker do DinoGames: deixa os jogos disponíveis offline e permite instalar como app.
 // Ao alterar arquivos do projeto, aumente CACHE_VERSION para que os usuários recebam a atualização.
-const CACHE_VERSION = "dinogames-v1.102";
+const CACHE_VERSION = "dinogames-v1.103";
 
 const APP_FILES = [
     "./",
@@ -98,6 +98,9 @@ const APP_FILES = [
     "SigaDino/sounds/guqin.wav",
     "SigaDino/sounds/flauta.wav",
     "SigaDino/sounds/flauta-orquestra.wav",
+    "SigaDino/sounds/violao.wav",
+    "SigaDino/sounds/violino.wav",
+    "SigaDino/sounds/violoncelo.wav",
     "SigaDino/modes.js",
     "SigaDino/engine.js",
     "SigaDino/staff.js",

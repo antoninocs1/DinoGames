@@ -262,6 +262,96 @@ const flautaOrquestra = (f0) => blown(loopTune(f0), {
     breath: 0.025, chiff: 0.12, attack: 0.09, air: 0.2,
 });
 
+// ---------------------------------------------------------------------
+// Filtro biquad (passa-faixa) para dar a ressonância do corpo de madeira.
+// ---------------------------------------------------------------------
+const bandpass = (buf, fc, q) => {
+    const w = 2 * Math.PI * fc / RATE, alpha = Math.sin(w) / (2 * q), a0 = 1 + alpha;
+    const b0 = alpha / a0, b2 = -alpha / a0, a1 = -2 * Math.cos(w) / a0, a2 = (1 - alpha) / a0;
+    const out = new Float32Array(buf.length);
+    let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+    for (let i = 0; i < buf.length; i++) {
+        const x = buf[i];
+        const y = b0 * x + b2 * x2 - a1 * y1 - a2 * y2;
+        x2 = x1; x1 = x; y2 = y1; y1 = y;
+        out[i] = y;
+    }
+    return out;
+};
+
+// ---------------------------------------------------------------------
+// Violão de nylon: corda dedilhada com a ponta do dedo (macia, sem o brilho do
+// aço), tocada perto da boca do violão (o "pente" tira alguns harmônicos) e
+// com o corpo de madeira realçando os graves.
+// ---------------------------------------------------------------------
+const violao = (f0) => {
+    const dry = pluck(f0, 3.2, { bright: 0.4, damp: 0.9978, tone: 0.55 });
+    // Ponto onde o dedo puxa a corda (~1/7 do comprimento): pente de atraso.
+    const gap = Math.round((RATE / f0) * 0.14);
+    const buf = new Float32Array(dry.length);
+    for (let i = 0; i < dry.length; i++) buf[i] = dry[i] - 0.8 * (i >= gap ? dry[i - gap] : 0);
+    // Corpo: ressonância do ar (~100 Hz) e da tampo (~200 Hz).
+    const air = bandpass(buf, 100, 2.5), top = bandpass(buf, 205, 3);
+    for (let i = 0; i < buf.length; i++) buf[i] += 1.2 * air[i] + 0.8 * top[i];
+    return edges(buf, 0.002, 0.3);
+};
+
+// ---------------------------------------------------------------------
+// Cordas friccionadas (arco): onda "dente de serra" (a corda presa e solta pelo
+// arco) com os harmônicos moldados pelo corpo do instrumento, um pouco de chiado
+// do arco e o "ataque" do arco no começo. Sustenta em loop como a flauta; o
+// vibrato é feito ao vivo pelo jogo.
+//   body     ressonâncias do corpo: [frequência, ganho, largura em Hz]
+//   top      harmônicos até esta frequência (Hz): menos agudo = sem chiado
+//            quando o jogo acelera o arquivo nas notas agudas
+//   attack   segundos até o arco "pegar" a corda
+// ---------------------------------------------------------------------
+const bowed = (f0, { body, top, attack, noise = 0.03, scratch = 0.12 }) => {
+    const buf = new Float32Array(seconds(LOOP.end + 0.2));
+    const gainAt = (f) => 0.25 + body.reduce((g, [fc, a, bw]) => g + a / (1 + ((f - fc) / bw) ** 2), 0);
+    const parts = [];
+    for (let k = 1; k * f0 < top; k++) {
+        // Dente de serra (1/k), moldado pelo corpo e caindo devagar perto do limite.
+        const roll = Math.min(1, (top - k * f0) / (top * 0.25));
+        parts.push([k, (gainAt(k * f0) / k) * roll, (k * 2.39996) % (2 * Math.PI)]);
+    }
+    let n1 = 0, n2 = 0;
+    for (let i = 0; i < buf.length; i++) {
+        const t = i / RATE;
+        const phase = 2 * Math.PI * f0 * t;
+        // O arco começa mais áspero e firma em seguida.
+        const bite = 1 + 0.25 * Math.exp(-t / 0.08);
+        let s = 0;
+        for (const [k, a, ph] of parts) s += a * Math.sin(k * phase + ph) * (k > 3 ? bite : 1);
+        // Chiado do arco: ruído suave, mais forte no começo.
+        n1 = n1 * 0.7 + rand() * 0.3;
+        n2 = n2 * 0.5 + n1 * 0.5;
+        const env = Math.min(1, t / attack);
+        buf[i] = env * (s + n2 * (noise + scratch * Math.exp(-t / 0.07)));
+    }
+    // Emenda do loop sem estalo (como na flauta).
+    const a = seconds(LOOP.start), b = seconds(LOOP.end), x = seconds(0.15);
+    for (let j = 0; j < x; j++) {
+        const w = j / x;
+        buf[b - x + j] = buf[b - x + j] * (1 - w) + buf[a - x + j] * w;
+    }
+    return edges(buf, 0.003, 0.08);
+};
+
+// Violino: corpo pequeno (ressonâncias em ~280 e ~460 Hz) e o brilho da ponte
+// perto de 2,5 kHz.
+const violino = (f0) => bowed(loopTune(f0), {
+    body: [[280, 0.9, 60], [460, 1, 90], [1000, 0.35, 250], [2500, 0.8, 700]],
+    top: 5500, attack: 0.07, noise: 0.025, scratch: 0.1,
+});
+
+// Violoncelo: corpo grande (ressonâncias em ~110, ~200 e ~330 Hz), som escuro e
+// encorpado.
+const violoncelo = (f0) => bowed(loopTune(f0), {
+    body: [[110, 0.8, 30], [200, 1, 50], [330, 0.7, 80], [1300, 0.3, 400]],
+    top: 3800, attack: 0.1, noise: 0.03, scratch: 0.12,
+});
+
 fs.mkdirSync(OUT, { recursive: true });
 // As frequências base precisam bater com SigaDino/sounds.js.
 writeWav("eletronico.wav", eletronico(220));
@@ -272,3 +362,6 @@ writeWav("guzheng.wav", guzheng(392));
 writeWav("guqin.wav", guqin(196));
 writeWav("flauta.wav", dizi(440));
 writeWav("flauta-orquestra.wav", flautaOrquestra(523.25));
+writeWav("violao.wav", violao(220));
+writeWav("violino.wav", violino(440));
+writeWav("violoncelo.wav", violoncelo(196));

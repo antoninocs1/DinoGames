@@ -24,6 +24,11 @@
         gift: svg('<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/>'),
         zither: svg('<path d="M2.6 16.6 19.4 5.4a2 2 0 0 1 2.2 3.3L4.8 19.9a2 2 0 0 1-2.2-3.3z"/><path d="M6 15.6 19 7M7.4 17.6 20.4 9"/>'),
         guqin: svg('<path d="M2.6 16.6 19.4 5.4a2 2 0 0 1 2.2 3.3L4.8 19.9a2 2 0 0 1-2.2-3.3z"/><path d="M6.5 16.4 19.5 7.8"/><circle cx="9" cy="17.2" r=".6" fill="currentColor"/><circle cx="12" cy="15.2" r=".6" fill="currentColor"/><circle cx="15" cy="13.2" r=".6" fill="currentColor"/>'),
+        // Corpo em "8" (dois arcos) com braço; violão com boca redonda, violino com
+        // os ff e o arco, violoncelo maior com o espigão no pé.
+        guitar: svg('<path d="M9.73 14.26A3.2 3.2 0 1 1 14.27 14.26A4.2 4.2 0 1 1 9.73 14.26z"/><path d="M12 2v6.8M11 2h2"/><circle cx="12" cy="16.6" r="1.2"/><path d="M10.6 19.6h2.8"/>'),
+        violin: svg('<path d="M9.19 13.39A3 3 0 1 1 12.81 13.39A3.6 3.6 0 1 1 9.19 13.39z"/><path d="M11 2.5V8"/><circle cx="11" cy="2.2" r=".7"/><path d="M9.8 13.6v2.4M12.2 13.6v2.4"/><path d="M16.5 21.5 21 4.5"/>'),
+        cello: svg('<path d="M9.49 12.78A3.6 3.6 0 1 1 14.51 12.78A4.4 4.4 0 1 1 9.49 12.78z"/><path d="M12 1.5v5.1M12 20.8V23"/><path d="M10.4 13.4v2.6M13.6 13.4v2.6"/>'),
         flute: svg('<path d="M3.6 20.4 18.6 5.4a1.4 1.4 0 0 1 2 2l-15 15a1.4 1.4 0 0 1-2-2z"/><circle cx="9.5" cy="15.5" r=".8" fill="currentColor"/><circle cx="12.5" cy="12.5" r=".8" fill="currentColor"/><circle cx="15.5" cy="9.5" r=".8" fill="currentColor"/>'),
         // Modelo, jogo e teclas
         simon: svg('<circle cx="12" cy="12" r="10"/><path d="M12 2v6M12 16v6M2 12h6M16 12h6"/><circle cx="12" cy="12" r="3"/>'),

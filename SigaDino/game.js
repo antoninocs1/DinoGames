@@ -255,7 +255,8 @@
                 [src.loopStart, src.loopEnd] = opt.loop;
             }
             const g = ctx.createGain();
-            g.gain.value = this.SAMPLE_GAIN;
+            const vol = this.SAMPLE_GAIN * (opt.gain ?? 1);
+            g.gain.value = vol;
             src.connect(g).connect(this.out);
             src.start(t);
             this.track(src, g);
@@ -277,7 +278,7 @@
             }
             if (!opt.ring) {
                 // Tom contínuo: corta suavemente quando a luz apaga.
-                g.gain.setValueAtTime(this.SAMPLE_GAIN, end - 0.05);
+                g.gain.setValueAtTime(vol, end - 0.05);
                 g.gain.exponentialRampToValueAtTime(0.0001, end + 0.04);
                 src.stop(stopAt);
             }
