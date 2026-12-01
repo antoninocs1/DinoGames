@@ -601,7 +601,7 @@
     const enabledModes = Object.entries(MODES).filter(([, m]) => m.enabled);
     ui.fieldMode.hidden = enabledModes.length < 2; // só aparece quando houver mais de um conjunto
 
-    const DEFAULTS = { v: 3, mode: "cores4", play: "memoria", accidental: "sustenido", timbre: "suave", level: "normal", strict: "0", goal: "20", staff: "1", pauta: "auto", teclado: "auto", names: "nome", legend: true, kbKey: 0, beams: "0", scroll: "auto", measures: "1", keys: "cor", meter: "", practiceHand: "ambas", songHands: "ambas", practiceHint: "1", speed: "1", sync: "auto" };
+    const DEFAULTS = { v: 3, mode: "cores4", play: "memoria", accidental: "sustenido", timbre: "suave", level: "normal", strict: "0", goal: "20", staff: "1", pauta: "auto", teclado: "auto", names: "nome", legend: true, kbKey: 0, beams: "0", scroll: "auto", measures: "1", keys: "cor", meter: "", practiceHand: "ambas", practiceHint: "1", speed: "1", sync: "auto" };
     const saved = storage.get(PREFS_KEY) || {};
     // Versão 2: "Ouvir de novo" passou a ser o padrão (ajuda as crianças) e o modelo flor saiu.
     if ((saved.v || 0) < 2) delete saved.strict;
@@ -1400,7 +1400,7 @@
     const mu = {
         text: $("song-text"), name: $("song-name"), tempo: $("song-tempo"), example: $("song-example"),
         open: $("btn-song-open"), save: $("btn-song-save"), saveAs: $("btn-song-saveas"),
-        play: $("btn-song-play"), stop: $("btn-song-stop"), hands: $("song-hands"),
+        play: $("btn-song-play"), stop: $("btn-song-stop"),
         nav: $("practice-nav"), prev: $("btn-practice-prev"), next: $("btn-practice-next"), playHere: $("btn-song-here"), practice: $("btn-song-practice"),
         practiceHand: $("practice-hand"), practiceHint: $("practice-hint"), speed: $("song-speed"), sync: $("song-sync"), clear: $("btn-song-clear"), file: $("song-file"), info: $("song-info"),
     };
@@ -1421,10 +1421,10 @@
     // de MUSIC.UNIT, para valer mesmo que o texto mude) até stopAt (fim do trecho; null = fim).
     let songPause = null;
     let songCur = null;        // instante tocando agora (para a pausa saber onde parou)
-    /** A mão que o jogo toca (opção Ouvir): as duas, só a direita (MD, MD2) ou só a esquerda. */
+    /** A mão que o ▶ Tocar toca (opção Mão): as duas, só a direita (MD, MD2) ou só a esquerda. */
     const hears = (ev, hands) => hands === "ambas" || (ev.hand || "md").startsWith(hands);
-    /** Opção Ouvir valendo para a música: só ME numa música sem mão esquerda toca tudo. */
-    const songHands = (parsed) => (prefs.songHands === "me" && parsed.hands < 2 ? "ambas" : prefs.songHands);
+    /** Opção Mão valendo para a música: só ME numa música sem mão esquerda toca tudo. */
+    const songHands = (parsed) => (prefs.practiceHand === "me" && parsed.hands < 2 ? "ambas" : prefs.practiceHand);
 
     /** Semitons a partir do Dó central de cada tecla (pela frequência). */
     const semiOf = (pad) => Math.round(12 * Math.log2(pad.freq / 261.63));
@@ -1750,7 +1750,7 @@
             const nextAt = kEnd < k1 ? events[kEnd].at : Math.max(...events.slice(k, kEnd).map(endOf));
             const wait = (nextAt - at) / U * 4 * quarterAt(events[k], quarter, parsed.tempo); // semibreve = 4 semínimas
             songCur = { at, nextAt: kEnd < k1 ? nextAt : null, stopAt, part, wait, t0: performance.now() };
-            // Opção Ouvir (lida a cada instante: dá para trocar com a música tocando).
+            // Opção Mão (lida a cada instante: dá para trocar com a música tocando).
             const hands = songHands(parsed);
             const moment = events.slice(k, kEnd).filter((ev) => hears(ev, hands));
             const struck = new Set(); // a mesma tecla em duas vozes no mesmo instante toca uma vez só
@@ -1773,7 +1773,7 @@
             if (main) {
                 setFigure(main.figure);
                 const extra = [part, hands === "md" ? "só a mão direita" : hands === "me" ? "só a mão esquerda"
-                    : prefs.songHands === "me" ? "a música não tem mão esquerda" : ""].filter(Boolean).join(", ");
+                    : prefs.practiceHand === "me" ? "a música não tem mão esquerda" : ""].filter(Boolean).join(", ");
                 setStatus(`🎵 Tocando ${k + 1} de ${events.length}${extra ? ` (${extra})` : ""}: ${moment.map(describe).join(" · ")}`, "turn");
                 const label = main.kind === "rest" ? "--" : main.notes[0].label;
                 setCount(label.length <= 4 ? label : "♪", label.length > 3 ? 0.78 : 1);
@@ -2014,8 +2014,7 @@
                     renderSong();
                     continue;
                 }
-                const hands = songHands(parsed);
-                m.others.forEach(({ i, ms, freq, ev }) => { if (!need.has(i) && hears(ev, hands)) light(i, ms, freq, true); });
+                m.others.forEach(({ i, ms, freq }) => { if (!need.has(i)) light(i, ms, freq, true); });
                 slotsOf(evs).forEach((slot) => staffLight(slot, 260, true));
                 prevAt = at;
                 mi++;
@@ -2434,8 +2433,8 @@
     ui.staffScroll.addEventListener("input", () => staff.setShift(Number(ui.staffScroll.value)));
     bindSelect(ui.scrollOpt, "scroll", () => { staff.setManual(prefs.scroll === "barra"); staff.syncScroll(); });
     // Praticar (Executar música): mão, dica e velocidade
+    // Praticando: recomeça com a nova mão. No ▶ Tocar é lida a cada instante (vale na hora).
     bindSelect(mu.practiceHand, "practiceHand", () => { if (practice) practiceSong(); });
-    bindSelect(mu.hands, "songHands", () => {}); // lida a cada instante: vale na hora, mesmo tocando
     bindSelect(mu.practiceHint, "practiceHint", () => { if (practice) practiceSong(); });
     bindSelect(mu.sync, "sync", () => { sound.sync = prefs.sync; });
     sound.sync = prefs.sync;
