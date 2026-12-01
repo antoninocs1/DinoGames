@@ -148,7 +148,7 @@
          * release sem decay: segundos para apagar depois que a luz apaga
          * reverb  quanto do som vai para o eco (0 a 1)
          */
-        tone(freq, seconds, { wave = "sine", gain = 0.12, delay = 0, attack = 0.03, decay = false, raw = false, ring = 0, release = 0.06, reverb = 0 } = {}) {
+        tone(freq, seconds, { wave = "sine", gain = 0.12, delay = 0, attack = 0.03, decay = false, raw = false, ring = 0, release = 0.06, reverb = 0, damp = 0, key = 0 } = {}) {
             const ctx = this.ensure();
             if (!ctx || !this.enabled) return;
             const t = ctx.currentTime + delay + this.LEAD;
@@ -168,24 +168,39 @@
                 g.gain.exponentialRampToValueAtTime(0.0001, end + release);
                 stopAt = end + release;
             }
+            // Abafador (pedal levantado): a nota que ainda soa some em ~0,15 s.
+            const tail = damp ? this.damper(g, t + damp) : g;
+            if (damp) stopAt = Math.min(stopAt, t + damp + 0.4);
             if (reverb && !raw) {
                 const send = ctx.createGain();
                 send.gain.value = reverb;
-                g.connect(send).connect(this.reverbIn());
+                tail.connect(send).connect(this.reverbIn());
             }
-            osc.connect(g).connect(raw ? this.rawOut : this.out);
+            osc.connect(g);
+            tail.connect(raw ? this.rawOut : this.out);
             osc.start(t);
             osc.stop(stopAt + 0.3);
-            this.track(osc, g);
+            this.track(osc, g, key);
+        },
+        /**
+         * Abafador do piano: depois do envelope da nota, um volume que fica em 1 e, no
+         * instante `at` (pedal levantado ou tecla solta), cai rápido para zero.
+         */
+        damper(g, at) {
+            const d = this.ctx.createGain();
+            d.gain.setValueAtTime(1, this.ctx.currentTime);
+            d.gain.setTargetAtTime(0.0001, at, 0.04);
+            g.connect(d);
+            return d;
         },
         // Notas soando agora (para a pausa da música calar tudo na hora). Em ordem de
         // início: a primeira é a mais antiga.
         live: new Set(),
         // Máximo de vozes (osciladores ou amostras) soando juntas: passando disso, a mais
         // antiga some num corte macio. Evita som estourado e o celular engasgando.
-        MAX_VOICES: 48,
-        track(node, g) {
-            const item = { node, g };
+        MAX_VOICES: 96,
+        track(node, g, key = 0) {
+            const item = { node, g, key };
             this.live.add(item);
             node.onended = () => this.live.delete(item);
             if (this.live.size > this.MAX_VOICES) {
@@ -240,7 +255,7 @@
         // e se somam nos acordes).
         SAMPLE_GAIN: 0.32,
         /** Toca um arquivo na frequência pedida (muda a velocidade de reprodução). */
-        sample(opt, freq, seconds, delay = 0) {
+        sample(opt, freq, seconds, delay = 0, expr = null) {
             const ctx = this.ensure();
             const buffer = this.buffers[opt.file];
             if (!ctx || !this.enabled || !(buffer instanceof AudioBuffer)) return false;
@@ -255,11 +270,15 @@
                 [src.loopStart, src.loopEnd] = opt.loop;
             }
             const g = ctx.createGain();
-            const vol = this.SAMPLE_GAIN * (opt.gain ?? 1);
+            const vol = this.SAMPLE_GAIN * (opt.gain ?? 1) * (expr?.vel ?? 1);
             g.gain.value = vol;
-            src.connect(g).connect(this.out);
+            src.connect(g);
+            // Pedal (instrumentos de toque): a nota soa até o pedal levantar.
+            const damp = opt.ring && expr?.pedal;
+            (damp ? this.damper(g, t + expr.pedal) : g).connect(this.out);
             src.start(t);
-            this.track(src, g);
+            if (damp) src.stop(Math.min(t + buffer.duration / rate, t + expr.pedal + 0.4));
+            this.track(src, g, freq);
             const end = t + Math.max(0.12, seconds);
             const stopAt = opt.ring ? t + buffer.duration / rate : end + 0.06;
             if (opt.vib) {
@@ -285,22 +304,36 @@
             return true;
         },
         /** Som de um botão na opção escolhida. */
-        pad(freq, seconds, delay = 0) {
+        /**
+         * Som de um botão na opção escolhida. expr (músicas com Expressão: Pedal e
+         * dinâmica): { vel: força da nota (1 = normal), pedal: segundos até o pedal levantar }.
+         */
+        pad(freq, seconds, delay = 0, expr = null) {
             const opt = SOUNDS[this.timbre] || SOUNDS.suave;
+            // A mesma tecla batida de novo com o pedal: a nota anterior dela é abafada
+            // (como no piano, o martelo para a corda antes de bater outra vez).
+            if (expr?.pedal && this.ctx) [...this.live].forEach((item) => { if (item.key === freq) this.fade(item, 0.08); });
             if (opt.type === "sample") {
-                if (this.sample(opt, freq, seconds, delay)) return;
+                if (this.sample(opt, freq, seconds, delay, expr)) return;
                 this.load(this.timbre);
-                return this.synth(SOUNDS.suave, freq, seconds, delay); // enquanto o arquivo carrega
+                return this.synth(SOUNDS.suave, freq, seconds, delay, expr); // enquanto o arquivo carrega
             }
-            this.synth(opt, freq, seconds, delay);
+            this.synth(opt, freq, seconds, delay, expr);
         },
-        synth(tb, freq, seconds, delay = 0) {
+        synth(tb, freq, seconds, delay = 0, expr = null) {
+            const vel = expr?.vel ?? 1;
+            // Com pedal, a corda soa mais tempo (as graves bem mais, como no piano de verdade)
+            // e o abafador corta quando o pedal levanta.
+            const long = expr && tb.decay ? 1.8 * Math.min(2, Math.max(0.6, Math.sqrt(261.63 / freq))) : 1;
+            const damp = expr && tb.decay ? expr.pedal : 0;
             tb.partials.forEach(([mult, vol, wave = tb.wave]) =>
                 this.tone(freq * mult, seconds, {
-                    wave, delay, gain: 0.13 * vol * (tb.gain ?? 1), attack: tb.attack, decay: tb.decay, raw: tb.raw,
+                    // Nota mais suave = também menos brilho (harmônicos agudos mais baixos).
+                    wave, delay, gain: 0.13 * vol * (tb.gain ?? 1) * vel * (mult >= 3 ? Math.sqrt(vel) : 1),
+                    attack: tb.attack, decay: tb.decay, raw: tb.raw,
                     // Harmônicos agudos somem antes (como numa corda de piano).
-                    ring: tb.ring ? tb.ring / Math.sqrt(mult) : 0,
-                    release: tb.release, reverb: tb.reverb,
+                    ring: tb.ring ? (tb.ring * long) / Math.sqrt(mult) : 0,
+                    release: tb.release, reverb: tb.reverb, damp, key: freq,
                 }));
         },
         /** Notas em sequência no som escolhido (o mesmo dos botões). */
@@ -602,7 +635,7 @@
     const enabledModes = Object.entries(MODES).filter(([, m]) => m.enabled);
     ui.fieldMode.hidden = enabledModes.length < 2; // só aparece quando houver mais de um conjunto
 
-    const DEFAULTS = { v: 3, mode: "cores4", play: "memoria", accidental: "sustenido", timbre: "suave", level: "normal", strict: "0", goal: "20", staff: "1", pauta: "auto", teclado: "auto", names: "nome", legend: true, kbKey: 0, beams: "0", scroll: "auto", measures: "1", keys: "cor", meter: "", practiceHand: "ambas", practiceHint: "1", speed: "1", sync: "auto" };
+    const DEFAULTS = { v: 3, mode: "cores4", play: "memoria", accidental: "sustenido", timbre: "suave", level: "normal", strict: "0", goal: "20", staff: "1", pauta: "auto", teclado: "auto", names: "nome", legend: true, kbKey: 0, beams: "0", scroll: "auto", measures: "1", keys: "cor", meter: "", practiceHand: "ambas", practiceHint: "1", speed: "1", expr: "1", sync: "auto" };
     const saved = storage.get(PREFS_KEY) || {};
     // Versão 2: "Ouvir de novo" passou a ser o padrão (ajuda as crianças) e o modelo flor saiu.
     if ((saved.v || 0) < 2) delete saved.strict;
@@ -966,11 +999,11 @@
      * jogo), luz e som saem juntos pela opção "Luz × som" (a luz espera o som sair do
      * alto-falante, ou o som espera a luz); no toque do jogador a luz é na hora, debaixo do dedo.
      */
-    const light = (i, ms, freq = padFreq(i), sync = false) => {
+    const light = (i, ms, freq = padFreq(i), sync = false, expr = null) => {
         const el = padEls[i];
         if (!el) return;
         const off = sync ? sound.syncMs() : 0;
-        sound.pad(freq, ms / 1000, Math.max(0, -off) / 1000);
+        sound.pad(freq, ms / 1000, Math.max(0, -off) / 1000, expr);
         const on = () => {
             if (songPlaying()) keepKeyVisible(i);
             el.classList.add("lit");
@@ -1403,7 +1436,7 @@
         open: $("btn-song-open"), save: $("btn-song-save"), saveAs: $("btn-song-saveas"),
         play: $("btn-song-play"), stop: $("btn-song-stop"),
         nav: $("practice-nav"), prev: $("btn-practice-prev"), next: $("btn-practice-next"), playHere: $("btn-song-here"), practice: $("btn-song-practice"),
-        practiceHand: $("practice-hand"), practiceHint: $("practice-hint"), speed: $("song-speed"), sync: $("song-sync"), clear: $("btn-song-clear"), file: $("song-file"), info: $("song-info"),
+        practiceHand: $("practice-hand"), practiceHint: $("practice-hint"), speed: $("song-speed"), expr: $("song-expr"), sync: $("song-sync"), clear: $("btn-song-clear"), file: $("song-file"), info: $("song-info"),
     };
     const savedSong = storage.get(SONG_KEY);
     // Texto guardado na numeração antiga das oitavas (Dó central = C/1C): passa para 4C uma vez.
@@ -1486,7 +1519,7 @@
     /** Texto e opções da última pauta desenhada (ver refreshSong). */
     let rendered = null;
     // Opções que só mudam o som ou o treino (não o desenho da pauta).
-    const SOUND_ONLY = new Set(["timbre", "speed", "sync", "practiceHand", "practiceHint", "legend", "kbKey"]);
+    const SOUND_ONLY = new Set(["timbre", "speed", "expr", "sync", "practiceHand", "practiceHint", "legend", "kbKey"]);
     const renderKey = () => [mu.text.value, JSON.stringify(prefs, (k, v) => (SOUND_ONLY.has(k) ? undefined : v)), window.innerWidth].join("|");
     /**
      * Antes de tocar ou praticar: se a pauta já é desta música (mesmo texto, mesmas opções e
@@ -1737,6 +1770,11 @@
         const U = MUSIC.UNIT;
         const endOf = (ev) => ev.at + Math.round(ev.frac * U);
         const id = songRun;
+        // Expressão: o pedal troca no começo de cada compasso (as notas do compasso soam
+        // juntas até lá). Sem fórmula de compasso, a nota soa até a tecla ser solta.
+        const barAt = new Map();
+        events.forEach((ev) => { if (ev.measure && !(barAt.get(ev.measure) <= ev.at)) barAt.set(ev.measure, ev.at); });
+        const songEnd = Math.max(...events.map(endOf));
         songAt = k0;
         updatePlayButton();
         refreshSong();
@@ -1772,10 +1810,12 @@
             const hands = songHands(parsed);
             const moment = events.slice(k, kEnd).filter((ev) => hears(ev, hands));
             const struck = new Set(); // a mesma tecla em duas vozes no mesmo instante toca uma vez só
+            const expressive = prefs.expr !== "0";
             moment.forEach((ev) => {
                 const q = quarterAt(ev, quarter, parsed.tempo);
                 const ms = ev.frac * 4 * q;
                 const on = Math.max(60, ms * 0.9);      // um respiro entre as notas
+                const top = ev.kind === "note" ? Math.max(...ev.notes.map((n) => n.semi)) : 0;
                 if (ev.kind === "note") ev.notes.forEach((n) => {
                     const i = padForSemi(n.semi);
                     // Nota ligada à anterior: não toca de novo (continua soando). Começando
@@ -1783,7 +1823,20 @@
                     if (i < 0 || (n.tied && at > startAt) || struck.has(i)) return;
                     struck.add(i);
                     const holdMs = (n.hold || ev.frac) * 4 * q;
-                    light(i, Math.max(60, holdMs - (ms - on)), freqOfSemi(n.semi), true);
+                    let expr = null;
+                    if (expressive) {
+                        // Dinâmica: a melodia (mão direita, nota de cima do acorde) canta;
+                        // a 2ª voz e a mão esquerda acompanham mais baixo.
+                        const hand = ev.hand || "md";
+                        const vel = { md: 1, md2: 0.72, me: 0.6, me2: 0.52 }[hand] ?? 1;
+                        const inner = ev.notes.length > 1 && n.semi < top ? 0.8 : 1;
+                        // Pedal: até o começo do próximo compasso (um tiquinho depois, como o
+                        // pianista que troca o pedal logo após a nova nota soar).
+                        const up = ev.measure ? barAt.get(ev.measure + 1) ?? songEnd : null;
+                        const pedalMs = up != null ? (up - at) / U * 4 * q + 60 : holdMs + 150;
+                        expr = { vel: vel * inner, pedal: Math.max(pedalMs, holdMs) / 1000 };
+                    }
+                    light(i, Math.max(60, holdMs - (ms - on)), freqOfSemi(n.semi), true, expr);
                 });
                 (songSlots[events.indexOf(ev)] || []).forEach((slot) => staffLight(slot, on, true));
             });
@@ -2457,6 +2510,7 @@
     bindSelect(mu.practiceHint, "practiceHint", () => { if (practice) practiceSong(); });
     bindSelect(mu.sync, "sync", () => { sound.sync = prefs.sync; });
     sound.sync = prefs.sync;
+    bindSelect(mu.expr, "expr", () => {}); // lida a cada instante: vale na hora, mesmo tocando
     bindSelect(mu.speed, "speed", () => { if (songPlaying()) setStatus("A nova Velocidade vale na próxima vez que tocar ou praticar.", "soft"); });
     bindSelect(ui.meterOpt, "meter", () => { // compasso do Tocar livre
         build();

@@ -6,8 +6,8 @@
     <meta name="theme-color" content="#14121a">
     <title>Siga o Dino (e Piano Mágico)</title>
     <link rel="icon" type="image/svg+xml" href="../assets/dino.svg">
-    <link rel="stylesheet" href="../assets/combobox.css?v=1.104">
-    <link rel="stylesheet" href="style.css?v=1.104">
+    <link rel="stylesheet" href="../assets/combobox.css?v=1.105">
+    <link rel="stylesheet" href="style.css?v=1.105">
 </head>
 <body>
     <main class="app">
@@ -234,6 +234,12 @@
                                 <option value="0.25" data-icon="snail">Bem devagar (25%)</option>
                             </select>
                         </label>
+                        <label class="mini-field"><span>Expressão</span>
+                            <select id="song-expr" aria-label="Expressão ao tocar a música: pedal e dinâmica, ou simples">
+                                <option value="1" data-icon="piano">Pedal e dinâmica</option>
+                                <option value="0" data-icon="note">Simples</option>
+                            </select>
+                        </label>
                         <label class="mini-field"><span>Luz × som</span>
                             <select id="song-sync" aria-label="Acertar a luz com o som ao tocar a música">
                                 <option value="auto" data-icon="zap">Automático</option>
@@ -345,6 +351,7 @@
                                 <li><strong>⏯ Do cursor</strong> (ou <strong>Ctrl+Enter</strong>): toca a partir da posição do cursor no texto; se houver um <strong>trecho marcado</strong>, toca só ele. <strong>▶ Tocar</strong> toca a música inteira.</li>
                                 <li><strong>🎹 Praticar</strong>: a música <strong>espera você</strong>. As teclas da próxima nota piscam e a nota fica marcada no pentagrama; a música só segue quando você toca todas (no acorde, em qualquer ordem). Em <strong>Mão</strong>, escolha praticar a <strong>direita</strong>, a <strong>esquerda</strong> ou <strong>as duas</strong>: a outra mão toca sozinha. <strong>Dica: Sem dica</strong> deixa só a pauta (a tecla certa pisca depois de 2 erros). <strong>Marque um trecho</strong> no texto antes de tocar em Praticar para repetir só ele, sem parar; sem marcação, começa no cursor. Enquanto pratica, as setas <strong>◀ ▶</strong> (ou as setas ← → do teclado do computador) voltam para a nota anterior ou pulam para a próxima — só as notas que você toca, as marcadas em laranja no pentagrama e nas teclas. No fim aparecem os acertos, os erros e as estrelas.</li>
                                 <li><strong>Velocidade</strong> (100%, 75%, 50%, 25%): deixa a música mais lenta no ▶ Tocar e nas partes que tocam sozinhas no Praticar, sem mudar o ♩ = do texto.</li>
+                                <li><strong>Expressão</strong>: <strong>Pedal e dinâmica</strong> (o padrão) toca como um pianista — a melodia da mão direita canta mais forte, a 2ª voz e a mão esquerda acompanham mais baixo, e nos instrumentos de toque (piano, violão, harpa, caixinha…) o <strong>pedal</strong> deixa as notas do compasso soando juntas até o compasso seguinte (as graves soam mais tempo). Precisa de <code>Compasso:</code> no texto; sem ele, cada nota soa até a tecla ser solta. Violino, violoncelo e flautas seguem a duração escrita. <strong>Simples</strong>: todas as notas com a mesma força, sem pedal. Vale no ▶ Tocar e dá para trocar com a música tocando.</li>
                                 <li><strong>Luz × som</strong>: acerta a luz da tecla e da nota com o som, porque cada celular (e o fone Bluetooth) demora um pouco para tocar. <strong>Automático</strong> usa o atraso que o aparelho informa. Se o som vier antes da luz, escolha <strong>Som … ms depois</strong>; se a luz vier antes do som, <strong>Luz … ms depois</strong>. Teste em Devagar (50%) e depois na velocidade normal: o ajuste vale para todas as velocidades.</li>
                                 <li>No editor valem <strong>Ctrl+Z</strong> (desfazer), <strong>Ctrl+Y</strong> (refazer), <strong>Ctrl+C</strong> (copiar), <strong>Ctrl+X</strong> (recortar), <strong>Ctrl+V</strong> ou <strong>Ctrl+P</strong> (colar) e <strong>Ctrl+S</strong> (salvar).</li>
                                 <li>Títulos, “Compasso 1:” e outros textos são ignorados (sem fórmula de compasso, só marcam o compasso); <code>//</code> começa um comentário.</li>
@@ -418,13 +425,13 @@
 
     <div class="confetti" id="confetti" aria-hidden="true"></div>
 
-    <script src="../assets/combobox.js?v=1.104"></script>
-    <script src="sounds.js?v=1.104"></script>
-    <script src="modes.js?v=1.104"></script>
-    <script src="engine.js?v=1.104"></script>
-    <script src="staff.js?v=1.104"></script>
-    <script src="select-icons.js?v=1.104"></script>
-    <script src="music.js?v=1.104"></script>
-    <script src="game.js?v=1.104"></script>
+    <script src="../assets/combobox.js?v=1.105"></script>
+    <script src="sounds.js?v=1.105"></script>
+    <script src="modes.js?v=1.105"></script>
+    <script src="engine.js?v=1.105"></script>
+    <script src="staff.js?v=1.105"></script>
+    <script src="select-icons.js?v=1.105"></script>
+    <script src="music.js?v=1.105"></script>
+    <script src="game.js?v=1.105"></script>
 </body>
 </html>
