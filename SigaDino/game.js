@@ -199,8 +199,13 @@
             const { node, g } = item;
             this.live.delete(item);
             try {
-                g.gain.cancelScheduledValues(now);
-                g.gain.setValueAtTime(Math.max(0.0001, g.gain.value), now);
+                // Segura o volume exatamente onde está e desce dali (sem pulo = sem estalo).
+                // cancelAndHoldAtTime não existe no Firefox: lá usa o valor lido.
+                if (g.gain.cancelAndHoldAtTime) g.gain.cancelAndHoldAtTime(now);
+                else {
+                    g.gain.cancelScheduledValues(now);
+                    g.gain.setValueAtTime(Math.max(0.0001, g.gain.value), now);
+                }
                 g.gain.exponentialRampToValueAtTime(0.0001, now + secs);
                 node.stop(now + secs + 0.02);
             } catch { /* já parou */ }
@@ -209,6 +214,16 @@
         silence(secs = 0.06) {
             if (!this.ctx) return;
             [...this.live].forEach((item) => this.fade(item, secs));
+        },
+        /**
+         * Tela apagou / aba escondida: apaga o som suavemente e só então desliga o áudio.
+         * Se o sistema cortar o áudio com notas soando, sai um estalo.
+         */
+        sleep() {
+            const ctx = this.ctx;
+            if (!ctx || ctx.state !== "running") return;
+            this.silence(0.05);
+            setTimeout(() => { if (document.hidden && ctx.state === "running") ctx.suspend().catch(() => {}); }, 90);
         },
         /** Baixa e decodifica o arquivo de uma opção de som (uma vez só). */
         load(name) {
@@ -1604,8 +1619,30 @@
         }
     };
 
+    /**
+     * Tela acesa enquanto a música toca (Wake Lock): no celular a tela apagava sozinha no
+     * meio da música e o som parava com um estalo. O sistema solta a trava quando a aba
+     * some; ao voltar, pede de novo se a música ainda estiver tocando.
+     */
+    let wakeLock = null;
+    const keepAwake = async (on) => {
+        try {
+            if (on && !wakeLock && navigator.wakeLock && !document.hidden) {
+                const lock = await navigator.wakeLock.request("screen");
+                if (!songPlaying() && !practice) { lock.release(); return; }
+                wakeLock = lock;
+                lock.addEventListener("release", () => { if (wakeLock === lock) wakeLock = null; });
+            } else if (!on && wakeLock) {
+                const lock = wakeLock;
+                wakeLock = null;
+                await lock.release();
+            }
+        } catch { /* sem permissão ou sem suporte: a tela segue a regra do aparelho */ }
+    };
+
     const stopSong = () => {
         songRun++;
+        keepAwake(false);
         if (songAt >= 0 || songPause) {
             padEls.forEach((el) => { clearTimeout(el._on); el.classList.remove("lit"); });
             sound.silence();
@@ -1699,6 +1736,7 @@
         sound.timbre = prefs.timbre;
         await sound.ready();
         if (id !== songRun) return;
+        keepAwake(true);
         await sleep(120);
         const startAt = events[k0].at;
         // Instantes: todos os eventos que começam juntos (as duas mãos) tocam de uma vez;
@@ -1746,6 +1784,7 @@
         if (id !== songRun) return;
         songAt = -1;
         songCur = null;
+        keepAwake(false);
         updatePlayButton();
         setCount("♪");
         setStatus(part === "trecho marcado"
@@ -2463,8 +2502,14 @@
     });
 
     // Ao trocar de aba ou minimizar, a partida pausa (evita perder por tempo).
+    // A música também pausa (dá para continuar de onde parou) e o som apaga suavemente
+    // antes de o sistema desligar o áudio (sem estalo).
     document.addEventListener("visibilitychange", () => {
-        if (document.hidden) pause();
+        if (document.hidden) {
+            pause();
+            if (songPlaying()) pauseSong();
+            sound.sleep();
+        } else if (songPlaying() || practice) keepAwake(true);
     });
 
     updateSoundButton();
