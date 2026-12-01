@@ -626,7 +626,7 @@
         btnStart: $("btn-start"), btnReplay: $("btn-replay"), btnPause: $("btn-pause"), btnSound: $("btn-sound"),
         scoreNow: $("score-now"), scoreBest: $("score-best"), recordInfo: $("record-info"),
         keys: $("keys"), confetti: $("confetti"),
-        staffOpt: $("staff-opt"), fieldStaff: $("field-staff"), beamsOpt: $("beams-opt"), fieldBeams: $("field-beams"), measuresOpt: $("measures-opt"), fieldMeasures: $("field-measures"), scrollOpt: $("scroll-opt"), fieldScroll: $("field-scroll"), staffScroll: $("staff-scroll"), keysOpt: $("keys-opt"), fieldKeys: $("field-keys"), meterOpt: $("meter-opt"), fieldMeter: $("field-meter"), pautaOpt: $("pauta-opt"), fieldPauta: $("field-pauta"), tecladoOpt: $("teclado-opt"), fieldTeclado: $("field-teclado"), staffBox: $("staff-box"), staffFigure: $("staff-figure"), btnStaffClear: $("btn-staff-clear"), btnStaffUndo: $("btn-staff-undo"),
+        staffOpt: $("staff-opt"), fieldStaff: $("field-staff"), beamsOpt: $("beams-opt"), fieldBeams: $("field-beams"), measuresOpt: $("measures-opt"), fieldMeasures: $("field-measures"), scrollOpt: $("scroll-opt"), fieldScroll: $("field-scroll"), staffScroll: $("staff-scroll"), keysOpt: $("keys-opt"), fieldKeys: $("field-keys"), meterOpt: $("meter-opt"), fieldMeter: $("field-meter"), pautaOpt: $("pauta-opt"), fieldPauta: $("field-pauta"), tecladoOpt: $("teclado-opt"), fieldTeclado: $("field-teclado"), fieldExpr: $("field-expr"), staffBox: $("staff-box"), staffFigure: $("staff-figure"), btnStaffClear: $("btn-staff-clear"), btnStaffUndo: $("btn-staff-undo"),
     };
     const staff = window.SigaDinoStaff.createStaff($("staff"));
     const kb = { scroll: $("kb-scroll"), nav: $("kb-nav"), pan: $("kb-pan"), range: $("kb-range"), left: $("kb-left"), right: $("kb-right"),
@@ -904,6 +904,7 @@
         ui.fieldStaff.hidden = mode.look !== "teclado";
         ui.fieldPauta.hidden = !on || !isFree(); // pauta dupla: no Tocar livre e no Executar música
         ui.fieldTeclado.hidden = !isMusic();
+        ui.fieldExpr.hidden = !isMusic(); // pedal e dinâmica: só no ▶ Tocar da música
         ui.fieldBeams.hidden = !(isMusic() && on); // barras de colcheia: só na música
         ui.fieldMeasures.hidden = !(isFree() && on); // número dos compassos no pé da pauta
         ui.fieldScroll.hidden = !(isFree() && on); // rolagem da pauta: acompanha a música ou com barra

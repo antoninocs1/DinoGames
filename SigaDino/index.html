@@ -6,8 +6,8 @@
     <meta name="theme-color" content="#14121a">
     <title>Siga o Dino (e Piano Mágico)</title>
     <link rel="icon" type="image/svg+xml" href="../assets/dino.svg">
-    <link rel="stylesheet" href="../assets/combobox.css?v=1.105">
-    <link rel="stylesheet" href="style.css?v=1.105">
+    <link rel="stylesheet" href="../assets/combobox.css?v=1.106">
+    <link rel="stylesheet" href="style.css?v=1.106">
 </head>
 <body>
     <main class="app">
@@ -24,16 +24,69 @@
 
             <button class="btn opts-toggle" id="btn-opts" type="button" aria-expanded="false" aria-controls="settings">⚙ Opções <span class="opts-sum" id="opts-sum"></span><svg class="opts-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
             <div class="settings" id="settings">
-                <label class="field" id="field-mode">
-                    <span>Modelo</span>
-                    <select id="mode" aria-label="Modelo do aparelho"></select>
-                </label>
                 <label class="field">
                     <span>Jogo</span>
                     <select id="play" aria-label="Tipo de jogo">
                         <option value="memoria" data-icon="brain">Siga a sequência</option>
                         <option value="livre" data-icon="piano">Tocar livre</option>
                         <option value="musica" data-icon="score">Executar música (notas)</option>
+                    </select>
+                </label>
+                <label class="field" id="field-mode">
+                    <span>Modelo</span>
+                    <select id="mode" aria-label="Modelo do aparelho"></select>
+                </label>
+                <label class="field">
+                    <span>Som</span>
+                    <select id="timbre" aria-label="Som dos botões"></select>
+                </label>
+                <label class="field" id="field-expr" hidden>
+                    <span>Expressão</span>
+                    <select id="song-expr" aria-label="Expressão ao tocar a música: pedal e dinâmica, ou simples">
+                        <option value="1" data-icon="piano">Pedal e dinâmica</option>
+                        <option value="0" data-icon="note">Simples</option>
+                    </select>
+                </label>
+                <label class="field game-only">
+                    <span>Velocidade</span>
+                    <select id="level" aria-label="Velocidade">
+                        <option value="facil" data-icon="turtle">Fácil</option>
+                        <option value="normal" data-icon="rabbit">Normal</option>
+                        <option value="rapido" data-icon="zap">Rápido</option>
+                    </select>
+                </label>
+                <label class="field game-only">
+                    <span>Ao errar</span>
+                    <select id="strict" aria-label="O que acontece ao errar">
+                        <option value="0" data-icon="repeat">Ouvir de novo</option>
+                        <option value="1" data-icon="flag">Fim de jogo</option>
+                    </select>
+                </label>
+                <label class="field game-only">
+                    <span>Objetivo</span>
+                    <select id="goal" aria-label="Tamanho da sequência para vencer">
+                        <option value="8">8 passos</option>
+                        <option value="14">14 passos</option>
+                        <option value="20">20 passos</option>
+                        <option value="31">31 passos</option>
+                        <option value="0">Sem fim</option>
+                    </select>
+                </label>
+                <label class="field" id="field-teclado" hidden>
+                    <span>Teclado</span>
+                    <select id="teclado-opt" aria-label="Quantas oitavas o teclado tem no Executar música">
+                        <option value="auto">Automático (pela música)</option>
+                        <option value="24">2 oitavas</option>
+                        <option value="36">3 oitavas</option>
+                        <option value="60">Piano (5 oitavas)</option>
+                    </select>
+                </label>
+                <label class="field" id="field-keys" hidden>
+                    <span>Tecla do Piano</span>
+                    <select id="keys-opt" aria-label="Cores das teclas: coloridas ou preto e branco como um piano">
+                        <option value="cor" data-icon="palette">Coloridas</option>
+                        <option value="pb" data-icon="piano">Preto e branco</option>
+                        <option value="pbsem" data-icon="eyeOff">Sem cor e sem nome</option>
                     </select>
                 </label>
                 <label class="field" id="field-names" hidden>
@@ -59,12 +112,12 @@
                         <option value="0">Esconder</option>
                     </select>
                 </label>
-                <label class="field" id="field-keys" hidden>
-                    <span>Tecla do Piano</span>
-                    <select id="keys-opt" aria-label="Cores das teclas: coloridas ou preto e branco como um piano">
-                        <option value="cor" data-icon="palette">Coloridas</option>
-                        <option value="pb" data-icon="piano">Preto e branco</option>
-                        <option value="pbsem" data-icon="eyeOff">Sem cor e sem nome</option>
+                <label class="field" id="field-pauta" hidden>
+                    <span>Pauta</span>
+                    <select id="pauta-opt" aria-label="Pauta da música: clave de sol ou pauta dupla de piano">
+                        <option value="auto">Automática</option>
+                        <option value="sol">Clave de Sol</option>
+                        <option value="dupla">Sol e Fá (piano)</option>
                     </select>
                 </label>
                 <label class="field" id="field-meter" hidden>
@@ -98,52 +151,6 @@
                     <select id="scroll-opt" aria-label="Como a partitura rola: acompanha a música ou com barra de rolagem">
                         <option value="auto">Acompanha a música</option>
                         <option value="barra">Com barra de rolagem</option>
-                    </select>
-                </label>
-                <label class="field" id="field-teclado" hidden>
-                    <span>Teclado</span>
-                    <select id="teclado-opt" aria-label="Quantas oitavas o teclado tem no Executar música">
-                        <option value="auto">Automático (pela música)</option>
-                        <option value="24">2 oitavas</option>
-                        <option value="36">3 oitavas</option>
-                        <option value="60">Piano (5 oitavas)</option>
-                    </select>
-                </label>
-                <label class="field" id="field-pauta" hidden>
-                    <span>Pauta</span>
-                    <select id="pauta-opt" aria-label="Pauta da música: clave de sol ou pauta dupla de piano">
-                        <option value="auto">Automática</option>
-                        <option value="sol">Clave de Sol</option>
-                        <option value="dupla">Sol e Fá (piano)</option>
-                    </select>
-                </label>
-                <label class="field">
-                    <span>Som</span>
-                    <select id="timbre" aria-label="Som dos botões"></select>
-                </label>
-                <label class="field game-only">
-                    <span>Velocidade</span>
-                    <select id="level" aria-label="Velocidade">
-                        <option value="facil" data-icon="turtle">Fácil</option>
-                        <option value="normal" data-icon="rabbit">Normal</option>
-                        <option value="rapido" data-icon="zap">Rápido</option>
-                    </select>
-                </label>
-                <label class="field game-only">
-                    <span>Ao errar</span>
-                    <select id="strict" aria-label="O que acontece ao errar">
-                        <option value="0" data-icon="repeat">Ouvir de novo</option>
-                        <option value="1" data-icon="flag">Fim de jogo</option>
-                    </select>
-                </label>
-                <label class="field game-only">
-                    <span>Objetivo</span>
-                    <select id="goal" aria-label="Tamanho da sequência para vencer">
-                        <option value="8">8 passos</option>
-                        <option value="14">14 passos</option>
-                        <option value="20">20 passos</option>
-                        <option value="31">31 passos</option>
-                        <option value="0">Sem fim</option>
                     </select>
                 </label>
             </div>
@@ -232,12 +239,6 @@
                                 <option value="0.75" data-icon="turtle">75%</option>
                                 <option value="0.5" data-icon="snail">Devagar (50%)</option>
                                 <option value="0.25" data-icon="snail">Bem devagar (25%)</option>
-                            </select>
-                        </label>
-                        <label class="mini-field"><span>Expressão</span>
-                            <select id="song-expr" aria-label="Expressão ao tocar a música: pedal e dinâmica, ou simples">
-                                <option value="1" data-icon="piano">Pedal e dinâmica</option>
-                                <option value="0" data-icon="note">Simples</option>
                             </select>
                         </label>
                         <label class="mini-field"><span>Luz × som</span>
@@ -351,7 +352,7 @@
                                 <li><strong>⏯ Do cursor</strong> (ou <strong>Ctrl+Enter</strong>): toca a partir da posição do cursor no texto; se houver um <strong>trecho marcado</strong>, toca só ele. <strong>▶ Tocar</strong> toca a música inteira.</li>
                                 <li><strong>🎹 Praticar</strong>: a música <strong>espera você</strong>. As teclas da próxima nota piscam e a nota fica marcada no pentagrama; a música só segue quando você toca todas (no acorde, em qualquer ordem). Em <strong>Mão</strong>, escolha praticar a <strong>direita</strong>, a <strong>esquerda</strong> ou <strong>as duas</strong>: a outra mão toca sozinha. <strong>Dica: Sem dica</strong> deixa só a pauta (a tecla certa pisca depois de 2 erros). <strong>Marque um trecho</strong> no texto antes de tocar em Praticar para repetir só ele, sem parar; sem marcação, começa no cursor. Enquanto pratica, as setas <strong>◀ ▶</strong> (ou as setas ← → do teclado do computador) voltam para a nota anterior ou pulam para a próxima — só as notas que você toca, as marcadas em laranja no pentagrama e nas teclas. No fim aparecem os acertos, os erros e as estrelas.</li>
                                 <li><strong>Velocidade</strong> (100%, 75%, 50%, 25%): deixa a música mais lenta no ▶ Tocar e nas partes que tocam sozinhas no Praticar, sem mudar o ♩ = do texto.</li>
-                                <li><strong>Expressão</strong>: <strong>Pedal e dinâmica</strong> (o padrão) toca como um pianista — a melodia da mão direita canta mais forte, a 2ª voz e a mão esquerda acompanham mais baixo, e nos instrumentos de toque (piano, violão, harpa, caixinha…) o <strong>pedal</strong> deixa as notas do compasso soando juntas até o compasso seguinte (as graves soam mais tempo). Precisa de <code>Compasso:</code> no texto; sem ele, cada nota soa até a tecla ser solta. Violino, violoncelo e flautas seguem a duração escrita. <strong>Simples</strong>: todas as notas com a mesma força, sem pedal. Vale no ▶ Tocar e dá para trocar com a música tocando.</li>
+                                <li><strong>Expressão</strong> (nas opções, em cima, ao lado de Som): <strong>Pedal e dinâmica</strong> (o padrão) toca como um pianista — a melodia da mão direita canta mais forte, a 2ª voz e a mão esquerda acompanham mais baixo, e nos instrumentos de toque (piano, violão, harpa, caixinha…) o <strong>pedal</strong> deixa as notas do compasso soando juntas até o compasso seguinte (as graves soam mais tempo). Precisa de <code>Compasso:</code> no texto; sem ele, cada nota soa até a tecla ser solta. Violino, violoncelo e flautas seguem a duração escrita. <strong>Simples</strong>: todas as notas com a mesma força, sem pedal. Vale no ▶ Tocar e dá para trocar com a música tocando.</li>
                                 <li><strong>Luz × som</strong>: acerta a luz da tecla e da nota com o som, porque cada celular (e o fone Bluetooth) demora um pouco para tocar. <strong>Automático</strong> usa o atraso que o aparelho informa. Se o som vier antes da luz, escolha <strong>Som … ms depois</strong>; se a luz vier antes do som, <strong>Luz … ms depois</strong>. Teste em Devagar (50%) e depois na velocidade normal: o ajuste vale para todas as velocidades.</li>
                                 <li>No editor valem <strong>Ctrl+Z</strong> (desfazer), <strong>Ctrl+Y</strong> (refazer), <strong>Ctrl+C</strong> (copiar), <strong>Ctrl+X</strong> (recortar), <strong>Ctrl+V</strong> ou <strong>Ctrl+P</strong> (colar) e <strong>Ctrl+S</strong> (salvar).</li>
                                 <li>Títulos, “Compasso 1:” e outros textos são ignorados (sem fórmula de compasso, só marcam o compasso); <code>//</code> começa um comentário.</li>
@@ -425,13 +426,13 @@
 
     <div class="confetti" id="confetti" aria-hidden="true"></div>
 
-    <script src="../assets/combobox.js?v=1.105"></script>
-    <script src="sounds.js?v=1.105"></script>
-    <script src="modes.js?v=1.105"></script>
-    <script src="engine.js?v=1.105"></script>
-    <script src="staff.js?v=1.105"></script>
-    <script src="select-icons.js?v=1.105"></script>
-    <script src="music.js?v=1.105"></script>
-    <script src="game.js?v=1.105"></script>
+    <script src="../assets/combobox.js?v=1.106"></script>
+    <script src="sounds.js?v=1.106"></script>
+    <script src="modes.js?v=1.106"></script>
+    <script src="engine.js?v=1.106"></script>
+    <script src="staff.js?v=1.106"></script>
+    <script src="select-icons.js?v=1.106"></script>
+    <script src="music.js?v=1.106"></script>
+    <script src="game.js?v=1.106"></script>
 </body>
 </html>
