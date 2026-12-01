@@ -1040,7 +1040,7 @@
             },
             unmarkAll() { notes.forEach((n) => n.el.classList.remove("next")); },
             /** Marca a nota i como acertada (fica forte). */
-            done(i) { notes[i - first]?.el.classList.add("done"); },
+            done(i, on = true) { notes[i - first]?.el.classList.toggle("done", on); },
             allDone() { notes.forEach((n) => n.el.classList.add("done")); },
             get length() { return first + notes.length; },
         };

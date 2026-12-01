@@ -2011,7 +2011,8 @@
                     prevAt = null;
                     jumped = true;
                     songAt = moments[mi].k;
-                    renderSong();
+                    // Só troca o "já tocada" de cada nota (redesenhar a pauta inteira piscava).
+                    songSlots.forEach((slots, k) => (slots || []).forEach((slot) => staff.done(slot, k < songAt)));
                     continue;
                 }
                 m.others.forEach(({ i, ms, freq }) => { if (!need.has(i)) light(i, ms, freq, true); });
