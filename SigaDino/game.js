@@ -1483,9 +1483,25 @@
         return unit <= 2 ? 1 / 2 : 1 / 4;
     };
 
+    /** Texto e opções da última pauta desenhada (ver refreshSong). */
+    let rendered = null;
+    // Opções que só mudam o som ou o treino (não o desenho da pauta).
+    const SOUND_ONLY = new Set(["timbre", "speed", "sync", "practiceHand", "practiceHint", "legend", "kbKey"]);
+    const renderKey = () => [mu.text.value, JSON.stringify(prefs, (k, v) => (SOUND_ONLY.has(k) ? undefined : v)), window.innerWidth].join("|");
+    /**
+     * Antes de tocar ou praticar: se a pauta já é desta música (mesmo texto, mesmas opções e
+     * nada tocado depois), só acerta as notas já tocadas (as antes de songAt). Redesenhar
+     * tudo fazia a partitura "recarregar" ao pausar e continuar.
+     */
+    const refreshSong = () => {
+        if (!rendered || rendered.key !== renderKey() || rendered.len !== staff.length) return renderSong();
+        staff.unmarkAll();
+        songSlots.forEach((slots, k) => (slots || []).forEach((slot) => staff.done(slot, k < songAt)));
+    };
     /** Desenha a música inteira na pauta (as já tocadas ficam fortes). */
     const renderSong = () => {
         if (!isMusic()) return;
+        rendered = null;
         const info = MUSIC.parse(mu.text.value);
         staff.setGrand(wantGrand(info)); // ME: no texto → clave de Fá embaixo (na opção Automática)
         staff.setTitle(info.title); // linha "Música: …" do texto
@@ -1594,6 +1610,7 @@
         songSlots = slots;
         if (songEvents.length && info.end) staff.finish(); // "Fim" no texto → barra dupla do fim
         staff.syncScroll(); // a barra de rolagem da partitura passa a ir até o fim da música
+        rendered = { key: renderKey(), len: staff.length };
         // Teclas tocadas depois da música seguem o compasso dela, a partir de onde ela terminou.
         songMeterText = info.meter;
         const cap = meterQuarters(info.meter);
@@ -1722,7 +1739,7 @@
         const id = songRun;
         songAt = k0;
         updatePlayButton();
-        renderSong();
+        refreshSong();
         const quarter = quarterMs();
         const outside = events.some((ev) => ev.kind === "note" && ev.notes.some((n) => {
             const p = mode.pads[padForSemi(n.semi)];
@@ -1925,7 +1942,7 @@
         practice = { need: null, got: new Set(), hold: new Map(), resolve: null, hits: 0, misses: 0, wrongHere: 0 };
         songAt = k0;
         updatePlayButton();
-        renderSong();
+        refreshSong();
         mu.info.textContent = infoText(parsed);
         sound.timbre = prefs.timbre;
         await sound.ready();
