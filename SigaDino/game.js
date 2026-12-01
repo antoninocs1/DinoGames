@@ -49,15 +49,29 @@
                 const AC = window.AudioContext || window.webkitAudioContext;
                 if (!AC) return null;
                 this.ctx = new AC();
-                // Saída comum: filtro que arredonda os agudos + compressor que evita picos.
-                const soften = this.ctx.createBiquadFilter();
+                // Saída comum: filtro que arredonda os agudos + compressor que evita picos +
+                // limitador no fim. Sem o limitador, muitas notas soando juntas (acordes,
+                // arpejos com pedal, troca de instrumento no meio da música) passavam do
+                // máximo e o som saía distorcido, "arranhando".
+                const ctx = this.ctx;
+                const soften = ctx.createBiquadFilter();
                 soften.type = "lowpass";
                 soften.frequency.value = 2600;
-                const comp = this.ctx.createDynamicsCompressor();
+                const comp = ctx.createDynamicsCompressor();
                 comp.threshold.value = -18;
                 comp.ratio.value = 4;
-                soften.connect(comp).connect(this.ctx.destination);
+                const master = ctx.createGain();
+                master.gain.value = 0.7;
+                const limit = ctx.createDynamicsCompressor();
+                limit.threshold.value = -4;
+                limit.knee.value = 0;
+                limit.ratio.value = 20;
+                limit.attack.value = 0.002;
+                limit.release.value = 0.12;
+                soften.connect(comp).connect(master);
+                master.connect(limit).connect(ctx.destination);
                 this.out = soften;
+                this.rawOut = master; // sons "raw": sem o filtro, mas ainda pelo limitador
             }
             if (this.ctx.state === "suspended") this.ctx.resume();
             return this.ctx;
@@ -97,6 +111,7 @@
             const waking = ctx.state !== "running" || !this.warm;
             if (ctx.state !== "running") { try { await ctx.resume(); } catch { /* sem som */ } }
             const opt = SOUNDS[this.timbre];
+            if (opt?.reverb) this.reverbIn(); // eco pronto antes da 1ª nota
             if (opt?.type === "sample") {
                 this.load(this.timbre);
                 try { await this.buffers[opt.file]; } catch { /* usa o som suave */ }
@@ -158,32 +173,42 @@
                 send.gain.value = reverb;
                 g.connect(send).connect(this.reverbIn());
             }
-            osc.connect(g).connect(raw ? ctx.destination : this.out);
+            osc.connect(g).connect(raw ? this.rawOut : this.out);
             osc.start(t);
             osc.stop(stopAt + 0.3);
             this.track(osc, g);
         },
-        // Notas soando agora (para a pausa da música calar tudo na hora).
+        // Notas soando agora (para a pausa da música calar tudo na hora). Em ordem de
+        // início: a primeira é a mais antiga.
         live: new Set(),
+        // Máximo de vozes (osciladores ou amostras) soando juntas: passando disso, a mais
+        // antiga some num corte macio. Evita som estourado e o celular engasgando.
+        MAX_VOICES: 48,
         track(node, g) {
             const item = { node, g };
             this.live.add(item);
             node.onended = () => this.live.delete(item);
+            if (this.live.size > this.MAX_VOICES) {
+                const oldest = this.live.values().next().value;
+                this.fade(oldest, 0.05);
+            }
+        },
+        /** Apaga uma voz em `secs` segundos (sem estalo). */
+        fade(item, secs) {
+            const now = this.ctx.currentTime;
+            const { node, g } = item;
+            this.live.delete(item);
+            try {
+                g.gain.cancelScheduledValues(now);
+                g.gain.setValueAtTime(Math.max(0.0001, g.gain.value), now);
+                g.gain.exponentialRampToValueAtTime(0.0001, now + secs);
+                node.stop(now + secs + 0.02);
+            } catch { /* já parou */ }
         },
         /** Cala as notas que estão soando (e as já agendadas), com um corte macio. */
-        silence() {
-            const ctx = this.ctx;
-            if (!ctx) return;
-            const now = ctx.currentTime;
-            this.live.forEach(({ node, g }) => {
-                try {
-                    g.gain.cancelScheduledValues(now);
-                    g.gain.setValueAtTime(Math.max(0.0001, g.gain.value), now);
-                    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.06);
-                    node.stop(now + 0.08);
-                } catch { /* já parou */ }
-            });
-            this.live.clear();
+        silence(secs = 0.06) {
+            if (!this.ctx) return;
+            [...this.live].forEach((item) => this.fade(item, secs));
         },
         /** Baixa e decodifica o arquivo de uma opção de som (uma vez só). */
         load(name) {
@@ -196,6 +221,9 @@
                 .then((buffer) => (this.buffers[opt.file] = buffer))
                 .catch(() => delete this.buffers[opt.file]); // tenta de novo na próxima vez
         },
+        // Volume de cada nota gravada (os arquivos têm pico 0,8; as cordas soam por segundos
+        // e se somam nos acordes).
+        SAMPLE_GAIN: 0.32,
         /** Toca um arquivo na frequência pedida (muda a velocidade de reprodução). */
         sample(opt, freq, seconds, delay = 0) {
             const ctx = this.ensure();
@@ -212,7 +240,7 @@
                 [src.loopStart, src.loopEnd] = opt.loop;
             }
             const g = ctx.createGain();
-            g.gain.value = 0.55;
+            g.gain.value = this.SAMPLE_GAIN;
             src.connect(g).connect(this.out);
             src.start(t);
             this.track(src, g);
@@ -234,7 +262,7 @@
             }
             if (!opt.ring) {
                 // Tom contínuo: corta suavemente quando a luz apaga.
-                g.gain.setValueAtTime(0.55, end - 0.05);
+                g.gain.setValueAtTime(this.SAMPLE_GAIN, end - 0.05);
                 g.gain.exponentialRampToValueAtTime(0.0001, end + 0.04);
                 src.stop(stopAt);
             }
@@ -2388,10 +2416,15 @@
     // Ícone do instrumento (desenho SVG de select-icons.js) do lado esquerdo do combobox.
     ui.timbre.innerHTML = Object.entries(SOUNDS).map(([id, o]) => `<option value="${id}"${o.icon ? ` data-icon="${o.icon}"` : ""}>${o.title}</option>`).join("");
     bindSelect(ui.timbre, "timbre", async () => {
+        const playing = songPlaying();
+        // Música tocando: as notas do instrumento anterior somem rápido (sem somar com o
+        // novo) e não toca a nota de amostra no meio da música.
+        if (playing) sound.silence(0.15);
         sound.timbre = prefs.timbre;
         sound.load(prefs.timbre);
+        if (SOUNDS[prefs.timbre]?.reverb && sound.ctx) sound.reverbIn(); // prepara o eco já
         await sound.buffers[SOUNDS[prefs.timbre].file]; // espera o arquivo para tocar a amostra já certa
-        sound.pad(padFreq(0), 0.35); // amostra do som escolhido
+        if (!playing && !songPlaying()) sound.pad(padFreq(0), 0.35); // amostra do som escolhido
     });
     sound.timbre = prefs.timbre;
     // Arquivos de som só carregam depois do primeiro toque (regra dos navegadores para áudio).
