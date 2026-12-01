@@ -72,8 +72,15 @@
                 master.connect(limit).connect(ctx.destination);
                 this.out = soften;
                 this.rawOut = master; // sons "raw": sem o filtro, mas ainda pelo limitador
+                this.master = master;
             }
             if (this.ctx.state === "suspended") this.ctx.resume();
+            if (this.muted) {
+                // Calado para sair (ver mute) mas a página continuou: o som volta.
+                this.muted = false;
+                this.master.gain.cancelScheduledValues(this.ctx.currentTime);
+                this.master.gain.setTargetAtTime(0.7, this.ctx.currentTime, 0.02);
+            }
             return this.ctx;
         },
         // Folga (s) ao agendar cada nota: agendar exatamente em "agora" pode cair no passado
@@ -229,6 +236,20 @@
         silence(secs = 0.06) {
             if (!this.ctx) return;
             [...this.live].forEach((item) => this.fade(item, secs));
+        },
+        /**
+         * Saindo do jogo (volta ao início ou troca de jogo): baixa a saída inteira a zero em
+         * 50 ms, antes de a página ser fechada (o corte seco do áudio dava um estalo).
+         */
+        mute() {
+            const ctx = this.ctx;
+            if (!ctx || !this.master) return;
+            const now = ctx.currentTime;
+            this.muted = true;
+            this.master.gain.cancelScheduledValues(now);
+            this.master.gain.setValueAtTime(this.master.gain.value, now);
+            this.master.gain.linearRampToValueAtTime(0, now + 0.05);
+            this.silence(0.05);
         },
         /**
          * Tela apagou / aba escondida: apaga o som suavemente e só então desliga o áudio.
@@ -2577,6 +2598,14 @@
     // Ao trocar de aba ou minimizar, a partida pausa (evita perder por tempo).
     // A música também pausa (dá para continuar de onde parou) e o som apaga suavemente
     // antes de o sistema desligar o áudio (sem estalo).
+    // O menu do DinoGames avisa antes de fechar o jogo (voltar ao início, outro jogo):
+    // para a música e apaga o som suavemente. Fechando a aba, apaga o que der.
+    window.addEventListener("message", (e) => {
+        if (e.data?.type !== "dinogames-sair") return;
+        if (songPlaying() || songPause || practice) stopSong();
+        sound.mute();
+    });
+    window.addEventListener("pagehide", () => sound.mute());
     document.addEventListener("visibilitychange", () => {
         if (document.hidden) {
             pause();

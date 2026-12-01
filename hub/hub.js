@@ -27,7 +27,7 @@
 
     // Versão do app (mostrada no rodapé do menu). Para publicar uma nova versão rode
     // "npm run versao": ele atualiza este número, o cache do sw.js e os ?v= dos arquivos.
-    const APP_VERSION = "1.107";
+    const APP_VERSION = "1.108";
     // Abre os jogos com ?v= para o navegador não usar arquivos de uma versão antiga.
     const withVersion = (path) => `${path}${path.includes("?") ? "&" : "?"}v=${APP_VERSION}`;
     $("app-version").innerHTML = `<span class="app-version-label">Versão </span>${APP_VERSION}`;
@@ -149,6 +149,19 @@
         });
     };
 
+    /**
+     * Troca a página do quadro do jogo. Antes, avisa o jogo que vai sair e espera um
+     * instante: o jogo apaga o som suavemente (cortar o áudio no meio dava um estalo).
+     */
+    let swapTimer = 0;
+    const setFrameSrc = (src) => {
+        clearTimeout(swapTimer);
+        const playing = frame.src && !frame.src.endsWith("about:blank");
+        if (!playing) { frame.src = src; return; }
+        try { frame.contentWindow?.postMessage({ type: "dinogames-sair" }, "*"); } catch { /* sem jogo */ }
+        swapTimer = setTimeout(() => { frame.src = src; }, 90);
+    };
+
     const openGame = (game) => {
         if (currentGame?.id === game.id) {
             focusGame();
@@ -165,13 +178,13 @@
         renderInfo(game);
 
         frame.title = game.title;
-        frame.src = withVersion(game.path);
+        setFrameSrc(withVersion(game.path));
     };
 
     const openPage = (name) => {
         if (currentGame) {
             currentGame = null;
-            frame.src = "about:blank";
+            setFrameSrc("about:blank");
         }
         setGameUi(false);
         showPage(name);
