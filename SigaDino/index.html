@@ -6,8 +6,8 @@
     <meta name="theme-color" content="#14121a">
     <title>Siga o Dino (e Piano Mágico)</title>
     <link rel="icon" type="image/svg+xml" href="../assets/dino.svg">
-    <link rel="stylesheet" href="../assets/combobox.css?v=1.109">
-    <link rel="stylesheet" href="style.css?v=1.109">
+    <link rel="stylesheet" href="../assets/combobox.css?v=1.110">
+    <link rel="stylesheet" href="style.css?v=1.110">
 </head>
 <body>
     <main class="app">
@@ -45,6 +45,20 @@
                     <select id="song-expr" aria-label="Expressão ao tocar a música: pedal e dinâmica, ou simples">
                         <option value="1" data-icon="piano">Pedal e dinâmica</option>
                         <option value="0" data-icon="note">Simples</option>
+                    </select>
+                </label>
+                <label class="field" id="field-cascade" hidden>
+                    <span>Notas caindo</span>
+                    <select id="cascade-opt" aria-label="Notas caindo até as teclas enquanto a música toca">
+                        <option value="1" data-icon="cascade">Mostrar</option>
+                        <option value="0" data-icon="eyeOff">Esconder</option>
+                    </select>
+                </label>
+                <label class="field" id="field-midi">
+                    <span>Teclado MIDI</span>
+                    <select id="midi-opt" aria-label="Tocar com um teclado musical MIDI ligado ao aparelho">
+                        <option value="0" data-icon="off">Desligado</option>
+                        <option value="1" data-icon="plug">Ligado (cabo USB)</option>
                     </select>
                 </label>
                 <label class="field game-only">
@@ -168,6 +182,7 @@
                         <span class="staff-figure" id="staff-figure"></span>
                     </figcaption>
                 </figure>
+                <canvas class="cascade" id="cascade" hidden aria-hidden="true"></canvas>
                 <div class="kb-scroll" id="kb-scroll">
                     <svg class="device" id="device" viewBox="-100 -100 200 200" role="group" aria-label="Aparelho do Siga o Dino"></svg>
                 </div>
@@ -239,6 +254,13 @@
                                 <option value="0.75" data-icon="turtle">75%</option>
                                 <option value="0.5" data-icon="snail">Devagar (50%)</option>
                                 <option value="0.25" data-icon="snail">Bem devagar (25%)</option>
+                            </select>
+                        </label>
+                        <label class="mini-field"><span>Metrônomo</span>
+                            <select id="song-metro" aria-label="Metrônomo ao tocar a música: contagem antes de começar e tique em cada tempo">
+                                <option value="0" data-icon="off">Desligado</option>
+                                <option value="conta" data-icon="metronome">Só a contagem (1, 2, 3…)</option>
+                                <option value="1" data-icon="metronome">Contagem e tique</option>
                             </select>
                         </label>
                         <label class="mini-field"><span>Luz × som</span>
@@ -350,7 +372,10 @@
                                 <li><strong>⏸ Pausar</strong>: enquanto a música toca, o <strong>▶ Tocar</strong> vira <strong>⏸ Pausar</strong>; tocando de novo (<strong>▶ Continuar</strong>) ela segue de onde parou — a nota onde ela parou fica marcada em laranja no pentagrama. <strong>⏹ Parar</strong> volta para o começo. A tecla <strong>P</strong> também pausa e continua.</li>
                                 <li><strong>Mão</strong>: <strong>As duas</strong>, <strong>Direita (MD)</strong> ou <strong>Esquerda (ME)</strong> — no ▶ Tocar, o jogo toca só a mão escolhida, no ritmo da música (dá para trocar com a música tocando); no 🎹 Praticar, é a mão que você toca (a outra toca sozinha).</li>
                                 <li><strong>⏯ Do cursor</strong> (ou <strong>Ctrl+Enter</strong>): toca a partir da posição do cursor no texto; se houver um <strong>trecho marcado</strong>, toca só ele. <strong>▶ Tocar</strong> toca a música inteira.</li>
-                                <li><strong>🎹 Praticar</strong>: a música <strong>espera você</strong>. As teclas da próxima nota piscam e a nota fica marcada no pentagrama; a música só segue quando você toca todas (no acorde, em qualquer ordem). Em <strong>Mão</strong>, escolha praticar a <strong>direita</strong>, a <strong>esquerda</strong> ou <strong>as duas</strong>: a outra mão toca sozinha. <strong>Dica: Sem dica</strong> deixa só a pauta (a tecla certa pisca depois de 2 erros). <strong>Marque um trecho</strong> no texto antes de tocar em Praticar para repetir só ele, sem parar; sem marcação, começa no cursor. Enquanto pratica, as setas <strong>◀ ▶</strong> (ou as setas ← → do teclado do computador) voltam para a nota anterior ou pulam para a próxima — só as notas que você toca, as marcadas em laranja no pentagrama e nas teclas. No fim aparecem os acertos, os erros e as estrelas.</li>
+                                <li><strong>🎹 Praticar</strong>: a música <strong>espera você</strong>. As teclas da próxima nota piscam e a nota fica marcada no pentagrama; a música só segue quando você toca todas (no acorde, em qualquer ordem). Em <strong>Mão</strong>, escolha praticar a <strong>direita</strong>, a <strong>esquerda</strong> ou <strong>as duas</strong>: a outra mão toca sozinha. <strong>Dica: Sem dica</strong> deixa só a pauta (a tecla certa pisca depois de 2 erros). <strong>Marque um trecho</strong> no texto antes de tocar em Praticar para repetir só ele, sem parar; sem marcação, começa no cursor. Enquanto pratica, as setas <strong>◀ ▶</strong> (ou as setas ← → do teclado do computador) voltam para a nota anterior ou pulam para a próxima — só as notas que você toca, as marcadas em laranja no pentagrama e nas teclas. No fim aparecem os acertos, os erros e as estrelas. Cada acerto faz a tecla brilhar e soltar faíscas; a cada 10 seguidas sem errar cai confete, e terminar sem nenhum erro (⭐⭐⭐) é festa!</li>
+                                <li><strong>Notas caindo</strong> (opção nas ⚙ Opções): acima do teclado, cada nota desce como uma barra na cor da tecla e chega nela na hora de tocar; o comprimento da barra é a duração. As da mão esquerda são mais escuras e, no Praticar, as da mão que toca sozinha ficam clarinhas.</li>
+                                <li><strong>Metrônomo</strong>: <strong>Só a contagem</strong> conta um compasso (1, 2, 3…) antes de a música começar; <strong>Contagem e tique</strong> segue marcando cada tempo durante a música (o 1º tempo do compasso é mais forte).</li>
+                                <li><strong>Teclado MIDI</strong> (opção nas ⚙ Opções): ligue um teclado musical pelo cabo USB (no celular Android, com um adaptador OTG) e escolha <strong>Ligado</strong>. As teclas dele tocam aqui, com a força de cada toque e soando até você soltar; o pedal de sustentação também funciona. Vale no Tocar livre, no Praticar e no Siga a sequência. Funciona no Chrome e no Edge (o iPhone não tem MIDI).</li>
                                 <li><strong>Velocidade</strong> (100%, 75%, 50%, 25%): deixa a música mais lenta no ▶ Tocar e nas partes que tocam sozinhas no Praticar, sem mudar o ♩ = do texto.</li>
                                 <li><strong>Expressão</strong> (nas opções, em cima, ao lado de Som): <strong>Pedal e dinâmica</strong> (o padrão) toca como um pianista — a melodia da mão direita canta mais forte, a 2ª voz e a mão esquerda acompanham mais baixo, e nos instrumentos de toque (piano, violão, harpa, caixinha…) o <strong>pedal</strong> deixa as notas do compasso soando juntas até o compasso seguinte (as graves soam mais tempo). Precisa de <code>Compasso:</code> no texto; sem ele, cada nota soa até a tecla ser solta. Violino, violoncelo e flautas seguem a duração escrita. <strong>Simples</strong>: todas as notas com a mesma força, sem pedal. Vale no ▶ Tocar e dá para trocar com a música tocando.</li>
                                 <li><strong>Luz × som</strong>: acerta a luz da tecla e da nota com o som, porque cada celular (e o fone Bluetooth) demora um pouco para tocar. <strong>Automático</strong> usa o atraso que o aparelho informa. Se o som vier antes da luz, escolha <strong>Som … ms depois</strong>; se a luz vier antes do som, <strong>Luz … ms depois</strong>. Teste em Devagar (50%) e depois na velocidade normal: o ajuste vale para todas as velocidades.</li>
@@ -426,13 +451,13 @@
 
     <div class="confetti" id="confetti" aria-hidden="true"></div>
 
-    <script src="../assets/combobox.js?v=1.109"></script>
-    <script src="sounds.js?v=1.109"></script>
-    <script src="modes.js?v=1.109"></script>
-    <script src="engine.js?v=1.109"></script>
-    <script src="staff.js?v=1.109"></script>
-    <script src="select-icons.js?v=1.109"></script>
-    <script src="music.js?v=1.109"></script>
-    <script src="game.js?v=1.109"></script>
+    <script src="../assets/combobox.js?v=1.110"></script>
+    <script src="sounds.js?v=1.110"></script>
+    <script src="modes.js?v=1.110"></script>
+    <script src="engine.js?v=1.110"></script>
+    <script src="staff.js?v=1.110"></script>
+    <script src="select-icons.js?v=1.110"></script>
+    <script src="music.js?v=1.110"></script>
+    <script src="game.js?v=1.110"></script>
 </body>
 </html>

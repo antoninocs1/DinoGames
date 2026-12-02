@@ -48,6 +48,11 @@
         handLeft: svg(`<g transform="matrix(-1 0 0 1 24 0)">${HAND}</g>`),
         hands: svg('<path d="M3 21v-7.5a1.8 1.8 0 0 1 3.6 0V8a1.6 1.6 0 0 1 3.2 0v13"/><path d="M6.6 13.5V5.5a1.6 1.6 0 0 1 3.2 0"/><path d="M21 21v-7.5a1.8 1.8 0 0 0-3.6 0V8a1.6 1.6 0 0 0-3.2 0v13"/><path d="M17.4 13.5V5.5a1.6 1.6 0 0 0-3.2 0"/>'),
         bulb: svg('<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/>'),
+        // Metrônomo, teclado MIDI e notas caindo
+        metronome: svg('<path d="M9 3h6l4 18H5z"/><path d="M12 15l5-8"/><path d="M8 17h8"/>'),
+        plug: svg('<path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8z"/>'),
+        cascade: svg('<path d="M6 3v7"/><path d="M12 3v11"/><path d="M18 3v5"/><path d="M3 18h18"/><path d="M3 21h18"/>'),
+        off: svg('<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>'),
     };
     window.DINO_SELECT_ICONS = Object.assign(window.DINO_SELECT_ICONS || {}, ICONS);
 
