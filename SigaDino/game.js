@@ -54,6 +54,9 @@
                 const phone = window.matchMedia?.("(pointer: coarse)").matches;
                 try { this.ctx = new AC(phone ? { latencyHint: "balanced" } : undefined); } catch { this.ctx = new AC(); }
                 if (phone) this.MAX_VOICES = 64;
+                // Folga maior que um bloco de áudio do aparelho (no celular o áudio é calculado
+                // em blocos de 20 a 80 ms, adiantado): o que for agendado já cai no futuro.
+                this.LEAD = Math.max(phone ? 0.06 : 0.03, 0.03 + Math.min(0.08, this.ctx.baseLatency || 0));
                 // Saída comum: filtro que arredonda os agudos + compressor que evita picos +
                 // limitador no fim. Sem o limitador, muitas notas soando juntas (acordes,
                 // arpejos com pedal, troca de instrumento no meio da música) passavam do
@@ -85,8 +88,7 @@
             if (this.muted) {
                 // Calado para sair (ver mute) mas a página continuou: o som volta.
                 this.muted = false;
-                this.master.gain.cancelScheduledValues(this.ctx.currentTime);
-                this.master.gain.setTargetAtTime(0.7, this.ctx.currentTime, 0.02);
+                this.rampMaster(0.7, 0.06);
             }
             return this.ctx;
         },
@@ -109,14 +111,14 @@
                 if (this.muted) return;
                 g.cancelScheduledValues(now);
                 g.setValueAtTime(0, now);
-                g.setValueAtTime(0, now + 0.06); // espera as notas antigas sumirem
-                g.linearRampToValueAtTime(0.7, now + 0.2);
+                g.setValueAtTime(0, now + this.LEAD + 0.06); // espera as notas antigas sumirem
+                g.linearRampToValueAtTime(0.7, now + this.LEAD + 0.25);
             } else if (ctx.state !== "closed" && !this.held) {
                 this.held = true;
                 this.warm = false; // na volta, a saída de som "acorda" de novo antes da música
                 this.silence(0.03);
                 g.cancelScheduledValues(now);
-                g.setValueAtTime(0, now);
+                g.setValueAtTime(0, now); // parado: não há o que suavizar; na volta sobe em rampa
                 this.onInterrupt?.();
             }
         },
@@ -161,9 +163,13 @@
                 try { await this.buffers[opt.file]; } catch { /* usa o som suave */ }
             }
             if (waking) {
+                // Saída de som acordando: um som grave e baixíssimo (inaudível, mas não zero:
+                // alguns celulares desligam o amplificador no silêncio total e ligá-lo dava um
+                // estalo na 1ª, 2ª nota). Espera o relógio do áudio andar de forma estável.
                 this.warm = true;
-                this.tone(440, 0.05, { gain: 0.00001 }); // nota muda: liga a saída de som
-                await new Promise((r) => setTimeout(r, 150));
+                this.tone(40, 0.5, { gain: 0.0006, attack: 0.1, release: 0.1, raw: true });
+                const t0 = ctx.currentTime;
+                for (let k = 0; k < 20 && ctx.currentTime - t0 < 0.35; k++) await new Promise((r) => setTimeout(r, 40));
             }
         },
         /** Uma nota com envelope macio (sem estalos). */
@@ -213,7 +219,7 @@
                 stopAt = end + release;
             }
             // Abafador (pedal levantado): a nota que ainda soa some em ~0,15 s.
-            const tail = damp ? this.damper(g, t + damp) : g;
+            const tail = (damp ? this.damper(g, t + damp) : g).connect(ctx.createGain()); // fader (ver fade)
             if (damp) stopAt = Math.min(stopAt, t + damp + 0.4);
             if (reverb && !raw) {
                 const send = ctx.createGain();
@@ -224,7 +230,7 @@
             tail.connect(raw ? this.rawOut : this.out);
             osc.start(t);
             osc.stop(stopAt + 0.3);
-            this.track(osc, g, key, t);
+            this.track(osc, tail, key, t);
         },
         /**
          * Abafador do piano: depois do envelope da nota, um volume que fica em 1 e, no
@@ -243,6 +249,8 @@
         // Máximo de vozes (osciladores ou amostras) soando juntas: passando disso, a mais
         // antiga some num corte macio. Evita som estourado e o celular engasgando.
         MAX_VOICES: 96,
+        // g = o "fader" da nota: um volume só para apagá-la (fica em 1; o envelope da nota é
+        // outro). Apagar mexendo no envelope em andamento dava pulos de volume.
         track(node, g, key = 0, start = 0) {
             const item = { node, g, key, start };
             this.live.add(item);
@@ -252,25 +260,31 @@
                 this.fade(oldest, 0.05);
             }
         },
+        /**
+         * Muda um volume para `to` em `secs`, começando daqui a LEAD (no futuro). Agendado em
+         * "agora", no celular o áudio já tinha passado desse instante e o volume pulava de uma
+         * vez (estalo). Só para volumes parados (o fader de cada nota, a saída geral): o valor
+         * lido agora é o mesmo do instante da rampa. Não usa cancelAndHoldAtTime: medido no
+         * Chrome, ele começava a descer antes da hora e caía de uma vez (estalo).
+         */
+        rampTo(param, to, secs) {
+            const at = this.ctx.currentTime + this.LEAD;
+            param.cancelScheduledValues(at);
+            param.setValueAtTime(param.value, at);
+            param.linearRampToValueAtTime(to, at + secs);
+            return at + secs;
+        },
+        rampMaster(to, secs) { return this.rampTo(this.master.gain, to, secs); },
         /** Apaga uma voz em `secs` segundos (sem estalo). */
         fade(item, secs) {
             const now = this.ctx.currentTime;
             const { node, g } = item;
             this.live.delete(item);
             try {
-                // Nota agendada que ainda não começou (a folga LEAD, ou o som esperando a luz):
-                // é cancelada antes de tocar. Descer o volume dela daria um estouro, porque antes
-                // do envelope o volume do oscilador ainda é 1 (bem mais alto que a nota).
-                if (item.start > now + 0.002) { node.stop(now); return; }
-                // Segura o volume exatamente onde está e desce dali (sem pulo = sem estalo).
-                // cancelAndHoldAtTime não existe no Firefox: lá usa o valor lido.
-                if (g.gain.cancelAndHoldAtTime) g.gain.cancelAndHoldAtTime(now);
-                else {
-                    g.gain.cancelScheduledValues(now);
-                    g.gain.setValueAtTime(Math.max(0.0001, g.gain.value), now);
-                }
-                g.gain.exponentialRampToValueAtTime(0.0001, now + secs);
-                node.stop(now + secs + 0.02);
+                // Nota agendada que ainda não começou: é cancelada antes de tocar. Descer o volume
+                // dela daria um estouro (antes do envelope o volume do oscilador ainda é 1).
+                if (item.start > now + this.LEAD + 0.005) { node.stop(now); return; }
+                node.stop(this.rampTo(g.gain, 0, Math.max(0.03, secs)) + 0.02);
             } catch { /* já parou */ }
         },
         /** Tecla solta (teclado MIDI): a nota dessa frequência para, como o abafador do piano. */
@@ -294,12 +308,9 @@
         mute() {
             const ctx = this.ctx;
             if (!ctx || !this.master) return;
-            const now = ctx.currentTime;
             this.muted = true;
-            this.master.gain.cancelScheduledValues(now);
-            this.master.gain.setValueAtTime(this.master.gain.value, now);
-            this.master.gain.linearRampToValueAtTime(0, now + 0.05);
-            this.silence(0.05);
+            this.rampMaster(0, 0.04);
+            this.silence(0.04);
         },
         /**
          * Tela apagou / aba escondida: apaga o som suavemente e só então desliga o áudio.
@@ -308,8 +319,15 @@
         sleep() {
             const ctx = this.ctx;
             if (!ctx || ctx.state !== "running") return;
-            this.silence(0.05);
-            setTimeout(() => { if (document.hidden && ctx.state === "running") ctx.suspend().catch(() => {}); }, 90);
+            // A saída inteira desce a zero (também o eco do Piano e do Órgão, que continuava
+            // soando e era cortado seco) e só depois o áudio desliga.
+            this.silence(0.04);
+            const end = this.rampMaster(0, 0.04);
+            const ms = (end - ctx.currentTime) * 1000 + 40;
+            setTimeout(() => {
+                if (document.hidden && ctx.state === "running") ctx.suspend().catch(() => {});
+                else if (!this.muted && !this.held) this.rampMaster(0.7, 0.06); // voltou antes de desligar
+            }, ms);
         },
         /** Baixa e decodifica o arquivo de uma opção de som (uma vez só). */
         load(name) {
@@ -342,14 +360,16 @@
             }
             const g = ctx.createGain();
             const vol = this.SAMPLE_GAIN * (opt.gain ?? 1) * (expr?.vel ?? 1);
-            g.gain.value = vol;
+            g.gain.setValueAtTime(0, t);
+            g.gain.linearRampToValueAtTime(vol, t + 0.003);
             src.connect(g);
             // Pedal (instrumentos de toque): a nota soa até o pedal levantar.
             const damp = opt.ring && expr?.pedal;
-            (damp ? this.damper(g, t + expr.pedal) : g).connect(this.out);
+            const fader = (damp ? this.damper(g, t + expr.pedal) : g).connect(ctx.createGain()); // ver fade
+            fader.connect(this.out);
             src.start(t);
             if (damp) src.stop(Math.min(t + buffer.duration / rate, t + expr.pedal + 0.4));
-            this.track(src, g, freq, t);
+            this.track(src, fader, freq, t);
             // Som sem loop que acaba antes da nota (Eletrônico, notas longas): apaga antes do
             // fim do arquivo, que parava seco no meio da onda (estalo).
             const fileEnd = t + buffer.duration / rate;

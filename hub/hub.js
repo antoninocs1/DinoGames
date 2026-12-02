@@ -27,7 +27,7 @@
 
     // Versão do app (mostrada no rodapé do menu). Para publicar uma nova versão rode
     // "npm run versao": ele atualiza este número, o cache do sw.js e os ?v= dos arquivos.
-    const APP_VERSION = "1.110";
+    const APP_VERSION = "1.111";
     // Abre os jogos com ?v= para o navegador não usar arquivos de uma versão antiga.
     const withVersion = (path) => `${path}${path.includes("?") ? "&" : "?"}v=${APP_VERSION}`;
     $("app-version").innerHTML = `<span class="app-version-label">Versão </span>${APP_VERSION}`;
@@ -159,7 +159,7 @@
         const playing = frame.src && !frame.src.endsWith("about:blank");
         if (!playing) { frame.src = src; return; }
         try { frame.contentWindow?.postMessage({ type: "dinogames-sair" }, "*"); } catch { /* sem jogo */ }
-        swapTimer = setTimeout(() => { frame.src = src; }, 90);
+        swapTimer = setTimeout(() => { frame.src = src; }, 160); // o jogo apaga o som antes (ver dinogames-sair)
     };
 
     const openGame = (game) => {
