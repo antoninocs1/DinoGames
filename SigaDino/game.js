@@ -48,7 +48,12 @@
             if (!this.ctx) {
                 const AC = window.AudioContext || window.webkitAudioContext;
                 if (!AC) return null;
-                this.ctx = new AC();
+                // No celular, buffers de áudio maiores ("balanced"): com o mínimo ("interactive"),
+                // muitas notas juntas (arpejos com pedal, acordes) faltavam amostras e o som
+                // chiava/estalava. A luz das músicas já compensa o atraso (lagMs).
+                const phone = window.matchMedia?.("(pointer: coarse)").matches;
+                try { this.ctx = new AC(phone ? { latencyHint: "balanced" } : undefined); } catch { this.ctx = new AC(); }
+                if (phone) this.MAX_VOICES = 64;
                 // Saída comum: filtro que arredonda os agudos + compressor que evita picos +
                 // limitador no fim. Sem o limitador, muitas notas soando juntas (acordes,
                 // arpejos com pedal, troca de instrumento no meio da música) passavam do
@@ -73,8 +78,10 @@
                 this.out = soften;
                 this.rawOut = master; // sons "raw": sem o filtro, mas ainda pelo limitador
                 this.master = master;
+                ctx.onstatechange = () => this.stateChanged();
             }
-            if (this.ctx.state === "suspended") this.ctx.resume();
+            // "interrupted" = o iPhone parou o áudio (ligação, alarme, outro app tocando).
+            if (this.ctx.state === "suspended" || this.ctx.state === "interrupted") this.ctx.resume().catch(() => {});
             if (this.muted) {
                 // Calado para sair (ver mute) mas a página continuou: o som volta.
                 this.muted = false;
@@ -82,6 +89,36 @@
                 this.master.gain.setTargetAtTime(0.7, this.ctx.currentTime, 0.02);
             }
             return this.ctx;
+        },
+        /**
+         * O sistema parou ou religou o áudio (ligação chegando ou atendida, alarme, outro app
+         * tocando, fone Bluetooth trocando, tela apagando). Parado, o relógio do áudio congela:
+         * as notas seguintes se amontoavam e saíam todas juntas na volta (um estouro), e as
+         * que soavam voltavam do meio (estalo). Agora: ao parar, a música pausa, as notas são
+         * apagadas e a saída fica em zero; ao voltar, a saída sobe devagar.
+         */
+        held: false,
+        onInterrupt: null,
+        stateChanged() {
+            const ctx = this.ctx;
+            const g = this.master.gain;
+            const now = ctx.currentTime;
+            if (ctx.state === "running") {
+                if (!this.held) return;
+                this.held = false;
+                if (this.muted) return;
+                g.cancelScheduledValues(now);
+                g.setValueAtTime(0, now);
+                g.setValueAtTime(0, now + 0.06); // espera as notas antigas sumirem
+                g.linearRampToValueAtTime(0.7, now + 0.2);
+            } else if (ctx.state !== "closed" && !this.held) {
+                this.held = true;
+                this.warm = false; // na volta, a saída de som "acorda" de novo antes da música
+                this.silence(0.03);
+                g.cancelScheduledValues(now);
+                g.setValueAtTime(0, now);
+                this.onInterrupt?.();
+            }
         },
         // Folga (s) ao agendar cada nota: agendar exatamente em "agora" pode cair no passado
         // e cortar o começo da nota (principalmente a 1ª, com o áudio acabando de ligar).
@@ -187,7 +224,7 @@
             tail.connect(raw ? this.rawOut : this.out);
             osc.start(t);
             osc.stop(stopAt + 0.3);
-            this.track(osc, g, key);
+            this.track(osc, g, key, t);
         },
         /**
          * Abafador do piano: depois do envelope da nota, um volume que fica em 1 e, no
@@ -206,8 +243,8 @@
         // Máximo de vozes (osciladores ou amostras) soando juntas: passando disso, a mais
         // antiga some num corte macio. Evita som estourado e o celular engasgando.
         MAX_VOICES: 96,
-        track(node, g, key = 0) {
-            const item = { node, g, key };
+        track(node, g, key = 0, start = 0) {
+            const item = { node, g, key, start };
             this.live.add(item);
             node.onended = () => this.live.delete(item);
             if (this.live.size > this.MAX_VOICES) {
@@ -221,6 +258,10 @@
             const { node, g } = item;
             this.live.delete(item);
             try {
+                // Nota agendada que ainda não começou (a folga LEAD, ou o som esperando a luz):
+                // é cancelada antes de tocar. Descer o volume dela daria um estouro, porque antes
+                // do envelope o volume do oscilador ainda é 1 (bem mais alto que a nota).
+                if (item.start > now + 0.002) { node.stop(now); return; }
                 // Segura o volume exatamente onde está e desce dali (sem pulo = sem estalo).
                 // cancelAndHoldAtTime não existe no Firefox: lá usa o valor lido.
                 if (g.gain.cancelAndHoldAtTime) g.gain.cancelAndHoldAtTime(now);
@@ -299,9 +340,12 @@
             (damp ? this.damper(g, t + expr.pedal) : g).connect(this.out);
             src.start(t);
             if (damp) src.stop(Math.min(t + buffer.duration / rate, t + expr.pedal + 0.4));
-            this.track(src, g, freq);
-            const end = t + Math.max(0.12, seconds);
-            const stopAt = opt.ring ? t + buffer.duration / rate : end + 0.06;
+            this.track(src, g, freq, t);
+            // Som sem loop que acaba antes da nota (Eletrônico, notas longas): apaga antes do
+            // fim do arquivo, que parava seco no meio da onda (estalo).
+            const fileEnd = t + buffer.duration / rate;
+            const end = opt.loop || opt.ring ? t + Math.max(0.12, seconds) : Math.min(t + Math.max(0.12, seconds), fileEnd - 0.06);
+            const stopAt = opt.ring ? fileEnd : end + 0.06;
             if (opt.vib) {
                 // Vibrato ao vivo, na mesma velocidade em qualquer nota; entra devagar.
                 const { cents, rate: hz, delay = 0.3, grow = 0.5 } = opt.vib;
@@ -2606,6 +2650,12 @@
         sound.mute();
     });
     window.addEventListener("pagehide", () => sound.mute());
+    // O sistema parou o áudio com a página aberta (ligação, alarme, outro app tocando):
+    // a partida e a música pausam, como ao trocar de aba; ▶ Continuar segue de onde parou.
+    sound.onInterrupt = () => {
+        pause();
+        if (songPlaying() && !practice) pauseSong();
+    };
     document.addEventListener("visibilitychange", () => {
         if (document.hidden) {
             pause();
