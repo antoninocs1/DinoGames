@@ -48,12 +48,13 @@
             if (!this.ctx) {
                 const AC = window.AudioContext || window.webkitAudioContext;
                 if (!AC) return null;
-                // No celular, buffers de áudio maiores ("balanced"): com o mínimo ("interactive"),
-                // muitas notas juntas (arpejos com pedal, acordes) faltavam amostras e o som
-                // chiava/estalava. A luz das músicas já compensa o atraso (lagMs).
+                // No celular, os maiores buffers de áudio ("playback"): com buffers menores, quando
+                // o aparelho se ocupava (a música começando, a tela desenhando, notas com pedal e
+                // eco) faltavam amostras e saía um estalo. A luz das músicas compensa o atraso (lagMs).
                 const phone = window.matchMedia?.("(pointer: coarse)").matches;
-                try { this.ctx = new AC(phone ? { latencyHint: "balanced" } : undefined); } catch { this.ctx = new AC(); }
-                if (phone) this.MAX_VOICES = 64;
+                this.phone = phone;
+                try { this.ctx = new AC(phone ? { latencyHint: "playback" } : undefined); } catch { this.ctx = new AC(); }
+                if (phone) this.MAX_VOICES = 48;
                 // Folga maior que um bloco de áudio do aparelho (no celular o áudio é calculado
                 // em blocos de 20 a 80 ms, adiantado): o que for agendado já cai no futuro.
                 this.LEAD = Math.max(phone ? 0.06 : 0.03, 0.03 + Math.min(0.08, this.ctx.baseLatency || 0));
@@ -81,6 +82,16 @@
                 this.out = soften;
                 this.rawOut = master; // sons "raw": sem o filtro, mas ainda pelo limitador
                 this.master = master;
+                if (phone) {
+                    // Sinal contínuo grave e baixíssimo (inaudível): no silêncio o celular desliga
+                    // o amplificador do alto-falante e, ao religar na música, dava um estalo.
+                    const hum = ctx.createOscillator();
+                    const hg = ctx.createGain();
+                    hum.frequency.value = 30;
+                    hg.gain.value = 0.0008;
+                    hum.connect(hg).connect(master);
+                    hum.start();
+                }
                 ctx.onstatechange = () => this.stateChanged();
             }
             // "interrupted" = o iPhone parou o áudio (ligação, alarme, outro app tocando).
@@ -88,7 +99,7 @@
             if (this.muted) {
                 // Calado para sair (ver mute) mas a página continuou: o som volta.
                 this.muted = false;
-                this.rampMaster(0.7, 0.06);
+                this.masterTo(0.7, this.LEAD);
             }
             return this.ctx;
         },
@@ -111,8 +122,7 @@
                 if (this.muted) return;
                 g.cancelScheduledValues(now);
                 g.setValueAtTime(0, now);
-                g.setValueAtTime(0, now + this.LEAD + 0.06); // espera as notas antigas sumirem
-                g.linearRampToValueAtTime(0.7, now + this.LEAD + 0.25);
+                this.masterTo(0.7, this.LEAD + 0.06, 0.05); // espera as notas antigas sumirem
             } else if (ctx.state !== "closed" && !this.held) {
                 this.held = true;
                 this.warm = false; // na volta, a saída de som "acorda" de novo antes da música
@@ -167,7 +177,7 @@
                 // alguns celulares desligam o amplificador no silêncio total e ligá-lo dava um
                 // estalo na 1ª, 2ª nota). Espera o relógio do áudio andar de forma estável.
                 this.warm = true;
-                this.tone(40, 0.5, { gain: 0.0006, attack: 0.1, release: 0.1, raw: true });
+                if (!this.phone) this.tone(40, 0.5, { gain: 0.0006, attack: 0.1, release: 0.1, raw: true }); // no celular há o sinal contínuo
                 const t0 = ctx.currentTime;
                 for (let k = 0; k < 20 && ctx.currentTime - t0 < 0.35; k++) await new Promise((r) => setTimeout(r, 40));
             }
@@ -180,7 +190,8 @@
         reverbIn() {
             if (this.verb) return this.verb;
             const ctx = this.ctx;
-            const len = Math.round(ctx.sampleRate * 2.8);
+            // No celular, eco mais curto: o eco longo é a parte mais pesada do som.
+            const len = Math.round(ctx.sampleRate * (this.phone ? 1.8 : 2.8));
             const ir = ctx.createBuffer(2, len, ctx.sampleRate);
             for (let ch = 0; ch < 2; ch++) {
                 const d = ir.getChannelData(ch);
@@ -261,20 +272,19 @@
             }
         },
         /**
-         * Muda um volume para `to` em `secs`, começando daqui a LEAD (no futuro). Agendado em
-         * "agora", no celular o áudio já tinha passado desse instante e o volume pulava de uma
-         * vez (estalo). Só para volumes parados (o fader de cada nota, a saída geral): o valor
-         * lido agora é o mesmo do instante da rampa. Não usa cancelAndHoldAtTime: medido no
-         * Chrome, ele começava a descer antes da hora e caía de uma vez (estalo).
+         * Leva um volume a `to`, daqui a `delay` segundos, numa curva que sempre parte do
+         * volume em que ele está de fato (setTargetAtTime): mesmo que o áudio do celular já
+         * tenha passado do instante pedido, não há pulo. As rampas retas (e o
+         * cancelAndHoldAtTime, medido no Chrome) pulavam de volume = estalo.
+         * Devolve o instante em que o volume já chegou (quase 100%) ao destino.
          */
-        rampTo(param, to, secs) {
-            const at = this.ctx.currentTime + this.LEAD;
-            param.cancelScheduledValues(at);
-            param.setValueAtTime(param.value, at);
-            param.linearRampToValueAtTime(to, at + secs);
-            return at + secs;
+        glide(param, to, delay = 0, secs = 0.04) {
+            const at = this.ctx.currentTime + delay;
+            param.cancelScheduledValues(at); // só tira o que ainda não começou
+            param.setTargetAtTime(to, at, secs / 5);
+            return at + secs * 1.4;
         },
-        rampMaster(to, secs) { return this.rampTo(this.master.gain, to, secs); },
+        masterTo(to, delay = 0, secs = 0.04) { return this.glide(this.master.gain, to, delay, secs); },
         /** Apaga uma voz em `secs` segundos (sem estalo). */
         fade(item, secs) {
             const now = this.ctx.currentTime;
@@ -284,7 +294,7 @@
                 // Nota agendada que ainda não começou: é cancelada antes de tocar. Descer o volume
                 // dela daria um estouro (antes do envelope o volume do oscilador ainda é 1).
                 if (item.start > now + this.LEAD + 0.005) { node.stop(now); return; }
-                node.stop(this.rampTo(g.gain, 0, Math.max(0.03, secs)) + 0.02);
+                node.stop(this.glide(g.gain, 0, 0, Math.max(0.03, secs)) + 0.02);
             } catch { /* já parou */ }
         },
         /** Tecla solta (teclado MIDI): a nota dessa frequência para, como o abafador do piano. */
@@ -309,7 +319,7 @@
             const ctx = this.ctx;
             if (!ctx || !this.master) return;
             this.muted = true;
-            this.rampMaster(0, 0.04);
+            this.masterTo(0, 0, 0.04);
             this.silence(0.04);
         },
         /**
@@ -321,12 +331,14 @@
             if (!ctx || ctx.state !== "running") return;
             // A saída inteira desce a zero (também o eco do Piano e do Órgão, que continuava
             // soando e era cortado seco) e só depois o áudio desliga.
-            this.silence(0.04);
-            const end = this.rampMaster(0, 0.04);
-            const ms = (end - ctx.currentTime) * 1000 + 40;
-            setTimeout(() => {
+            // Começa já (sem a folga LEAD): o sistema pode cortar o áudio logo depois.
+            this.silence(0.03);
+            const end = this.masterTo(0, 0, 0.03);
+            const ms = (end - ctx.currentTime) * 1000 + 30;
+            clearTimeout(this.sleepTimer);
+            this.sleepTimer = setTimeout(() => {
                 if (document.hidden && ctx.state === "running") ctx.suspend().catch(() => {});
-                else if (!this.muted && !this.held) this.rampMaster(0.7, 0.06); // voltou antes de desligar
+                else if (!this.muted && !this.held) this.masterTo(0.7, this.LEAD); // voltou antes de desligar
             }, ms);
         },
         /** Baixa e decodifica o arquivo de uma opção de som (uma vez só). */
@@ -3066,13 +3078,35 @@
         pause();
         if (songPlaying() && !practice) pauseSong();
     };
+    const away = () => {
+        pause();
+        if (songPlaying() && !practice) pauseSong();
+        sound.sleep();
+    };
     document.addEventListener("visibilitychange", () => {
-        if (document.hidden) {
-            pause();
-            if (songPlaying()) pauseSong();
-            sound.sleep();
-        } else if (songPlaying() || practice) keepAwake(true);
+        if (document.hidden) away();
+        else if (songPlaying() || practice) keepAwake(true);
     });
+    document.addEventListener("freeze", away);
+    // Celular: ao minimizar ou fechar, a página perde o foco antes de ficar escondida (a
+    // tela de apps recentes aparece) e o sistema pode cortar o áudio logo em seguida. O
+    // som já desce a zero aí, e a música pausa (▶ Continuar segue de onde parou).
+    if (window.matchMedia?.("(pointer: coarse)").matches) {
+        // Só quando o app inteiro perdeu o foco (o foco passando do menu para o jogo, ou do
+        // jogo para o menu, não conta).
+        const appFocused = () => { try { return window.top.document.hasFocus(); } catch { return document.hasFocus(); } };
+        const lost = () => setTimeout(() => {
+            if (appFocused()) return;
+            if (songPlaying() && !practice) away(); else sound.sleep();
+        }, 0);
+        window.addEventListener("blur", lost);
+        try {
+            if (window.top !== window) {
+                window.top.addEventListener("blur", lost);
+                window.addEventListener("pagehide", () => window.top.removeEventListener("blur", lost));
+            }
+        } catch { /* outro site */ }
+    }
 
     updateSoundButton();
     build();
