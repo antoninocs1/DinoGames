@@ -1,0 +1,146 @@
+Música: Exercício 3 – Valsa (arranjo de Olgany)
+Transcrição em texto: o exercício inteiro, 33 compassos (as duas mãos)
+Nível: fácil
+
+Referência: partitura "Exercício 3 Valsa", arranjo de Olgany (© Olgany). As duas mãos
+na clave de Sol: a mão direita sobe Dó–Mi–Sol (Si–Ré–Lá, Ré–Fá–Lá) e a mão esquerda
+responde com notas longas, uma mão de cada vez.
+Compasso: 3/2
+Andamento: mínima = 80
+Dica: cada tempo é uma mínima (3 mínimas por compasso); conte "1, 2, 3" devagar.
+
+Convenção utilizada:
+MD = mão direita; ME = mão esquerda (as duas na clave de Sol)
+F# = Fá sustenido.
+
+Compasso 1:
+MD:  [p1/2]; [p1/2]; 5C[n1/2];
+ME:  [p1/1.]
+
+Compasso 2:
+MD:  5C[n1/2]; 5E[n1/2]; 5G[n1/2];
+ME:  [p1/1.]
+
+Compasso 3:
+MD:  5G[n1/1]; [p1/2];
+ME:  [p1/2]; [p1/2]; 4G[n1/2];
+
+Compasso 4:
+MD:  [p1/1.]
+ME:  4G[n1/2]; [p1/2]; 4E[n1/2];
+
+Compasso 5:
+MD:  [p1/2]; [p1/2]; 5C[n1/2];
+ME:  4E[n1/2]; [p1/2]; [p1/2];
+
+Compasso 6:
+MD:  5C[n1/2]; 5E[n1/2]; 5G[n1/2];
+ME:  [p1/1.]
+
+Compasso 7:
+MD:  5G[n1/1]; [p1/2];
+ME:  [p1/2]; [p1/2]; 4G[n1/2];
+
+Compasso 8:
+MD:  [p1/1.]
+ME:  4G[n1/2]; [p1/2]; 4F[n1/2];
+
+Compasso 9:
+MD:  [p1/2]; [p1/2]; 4B[n1/2];
+ME:  4F[n1/2]; [p1/2]; [p1/2];
+
+Compasso 10:
+MD:  4B[n1/2]; 5D[n1/2]; 5A[n1/2];
+ME:  [p1/1.]
+
+Compasso 11:
+MD:  5A[n1/1]; [p1/2];
+ME:  [p1/2]; [p1/2]; 4A[n1/2];
+
+Compasso 12:
+MD:  [p1/1.]
+ME:  4A[n1/2]; [p1/2]; 4F[n1/2];
+
+Compasso 13:
+MD:  [p1/2]; [p1/2]; 4B[n1/2];
+ME:  4F[n1/2]; [p1/2]; [p1/2];
+
+Compasso 14:
+MD:  4B[n1/2]; 5D[n1/2]; 5A[n1/2];
+ME:  [p1/1.]
+
+Compasso 15:
+MD:  5A[n1/1]; [p1/2];
+ME:  [p1/2]; [p1/2]; 4A[n1/2];
+
+Compasso 16:
+MD:  [p1/1.]
+ME:  4A[n1/2]; [p1/2]; 4E[n1/2];
+
+Compasso 17:
+MD:  [p1/2]; [p1/2]; 5C[n1/2];
+ME:  4E[n1/2]; [p1/2]; [p1/2];
+
+Compasso 18:
+MD:  5C[n1/2]; 5E[n1/2]; 5G[n1/2];
+ME:  [p1/1.]
+
+Compasso 19:
+MD:  6C[n1/1]; [p1/2];
+ME:  [p1/2]; [p1/2]; 5C[n1/2];
+
+Compasso 20:
+MD:  [p1/1.]
+ME:  5C[n1/2]; [p1/2]; 4G[n1/2];
+
+Compasso 21:
+MD:  [p1/2]; [p1/2]; 5C[n1/2];
+ME:  4G[n1/2]; [p1/2]; [p1/2];
+
+Compasso 22:
+MD:  5C[n1/2]; 5E[n1/2]; 5G[n1/2];
+ME:  [p1/1.]
+
+Compasso 23:
+MD:  6C[n1/1]; [p1/2];
+ME:  [p1/2]; [p1/2]; 5C[n1/2];
+
+Compasso 24:
+MD:  [p1/1.]
+ME:  5C[n1/2]; [p1/2]; 4A[n1/2];
+
+Compasso 25:
+MD:  [p1/2]; [p1/2]; 5D[n1/2];
+ME:  4A[n1/2]; [p1/2]; [p1/2];
+
+Compasso 26:
+MD:  5D[n1/2]; 5F[n1/2]; 5A[n1/2];
+ME:  [p1/1.]
+
+Compasso 27:
+MD:  5A[n1/1]; [p1/2];
+ME:  [p1/2]; 4A[n1/2]; 4A[n1/2];
+
+Compasso 28:
+MD:  5A[n1/2]; 5F#[n1/2]; 5G[n1/2];
+ME:  [p1/1.]
+
+Compasso 29:
+MD:  5E[n1/1]; [p1/2];
+ME:  [p1/2]; 4G[n1/2]; 4G[n1/2];
+
+Compasso 30:
+MD:  5E[n1/2]; 5C[n1/2]; 5E[n1/2];
+ME:  [p1/1.]
+
+Compasso 31:
+MD:  5E[n1/2]; [p1/2]; 5D[n1/2];
+ME:  [p1/2]; 4G[n1/2]; [p1/2];
+
+Compasso 32:
+MD:  5A[n1/2]; [p1/2]; 5G[n1/2];
+ME:  [p1/2]; 4G[n1/2]; [p1/2];
+
+Compasso 33:
+MD:  5C[n1/1]; [p1/2];
+ME:  [p1/2]; 4G[n1/2]; 4C[n1/2];

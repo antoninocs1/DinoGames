@@ -537,6 +537,306 @@ Fim
 Observação: Esta transcrição apresenta o tema principal da melodia completo, com dezesseis compassos e o acorde final, com base na pauta superior da partitura da página 3 (compassos 1 a 8) e na continuação do tema (compassos 9 a 16). Não representa o acompanhamento da pauta inferior do piano.
 `;
 
+    // Igual ao arquivo "Exercicio_3_Valsa_notas.txt" (arranjo de Olgany, 3/2).
+    const VALSA3 = `Música: Exercício 3 – Valsa (arranjo de Olgany)
+Transcrição em texto: o exercício inteiro, 33 compassos (as duas mãos)
+Nível: fácil
+
+Referência: partitura "Exercício 3 Valsa", arranjo de Olgany (© Olgany). As duas mãos
+na clave de Sol: a mão direita sobe Dó–Mi–Sol (Si–Ré–Lá, Ré–Fá–Lá) e a mão esquerda
+responde com notas longas, uma mão de cada vez.
+Compasso: 3/2
+Andamento: mínima = 80
+Dica: cada tempo é uma mínima (3 mínimas por compasso); conte "1, 2, 3" devagar.
+
+Convenção utilizada:
+MD = mão direita; ME = mão esquerda (as duas na clave de Sol)
+F# = Fá sustenido.
+
+Compasso 1:
+MD:  [p1/2]; [p1/2]; 5C[n1/2];
+ME:  [p1/1.]
+
+Compasso 2:
+MD:  5C[n1/2]; 5E[n1/2]; 5G[n1/2];
+ME:  [p1/1.]
+
+Compasso 3:
+MD:  5G[n1/1]; [p1/2];
+ME:  [p1/2]; [p1/2]; 4G[n1/2];
+
+Compasso 4:
+MD:  [p1/1.]
+ME:  4G[n1/2]; [p1/2]; 4E[n1/2];
+
+Compasso 5:
+MD:  [p1/2]; [p1/2]; 5C[n1/2];
+ME:  4E[n1/2]; [p1/2]; [p1/2];
+
+Compasso 6:
+MD:  5C[n1/2]; 5E[n1/2]; 5G[n1/2];
+ME:  [p1/1.]
+
+Compasso 7:
+MD:  5G[n1/1]; [p1/2];
+ME:  [p1/2]; [p1/2]; 4G[n1/2];
+
+Compasso 8:
+MD:  [p1/1.]
+ME:  4G[n1/2]; [p1/2]; 4F[n1/2];
+
+Compasso 9:
+MD:  [p1/2]; [p1/2]; 4B[n1/2];
+ME:  4F[n1/2]; [p1/2]; [p1/2];
+
+Compasso 10:
+MD:  4B[n1/2]; 5D[n1/2]; 5A[n1/2];
+ME:  [p1/1.]
+
+Compasso 11:
+MD:  5A[n1/1]; [p1/2];
+ME:  [p1/2]; [p1/2]; 4A[n1/2];
+
+Compasso 12:
+MD:  [p1/1.]
+ME:  4A[n1/2]; [p1/2]; 4F[n1/2];
+
+Compasso 13:
+MD:  [p1/2]; [p1/2]; 4B[n1/2];
+ME:  4F[n1/2]; [p1/2]; [p1/2];
+
+Compasso 14:
+MD:  4B[n1/2]; 5D[n1/2]; 5A[n1/2];
+ME:  [p1/1.]
+
+Compasso 15:
+MD:  5A[n1/1]; [p1/2];
+ME:  [p1/2]; [p1/2]; 4A[n1/2];
+
+Compasso 16:
+MD:  [p1/1.]
+ME:  4A[n1/2]; [p1/2]; 4E[n1/2];
+
+Compasso 17:
+MD:  [p1/2]; [p1/2]; 5C[n1/2];
+ME:  4E[n1/2]; [p1/2]; [p1/2];
+
+Compasso 18:
+MD:  5C[n1/2]; 5E[n1/2]; 5G[n1/2];
+ME:  [p1/1.]
+
+Compasso 19:
+MD:  6C[n1/1]; [p1/2];
+ME:  [p1/2]; [p1/2]; 5C[n1/2];
+
+Compasso 20:
+MD:  [p1/1.]
+ME:  5C[n1/2]; [p1/2]; 4G[n1/2];
+
+Compasso 21:
+MD:  [p1/2]; [p1/2]; 5C[n1/2];
+ME:  4G[n1/2]; [p1/2]; [p1/2];
+
+Compasso 22:
+MD:  5C[n1/2]; 5E[n1/2]; 5G[n1/2];
+ME:  [p1/1.]
+
+Compasso 23:
+MD:  6C[n1/1]; [p1/2];
+ME:  [p1/2]; [p1/2]; 5C[n1/2];
+
+Compasso 24:
+MD:  [p1/1.]
+ME:  5C[n1/2]; [p1/2]; 4A[n1/2];
+
+Compasso 25:
+MD:  [p1/2]; [p1/2]; 5D[n1/2];
+ME:  4A[n1/2]; [p1/2]; [p1/2];
+
+Compasso 26:
+MD:  5D[n1/2]; 5F[n1/2]; 5A[n1/2];
+ME:  [p1/1.]
+
+Compasso 27:
+MD:  5A[n1/1]; [p1/2];
+ME:  [p1/2]; 4A[n1/2]; 4A[n1/2];
+
+Compasso 28:
+MD:  5A[n1/2]; 5F#[n1/2]; 5G[n1/2];
+ME:  [p1/1.]
+
+Compasso 29:
+MD:  5E[n1/1]; [p1/2];
+ME:  [p1/2]; 4G[n1/2]; 4G[n1/2];
+
+Compasso 30:
+MD:  5E[n1/2]; 5C[n1/2]; 5E[n1/2];
+ME:  [p1/1.]
+
+Compasso 31:
+MD:  5E[n1/2]; [p1/2]; 5D[n1/2];
+ME:  [p1/2]; 4G[n1/2]; [p1/2];
+
+Compasso 32:
+MD:  5A[n1/2]; [p1/2]; 5G[n1/2];
+ME:  [p1/2]; 4G[n1/2]; [p1/2];
+
+Compasso 33:
+MD:  5C[n1/1]; [p1/2];
+ME:  [p1/2]; 4G[n1/2]; 4C[n1/2];`;
+
+    // Igual ao arquivo "Jingle_Bell_notas.txt" (arranjo de Olgany Devay).
+    const JINGLE = `Música: Jingle Bell (Jingle Bells) – James Lord Pierpont (1857), arranjo de Olgany Devay
+Transcrição em texto: a música inteira, 34 compassos (as duas mãos)
+Nível: fácil
+
+Referência: partitura "Jingle Bell", arranjo de Olgany Devay (© Olgany Devay); a melodia é de
+domínio público. Mão direita: a melodia (o refrão "Jingle bells", depois "Dashing through
+the snow" com a nota de baixo junto, e o refrão de novo). Mão esquerda: duas notas por
+compasso, na clave de Sol com o 8 embaixo (soa uma oitava abaixo do escrito).
+Compasso: 4/4
+Andamento: semínima = 80
+Dica: os acordes (Dó, Fá, Sol, Ré) estão no nome de cada compasso.
+
+Convenção utilizada:
+MD = mão direita (melodia); ME = mão esquerda
+
+Compasso 1 (Dó):
+MD:  4E[n1/4]; 4E[n1/4]; 4E[n1/2];
+ME:  3C[n1/2]; 3G[n1/2];
+
+Compasso 2 (Dó):
+MD:  4E[n1/4]; 4E[n1/4]; 4E[n1/2];
+ME:  3C[n1/2]; 3G[n1/2];
+
+Compasso 3:
+MD:  4E[n1/4]; 4G[n1/4]; 4C[n1/4]; 4D[n1/4];
+ME:  3C[n1/2]; 3G[n1/2];
+
+Compasso 4:
+MD:  4E[n1/1];
+ME:  3C[n1/2]; 3D[n1/4]; 3E[n1/4];
+
+Compasso 5 (Fá):
+MD:  4F[n1/4]; 4F[n1/4]; 4F[n1/2];
+ME:  3F[n1/2]; 3C[n1/2];
+
+Compasso 6 (Dó):
+MD:  4E[n1/4]; 4E[n1/4]; 4E[n1/2];
+ME:  3C[n1/2]; 3G[n1/2];
+
+Compasso 7 (Ré):
+MD:  4E[n1/4]; 4D[n1/4]; 4D[n1/4]; 4E[n1/4];
+ME:  3D[n1/2]; 3A[n1/2];
+
+Compasso 8 (Sol):
+MD:  4D[n1/2]; 4G[n1/2];
+ME:  3G[n1/2]; 3D[n1/2];
+
+Compasso 9 (Dó):
+MD:  4E[n1/4]; 4E[n1/4]; 4E[n1/2];
+ME:  3C[n1/2]; 3G[n1/2];
+
+Compasso 10:
+MD:  4E[n1/4]; 4E[n1/4]; 4E[n1/2];
+ME:  3C[n1/2]; 3G[n1/2];
+
+Compasso 11:
+MD:  4E[n1/4]; 4G[n1/4]; 4C[n1/4]; 4D[n1/4];
+ME:  3C[n1/2]; 3G[n1/2];
+
+Compasso 12:
+MD:  4E[n1/1];
+ME:  3C[n1/2]; 3D[n1/4]; 3E[n1/4];
+
+Compasso 13 (Fá):
+MD:  4F[n1/4]; 4F[n1/4]; 4F[n1/2];
+ME:  3F[n1/2]; 3C[n1/2];
+
+Compasso 14 (Dó):
+MD:  4E[n1/4]; 4E[n1/4]; 4E[n1/2];
+ME:  3C[n1/2]; 3G[n1/2];
+
+Compasso 15 (Sol):
+MD:  4G[n1/4]; 4G[n1/4]; 4F[n1/4]; 4D[n1/4];
+ME:  3G[n1/2]; 3D[n1/2];
+
+Compasso 16 (Dó):
+MD:  4C[n1/1];
+ME:  3C[n1/2]; 3G[n1/2];
+
+Compasso 17:
+MD:  3G[n1/4], 4G[n1/4]; 4E[n1/4]; 4D[n1/4]; 4C[n1/4];
+ME:  3C[n1/2]; 3G[n1/2];
+
+Compasso 18:
+MD:  3G[n1/2], 4G[n1/2]; 3G[n1/2], 4G[n1/2];
+ME:  3C[n1/2]; 3G[n1/2];
+
+Compasso 19:
+MD:  3G[n1/4], 4G[n1/4]; 4E[n1/4]; 4D[n1/4]; 4C[n1/4];
+ME:  3C[n1/2]; 3G[n1/2];
+
+Compasso 20 (Fá):
+MD:  3A[n1/2], 4A[n1/2]; 3A[n1/2], 4A[n1/2];
+ME:  3F[n1/2]; 3C[n1/2];
+
+Compasso 21 (Fá):
+MD:  3A[n1/4], 4A[n1/4]; 4F[n1/4]; 4E[n1/4]; 4D[n1/4];
+ME:  3F[n1/2]; 3C[n1/2];
+
+Compasso 22 (Sol):
+MD:  3G[n1/2], 4B[n1/2]; 4B[n1/4]; 4B[n1/4];
+ME:  3G[n1/2]; 3D[n1/2];
+
+Compasso 23 (Sol):
+MD:  4A[n1/4]; 4G[n1/4]; 4F[n1/4]; 4D[n1/4];
+ME:  3G[n1/2]; 3D[n1/2];
+
+Compasso 24 (Dó):
+MD:  4E[n1/1];
+ME:  3C[n1/2]; 3G[n1/2];
+
+Compasso 25 (Dó):
+MD:  3G[n1/4], 4G[n1/4]; 4E[n1/4]; 4D[n1/4]; 4C[n1/4];
+ME:  3C[n1/2]; 3G[n1/2];
+
+Compasso 26:
+MD:  3G[n1/2], 4G[n1/2]; 3G[n1/2], 4G[n1/2];
+ME:  3C[n1/2]; 3G[n1/2];
+
+Compasso 27:
+MD:  3G[n1/4], 4G[n1/4]; 4E[n1/4]; 4D[n1/4]; 4C[n1/4];
+ME:  3C[n1/2]; 3G[n1/2];
+
+Compasso 28 (Fá):
+MD:  3A[n1/2], 4A[n1/2]; 3A[n1/2], 4A[n1/2];
+ME:  3F[n1/2]; 3C[n1/2];
+
+Compasso 29:
+MD:  4A[n1/4]; 4F[n1/4]; 4E[n1/4]; 4D[n1/4];
+ME:  3F[n1/2]; 3C[n1/2];
+
+Compasso 30 (Sol):
+MD:  3G[n1/2], 4B[n1/2]; 4B[n1/4]; 4B[n1/4];
+ME:  3G[n1/2]; 3D[n1/2];
+
+Compasso 31 (Sol):
+MD:  4A[n1/4]; 4G[n1/4]; 4F[n1/4]; 4D[n1/4];
+ME:  3G[n1/2]; 3D[n1/2];
+
+Compasso 32 (Dó):
+MD:  4C[n1/4]; 4C[n1/4]; 4E[n1/4]; 4G[n1/4];
+ME:  3C[n1/2]; 3G[n1/2];
+
+Compasso 33 (Dó):
+MD:  5C[n1/2]; 4C[n1/2];
+ME:  3C[n1/2]; 3G[n1/2];
+
+Compasso 34 (Dó):
+MD:  4C[n1/2], 4E[n1/2], 4G[n1/2]; 4E[n1/2], 4G[n1/2], 5C[n1/2];
+ME:  3C[n1/2]; 3C[n1/2];`;
+
     // Igual ao arquivo "Greensleeves_notas.txt" (canção tradicional inglesa, 16 compassos e a anacruse).
     const GREEN = `Música: Greensleeves – canção tradicional inglesa (século XVI)
 Transcrição em texto: a música inteira, 16 compassos e a anacruse (as duas mãos)
@@ -3170,6 +3470,8 @@ Fim
             { id: "brilha", title: "⭐ Brilha, brilha, estrelinha (muito fácil)", short: "Brilha, brilha, estrelinha", file: "Brilha_brilha_estrelinha_notas.txt", text: SONG_BRILHA },
             { id: "irmao", title: "⭐ Irmão João — cânone (fácil)", short: "Irmão João", file: "Irmao_Joao_notas.txt", text: SONG_IRMAO },
             { id: "parabens", title: "⭐ Parabéns a você (fácil)", short: "Parabéns a você", file: "Parabens_a_voce_notas.txt", text: SONG_PARABENS },
+            { id: "jingle", title: "⭐ Jingle Bell — arranjo de Olgany Devay (fácil)", short: "Jingle Bell", file: "Jingle_Bell_notas.txt", text: JINGLE },
+            { id: "valsa3", title: "⭐ Exercício 3 – Valsa — arranjo de Olgany (fácil)", short: "Exercício 3 – Valsa", file: "Exercicio_3_Valsa_notas.txt", text: VALSA3 },
             { id: "greensleeves", title: "⭐⭐ Greensleeves — tradicional inglesa (médio)", short: "Greensleeves", file: "Greensleeves_notas.txt", text: GREEN },
             { id: "minueto", title: "⭐⭐ Minueto em Sol — Bach/Petzold (médio)", short: "Minueto em Sol", file: "Minueto_em_Sol_notas.txt", text: SONG_MINUETO },
             { id: "elise", title: "⭐⭐ Pour Elise — Beethoven (médio)", short: "Pour Elise", file: "Pour_Elise_notas.txt", text: SONG_ELISE },
