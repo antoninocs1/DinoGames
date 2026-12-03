@@ -537,6 +537,537 @@ Fim
 Observação: Esta transcrição apresenta o tema principal da melodia completo, com dezesseis compassos e o acorde final, com base na pauta superior da partitura da página 3 (compassos 1 a 8) e na continuação do tema (compassos 9 a 16). Não representa o acompanhamento da pauta inferior do piano.
 `;
 
+    // Igual ao arquivo "Ave_Maria_orgao_notas.txt" (arranjo de J. Knuth para órgão, Sol maior, as três estrofes).
+    const AVE_ORGAO = `Música: Ave Maria – Franz Schubert (arranjo para órgão)
+Op. 52 nº 6, D 839, "Latin adaptation", arranjo de J. Knuth: a música inteira com as três estrofes
+
+Referência: partitura de J. Knuth para canto e órgão em Sol maior (Icking Music Archive /
+IMSLP #234989), conferida com a edição C.F. Peters (Mutopia Project, domínio público).
+Mão direita: a melodia do canto (MD) e o acompanhamento em colcheias de tercina (MD2;
+na partitura, em 12/8). Mão esquerda: a voz do meio em mínimas (ME) e o baixo do pedal
+do órgão (ME2). A repetição está escrita por extenso (as três estrofes).
+Dica: escolha o Som Órgão.
+Tom: Sol maior
+Compasso: 4/4
+Andamento: semínima = 80
+Dica: comece com a mão direita só na melodia, ou em Devagar.
+
+Convenção utilizada:
+MD = mão direita (a melodia); MD2 = 2ª voz da mão direita (o acompanhamento)
+ME = mão esquerda (a voz do meio); ME2 = 2ª voz da mão esquerda (o baixo do pedal)
+Com o Tom de Sol maior, F já é sustenido; F= (ou F♮) = Fá natural.
+{3 …} = tercina (as colcheias do 12/8 da partitura); ~ = ligadura
+
+Compasso 1 (introdução):
+MD:  [p1/1]
+MD2: {3 [p1/8]; 4D[n1/8]; 4G[n1/8];} {3 4B[n1/8]; 4G[n1/8]; 4D[n1/8];} {3 [p1/8]; 4D[n1/8]; 4G[n1/8];} {3 4B[n1/8]; 4G[n1/8]; 4D[n1/8];}
+ME:  3B[n1/2]; 3B[n1/2];
+ME2: 2G[n1/1];
+
+Compasso 2:
+MD:  [p1/1]
+MD2: {3 [p1/8]; 4G[n1/8]; 4B[n1/8];} {3 5D[n1/8]; 4B[n1/8]; 4G[n1/8];} {3 [p1/8]; 4B[n1/8]; 5D[n1/8];} {3 5F=[n1/8]; 5D[n1/8]; 4B[n1/8];}
+ME:  4D[n1/2]; 4F=[n1/2];
+ME2: 2G[n1/1];
+
+Compasso 3:
+MD:  [p1/1]
+MD2: {3 [p1/8]; 4G[n1/8]; 5C[n1/8];} {3 5E[n1/8]; 5C[n1/8]; 4G[n1/8];} {3 [p1/8]; 4F[n1/8]; 5C[n1/8];} {3 5Eb[n1/8]; 5C[n1/8]; 4F[n1/8];}
+ME:  4E[n1/2]; 4Eb[n1/2];
+ME2: 2G[n1/1];
+
+Compasso 4:
+MD:  [p1/1]
+MD2: {3 [p1/8]; 4G[n1/8]; 4B[n1/8];} {3 5D[n1/8]; 4B[n1/8]; 4G[n1/8];} {3 [p1/8]; 4D[n1/8]; 4G[n1/8];} {3 4B[n1/8]; 4G[n1/8]; 4D[n1/8];}
+ME:  4D[n1/2]; 3B[n1/2];
+ME2: 2G[n1/1];
+
+Compasso 5 (1ª estrofe: Ave Maria, gratia plena):
+MD:  4G[n1/2.]; 4F[n1/8]; 4G[n1/8];
+MD2: {3 [p1/8]; 4D[n1/8]; 4G[n1/8];} {3 4B[n1/8]; 4G[n1/8]; 4D[n1/8];} {3 [p1/8]; 4C#[n1/8]; 4G[n1/8];} {3 4B[n1/8]; 4G[n1/8]; 4C#[n1/8];}
+ME:  3B[n1/2]; 3B[n1/2];
+ME2: 2G[n1/2]; 3E[n1/2];
+
+Compasso 6:
+MD:  4B[n1/2..]; 4A[n1/8];
+MD2: {3 [p1/8]; 4D[n1/8]; 4G[n1/8];} {3 4B[n1/8]; 4G[n1/8]; 4D[n1/8];} {3 [p1/8]; 4F[n1/8]; 4A[n1/8];} {3 5C[n1/8]; 4A[n1/8]; 4F[n1/8];}
+ME:  3B[n1/2]; 4C[n1/2];
+ME2: 3D[n1/1];
+
+Compasso 7:
+MD:  4G[n1/2.]; [p1/4];
+MD2: {3 [p1/8]; 4E[n1/8]; 4G[n1/8];} {3 4B[n1/8]; 4G[n1/8]; 4E[n1/8];} {3 [p1/8]; 4E[n1/8]; 4G[n1/8];} {3 4B[n1/8]; 4G[n1/8]; 4E[n1/8];}
+ME:  3B[n1/2]; 3B[n1/2];
+ME2: 3E[n1/1];
+
+Compasso 8:
+MD:  4A[n1/4.]; 4B[n1/16]; 4A[n1/16]; 4G[n1/8]; 4F[n1/8]; 4E[n1/8]; 4F[n1/8];
+MD2: {3 [p1/8]; 4E[n1/8]; 4A[n1/8];} {3 5C[n1/8]; 4A[n1/8]; 4E[n1/8];} {3 [p1/8]; 4D[n1/8]; 4F[n1/8];} {3 4A[n1/8]; 4F[n1/8]; 4D[n1/8];}
+ME:  4C[n1/2]; 4C[n1/2];
+ME2: 3C[n1/2]; 3D[n1/2];
+
+Compasso 9:
+MD:  4G[n1/2]; [p1/4]; 4B[n1/4];
+MD2: {3 [p1/8]; 4D[n1/8]; 4G[n1/8];} {3 4B[n1/8]; 4G[n1/8]; 4D[n1/8];} {3 [p1/8]; 4D[n1/8]; 4G[n1/8];} {3 4B[n1/8]; 4G[n1/8]; 4D[n1/8];}
+ME:  3B[n1/2]; 3B[n1/2];
+ME2: 2G[n1/1];
+
+Compasso 10:
+MD:  4B[n1/4.]; 4A[n1/16]; 4G[n1/16]; 4F[n1/8]; 4E[n1/8]; 4B[n1/8.]; 5C#[n1/16];
+MD2: {3 [p1/8]; 4D#[n1/8]; 4G[n1/8];} {3 4B[n1/8]; 4G[n1/8]; 4D#[n1/8];} {3 [p1/8]; 4E[n1/8]; 4G[n1/8];} {3 4B[n1/8]; 4G[n1/8]; 4E[n1/8];}
+ME:  3B[n1/2]; 3B[n1/2];
+ME2: 2G[n1/1];
+
+Compasso 11:
+MD:  4B[n1/4.]; 4B[n1/8]; 4A#[n1/4.]; 4F[n1/8];
+MD2: {3 [p1/8]; 4E[n1/8]; 4G[n1/8];} {3 4B[n1/8]; 4G[n1/8]; 4E[n1/8];} {3 [p1/8]; 4E[n1/8]; 4F[n1/8];} {3 4A#[n1/8]; 4F[n1/8]; 4E[n1/8];}
+ME:  4C#[n1/2]; 4C#[n1/2];
+ME2: 2F[n1/1];
+
+Compasso 12:
+MD:  4A[n1/4.]; 4G[n1/8]; {3 4F[n1/8]; 4A[n1/8]; 4B[n1/8];} {3 5C[n1/8]; 4A[n1/8]; 4F[n1/8];}
+MD2: {3 [p1/8]; 4F[n1/8]; 4A[n1/8];} {3 5C[n1/8]; 4A[n1/8]; 4F[n1/8];} {3 [p1/8]; 4F[n1/8]; 4A[n1/8];} {3 5C[n1/8]; 4A[n1/8]; 4F[n1/8];}
+ME:  4C[n1/2]; 4C[n1/2];
+ME2: 2D#[n1/1];
+
+Compasso 13:
+MD:  4G[n1/2.]; 4B[n1/8]; 4A[n1/8];
+MD2: {3 [p1/8]; 4E[n1/8]; 4G[n1/8];} {3 4B[n1/8]; 4G[n1/8]; 4E[n1/8];} {3 [p1/8]; 4C#[n1/8]; 4G[n1/8];} {3 4B[n1/8]; 4G[n1/8]; 4C#[n1/8];}
+ME:  3B[n1/2]; 3B[n1/2];
+ME2: 2E[n1/1];
+
+Compasso 14:
+MD:  4A[n1/4.]; 4F[n1/8]; {3 4E[n1/8]; 4G#[n1/8]; 4B[n1/8];} {3 5D[n1/8]; 4B[n1/8]; 4G#[n1/8];}
+MD2: {3 [p1/8]; 4D[n1/8]; 4F[n1/8];} {3 4A[n1/8]; 4F[n1/8]; 4D[n1/8];} {3 [p1/8]; 4E[n1/8]; 4G#[n1/8];} {3 5D[n1/8]; 4G#[n1/8]; 4E[n1/8];}
+ME:  3A[n1/2]; 4D[n1/2];
+ME2: 2F[n1/2]; 2B[n1/2];
+
+Compasso 15:
+MD:  4A[n1/2]~ {3 4A[n1/8]; 4E[n1/8]; 4F[n1/8];} {3 4G[n1/16]; 4A[n1/32]; 4G[n1/32]; 4F[n1/8]; 4E[n1/8];}
+MD2: {3 [p1/8]; 4F[n1/8]; 4A[n1/8];} {3 5D[n1/8]; 4A[n1/8]; 4F[n1/8];} {3 [p1/8]; 4G[n1/8]; 4A[n1/8];} {3 5C#[n1/8]; 4A[n1/8]; 4G[n1/8];}
+ME:  4D[n1/2]; 4C#[n1/2];
+ME2: 2A[n1/1];
+
+Compasso 16:
+MD:  4D[n1/2]; [p1/4]; 4D[n1/8]; 4D[n1/8];
+MD2: {3 [p1/8]; 4F[n1/8]; 4A[n1/8];} {3 5D[n1/8]; 4A[n1/8]; 4F[n1/8];} {3 [p1/8]; 4F[n1/8]; 4A[n1/8];} {3 5D[n1/8]; 4A[n1/8]; 4F[n1/8];}
+ME:  4D[n1/2]; 4D[n1/2];
+ME2: 3D[n1/1];
+
+Compasso 17:
+MD:  4A[n1/4.]; 4A[n1/8]; 4A[n1/8.]; 4G#[n1/16]; 4A[n1/8.]; 4B[n1/16];
+MD2: {3 [p1/8]; 4F[n1/8]; 4A[n1/8];} {3 5D[n1/8]; 4A[n1/8]; 4F[n1/8];} {3 [p1/8]; 4F[n1/8]; 4A[n1/8];} {3 5D[n1/8]; 4A[n1/8]; 4F[n1/8];}
+ME:  4C[n1/2]; 4C[n1/2];
+ME2: 3D[n1/1];
+
+Compasso 18:
+MD:  4A[n1/8.]; 4B[n1/16]; 4G[n1/4.]; [p1/8]; 4G[n1/4];
+MD2: {3 [p1/8]; 4G[n1/8]; 4B[n1/8];} {3 5D[n1/8]; 4B[n1/8]; 4G[n1/8];} {3 [p1/8]; 4G[n1/8]; 4B[n1/8];} {3 5D[n1/8]; 4B[n1/8]; 4G[n1/8];}
+ME:  3B[n1/2]; 3B[n1/2];
+ME2: 3D[n1/1];
+
+Compasso 19:
+MD:  4A[n1/4.]; 4A[n1/8]; {3 4A[n1/8]; 4G#[n1/8]; 4A[n1/8];} {3 5C[n1/8]; 4B[n1/8]; 4A[n1/8];}
+MD2: {3 [p1/8]; 4F[n1/8]; 4A[n1/8];} {3 5D[n1/8]; 4A[n1/8]; 4F[n1/8];} {3 [p1/8]; 4F[n1/8]; 4A[n1/8];} {3 5D[n1/8]; 4A[n1/8]; 4F[n1/8];}
+ME:  4C[n1/2]; 4C[n1/2];
+ME2: 3D[n1/1];
+
+Compasso 20:
+MD:  4G[n1/2.]; 4G[n1/4];
+MD2: {3 [p1/8]; 4E[n1/8]; 4G[n1/8];} {3 4B[n1/8]; 4G[n1/8]; 4E[n1/8];} {3 [p1/8]; 3B[n1/8]; 4E[n1/8];} {3 4G[n1/8]; 4E[n1/8]; 3B[n1/8];}
+ME:  3B[n1/2]; 3G[n1/2];
+ME2: 3E[n1/1];
+
+Compasso 21:
+MD:  4A[n1/4.]; 4A[n1/8]; 4B[n1/8.]; 4B[n1/16]; {3 4B[n1/8]; 4A[n1/8]; 4B[n1/8];}
+MD2: {3 [p1/8]; 4D[n1/8]; 4F[n1/8];} {3 4A[n1/8]; 4F[n1/8]; 4D[n1/8];} {3 [p1/8]; 4D#[n1/8]; 4F[n1/8];} {3 4B[n1/8]; 4F[n1/8]; 4D#[n1/8];}
+ME:  3A[n1/2]; 3B[n1/2];
+ME2: 3D[n1/2]; 2B[n1/2];
+
+Compasso 22:
+MD:  5D[n1/4]; 5C[n1/2]; 4E[n1/8]; 4E[n1/8];
+MD2: {3 [p1/8]; 4E[n1/8]; 4A[n1/8];} {3 5C[n1/8]; 4A[n1/8]; 4E[n1/8];} {3 [p1/8]; 4E[n1/8]; 4A[n1/8];} {3 5C[n1/8]; 4A[n1/8]; 4E[n1/8];}
+ME:  4C[n1/2]; 4C[n1/2];
+ME2: 2A[n1/1];
+
+Compasso 23:
+MD:  4B[n1/4.]; 4A[n1/8]; {3 4G[n1/8]; 4F[n1/8]; 4G[n1/8];} {3 4Bb[n1/8]; 4A[n1/8]; 4G[n1/8];}
+MD2: {3 [p1/8]; 4C[n1/8]; 4E[n1/8];} {3 4A[n1/8]; 4E[n1/8]; 4C[n1/8];} {3 [p1/8]; 4C#[n1/8]; 4G[n1/8];} {3 4Bb[n1/8]; 4G[n1/8]; 4C#[n1/8];}
+ME:  3A[n1/2]; 3Bb[n1/2];
+ME2: 3C[n1/2]; 3E[n1/2];
+
+Compasso 24:
+MD:  4A[n1/2.]; [p1/4];
+MD2: {3 [p1/8]; 4D[n1/8]; 4F[n1/8];} {3 4A[n1/8]; 4F[n1/8]; 4D[n1/8];} {3 [p1/8]; 4D[n1/8]; 4F[n1/8];} {3 4A[n1/8]; 4F[n1/8]; 4D[n1/8];}
+ME:  3A[n1/2]; 4C[n1/2];
+ME2: 3D[n1/1];
+
+Compasso 25:
+MD:  4G[n1/2.]; 4F[n1/8]; 4G[n1/8];
+MD2: {3 [p1/8]; 4D[n1/8]; 4G[n1/8];} {3 4B[n1/8]; 4G[n1/8]; 4D[n1/8];} {3 [p1/8]; 4C#[n1/8]; 4G[n1/8];} {3 4B[n1/8]; 4G[n1/8]; 4C#[n1/8];}
+ME:  3B[n1/2]; 3B[n1/2];
+ME2: 2G[n1/2]; 3E[n1/2];
+
+Compasso 26:
+MD:  4B[n1/2..]; 4A[n1/8];
+MD2: {3 [p1/8]; 4D[n1/8]; 4G[n1/8];} {3 4B[n1/8]; 4G[n1/8]; 4D[n1/8];} {3 [p1/8]; 4D[n1/8]; 4F[n1/8];} {3 4A[n1/8]; 4F[n1/8]; 4D[n1/8];}
+ME:  3B[n1/2]; 4C[n1/2];
+ME2: 3D[n1/1];
+
+Compasso 27:
+MD:  4G[n1/2.]; [p1/4];
+MD2: {3 [p1/8]; 4D[n1/8]; 4G[n1/8];} {3 4B[n1/8]; 4G[n1/8]; 4D[n1/8];} {3 [p1/8]; 4D[n1/8]; 4G[n1/8];} {3 4B[n1/8]; 4G[n1/8]; 4D[n1/8];}
+ME:  3B[n1/2]; 3B[n1/2];
+ME2: 2G[n1/1];
+
+Compasso 28 (interlúdio do órgão):
+MD:  [p1/1]
+MD2: {3 [p1/8]; 4G[n1/8]; 4B[n1/8];} {3 5D[n1/8]; 4B[n1/8]; 4G[n1/8];} {3 [p1/8]; 4B[n1/8]; 5D[n1/8];} {3 5F=[n1/8]; 5D[n1/8]; 4B[n1/8];}
+ME:  4D[n1/2]; 4F=[n1/2];
+ME2: 2G[n1/1];
+
+Compasso 29:
+MD:  [p1/1]
+MD2: {3 [p1/8]; 4G[n1/8]; 5C[n1/8];} {3 5E[n1/8]; 5C[n1/8]; 4G[n1/8];} {3 [p1/8]; 4F[n1/8]; 5C[n1/8];} {3 5Eb[n1/8]; 5C[n1/8]; 4F[n1/8];}
+ME:  4E[n1/2]; 4Eb[n1/2];
+ME2: 2G[n1/1];
+
+Compasso 30:
+MD:  [p1/1]
+MD2: {3 [p1/8]; 4G[n1/8]; 4B[n1/8];} {3 5D[n1/8]; 4B[n1/8]; 4G[n1/8];} {3 [p1/8]; 4D[n1/8]; 4G[n1/8];} {3 4B[n1/8]; 4G[n1/8]; 4D[n1/8];}
+ME:  4D[n1/2]; 3B[n1/2];
+ME2: 2G[n1/1];
+
+Compasso 31 (2ª estrofe: Ave Maria, Mater Dei) — compasso 5 da partitura:
+MD:  4G[n1/2.]; 4F[n1/8]; 4G[n1/8];
+MD2: {3 [p1/8]; 4D[n1/8]; 4G[n1/8];} {3 4B[n1/8]; 4G[n1/8]; 4D[n1/8];} {3 [p1/8]; 4C#[n1/8]; 4G[n1/8];} {3 4B[n1/8]; 4G[n1/8]; 4C#[n1/8];}
+ME:  3B[n1/2]; 3B[n1/2];
+ME2: 2G[n1/2]; 3E[n1/2];
+
+Compasso 32 — compasso 6 da partitura:
+MD:  4B[n1/2..]; 4A[n1/8];
+MD2: {3 [p1/8]; 4D[n1/8]; 4G[n1/8];} {3 4B[n1/8]; 4G[n1/8]; 4D[n1/8];} {3 [p1/8]; 4F[n1/8]; 4A[n1/8];} {3 5C[n1/8]; 4A[n1/8]; 4F[n1/8];}
+ME:  3B[n1/2]; 4C[n1/2];
+ME2: 3D[n1/1];
+
+Compasso 33 — compasso 7 da partitura:
+MD:  4G[n1/2.]; [p1/4];
+MD2: {3 [p1/8]; 4E[n1/8]; 4G[n1/8];} {3 4B[n1/8]; 4G[n1/8]; 4E[n1/8];} {3 [p1/8]; 4E[n1/8]; 4G[n1/8];} {3 4B[n1/8]; 4G[n1/8]; 4E[n1/8];}
+ME:  3B[n1/2]; 3B[n1/2];
+ME2: 3E[n1/1];
+
+Compasso 34 — compasso 8 da partitura:
+MD:  4A[n1/4.]; 4B[n1/16]; 4A[n1/16]; 4G[n1/8]; 4F[n1/8]; 4E[n1/8]; 4F[n1/8];
+MD2: {3 [p1/8]; 4E[n1/8]; 4A[n1/8];} {3 5C[n1/8]; 4A[n1/8]; 4E[n1/8];} {3 [p1/8]; 4D[n1/8]; 4F[n1/8];} {3 4A[n1/8]; 4F[n1/8]; 4D[n1/8];}
+ME:  4C[n1/2]; 4C[n1/2];
+ME2: 3C[n1/2]; 3D[n1/2];
+
+Compasso 35 — compasso 9 da partitura:
+MD:  4G[n1/2]; [p1/4]; 4B[n1/4];
+MD2: {3 [p1/8]; 4D[n1/8]; 4G[n1/8];} {3 4B[n1/8]; 4G[n1/8]; 4D[n1/8];} {3 [p1/8]; 4D[n1/8]; 4G[n1/8];} {3 4B[n1/8]; 4G[n1/8]; 4D[n1/8];}
+ME:  3B[n1/2]; 3B[n1/2];
+ME2: 2G[n1/1];
+
+Compasso 36 — compasso 10 da partitura:
+MD:  4B[n1/4.]; 4A[n1/16]; 4G[n1/16]; 4F[n1/8]; 4E[n1/8]; 4B[n1/8.]; 5C#[n1/16];
+MD2: {3 [p1/8]; 4D#[n1/8]; 4G[n1/8];} {3 4B[n1/8]; 4G[n1/8]; 4D#[n1/8];} {3 [p1/8]; 4E[n1/8]; 4G[n1/8];} {3 4B[n1/8]; 4G[n1/8]; 4E[n1/8];}
+ME:  3B[n1/2]; 3B[n1/2];
+ME2: 2G[n1/1];
+
+Compasso 37 — compasso 11 da partitura:
+MD:  4B[n1/4.]; 4B[n1/8]; 4A#[n1/4.]; 4F[n1/8];
+MD2: {3 [p1/8]; 4E[n1/8]; 4G[n1/8];} {3 4B[n1/8]; 4G[n1/8]; 4E[n1/8];} {3 [p1/8]; 4E[n1/8]; 4F[n1/8];} {3 4A#[n1/8]; 4F[n1/8]; 4E[n1/8];}
+ME:  4C#[n1/2]; 4C#[n1/2];
+ME2: 2F[n1/1];
+
+Compasso 38 — compasso 12 da partitura:
+MD:  4A[n1/4.]; 4G[n1/8]; {3 4F[n1/8]; 4A[n1/8]; 4B[n1/8];} {3 5C[n1/8]; 4A[n1/8]; 4F[n1/8];}
+MD2: {3 [p1/8]; 4F[n1/8]; 4A[n1/8];} {3 5C[n1/8]; 4A[n1/8]; 4F[n1/8];} {3 [p1/8]; 4F[n1/8]; 4A[n1/8];} {3 5C[n1/8]; 4A[n1/8]; 4F[n1/8];}
+ME:  4C[n1/2]; 4C[n1/2];
+ME2: 2D#[n1/1];
+
+Compasso 39 — compasso 13 da partitura:
+MD:  4G[n1/2.]; 4B[n1/8]; 4A[n1/8];
+MD2: {3 [p1/8]; 4E[n1/8]; 4G[n1/8];} {3 4B[n1/8]; 4G[n1/8]; 4E[n1/8];} {3 [p1/8]; 4C#[n1/8]; 4G[n1/8];} {3 4B[n1/8]; 4G[n1/8]; 4C#[n1/8];}
+ME:  3B[n1/2]; 3B[n1/2];
+ME2: 2E[n1/1];
+
+Compasso 40 — compasso 14 da partitura:
+MD:  4A[n1/4.]; 4F[n1/8]; {3 4E[n1/8]; 4G#[n1/8]; 4B[n1/8];} {3 5D[n1/8]; 4B[n1/8]; 4G#[n1/8];}
+MD2: {3 [p1/8]; 4D[n1/8]; 4F[n1/8];} {3 4A[n1/8]; 4F[n1/8]; 4D[n1/8];} {3 [p1/8]; 4E[n1/8]; 4G#[n1/8];} {3 5D[n1/8]; 4G#[n1/8]; 4E[n1/8];}
+ME:  3A[n1/2]; 4D[n1/2];
+ME2: 2F[n1/2]; 2B[n1/2];
+
+Compasso 41 — compasso 15 da partitura:
+MD:  4A[n1/2]~ {3 4A[n1/8]; 4E[n1/8]; 4F[n1/8];} {3 4G[n1/16]; 4A[n1/32]; 4G[n1/32]; 4F[n1/8]; 4E[n1/8];}
+MD2: {3 [p1/8]; 4F[n1/8]; 4A[n1/8];} {3 5D[n1/8]; 4A[n1/8]; 4F[n1/8];} {3 [p1/8]; 4G[n1/8]; 4A[n1/8];} {3 5C#[n1/8]; 4A[n1/8]; 4G[n1/8];}
+ME:  4D[n1/2]; 4C#[n1/2];
+ME2: 2A[n1/1];
+
+Compasso 42 — compasso 16 da partitura:
+MD:  4D[n1/2]; [p1/4]; 4D[n1/8]; 4D[n1/8];
+MD2: {3 [p1/8]; 4F[n1/8]; 4A[n1/8];} {3 5D[n1/8]; 4A[n1/8]; 4F[n1/8];} {3 [p1/8]; 4F[n1/8]; 4A[n1/8];} {3 5D[n1/8]; 4A[n1/8]; 4F[n1/8];}
+ME:  4D[n1/2]; 4D[n1/2];
+ME2: 3D[n1/1];
+
+Compasso 43 — compasso 17 da partitura:
+MD:  4A[n1/4.]; 4A[n1/8]; 4A[n1/8.]; 4G#[n1/16]; 4A[n1/8.]; 4B[n1/16];
+MD2: {3 [p1/8]; 4F[n1/8]; 4A[n1/8];} {3 5D[n1/8]; 4A[n1/8]; 4F[n1/8];} {3 [p1/8]; 4F[n1/8]; 4A[n1/8];} {3 5D[n1/8]; 4A[n1/8]; 4F[n1/8];}
+ME:  4C[n1/2]; 4C[n1/2];
+ME2: 3D[n1/1];
+
+Compasso 44 — compasso 18 da partitura:
+MD:  4A[n1/8.]; 4B[n1/16]; 4G[n1/4.]; [p1/8]; 4G[n1/4];
+MD2: {3 [p1/8]; 4G[n1/8]; 4B[n1/8];} {3 5D[n1/8]; 4B[n1/8]; 4G[n1/8];} {3 [p1/8]; 4G[n1/8]; 4B[n1/8];} {3 5D[n1/8]; 4B[n1/8]; 4G[n1/8];}
+ME:  3B[n1/2]; 3B[n1/2];
+ME2: 3D[n1/1];
+
+Compasso 45 — compasso 19 da partitura:
+MD:  4A[n1/4.]; 4A[n1/8]; {3 4A[n1/8]; 4G#[n1/8]; 4A[n1/8];} {3 5C[n1/8]; 4B[n1/8]; 4A[n1/8];}
+MD2: {3 [p1/8]; 4F[n1/8]; 4A[n1/8];} {3 5D[n1/8]; 4A[n1/8]; 4F[n1/8];} {3 [p1/8]; 4F[n1/8]; 4A[n1/8];} {3 5D[n1/8]; 4A[n1/8]; 4F[n1/8];}
+ME:  4C[n1/2]; 4C[n1/2];
+ME2: 3D[n1/1];
+
+Compasso 46 — compasso 20 da partitura:
+MD:  4G[n1/2.]; 4G[n1/4];
+MD2: {3 [p1/8]; 4E[n1/8]; 4G[n1/8];} {3 4B[n1/8]; 4G[n1/8]; 4E[n1/8];} {3 [p1/8]; 3B[n1/8]; 4E[n1/8];} {3 4G[n1/8]; 4E[n1/8]; 3B[n1/8];}
+ME:  3B[n1/2]; 3G[n1/2];
+ME2: 3E[n1/1];
+
+Compasso 47 — compasso 21 da partitura:
+MD:  4A[n1/4.]; 4A[n1/8]; 4B[n1/8.]; 4B[n1/16]; {3 4B[n1/8]; 4A[n1/8]; 4B[n1/8];}
+MD2: {3 [p1/8]; 4D[n1/8]; 4F[n1/8];} {3 4A[n1/8]; 4F[n1/8]; 4D[n1/8];} {3 [p1/8]; 4D#[n1/8]; 4F[n1/8];} {3 4B[n1/8]; 4F[n1/8]; 4D#[n1/8];}
+ME:  3A[n1/2]; 3B[n1/2];
+ME2: 3D[n1/2]; 2B[n1/2];
+
+Compasso 48 — compasso 22 da partitura:
+MD:  5D[n1/4]; 5C[n1/2]; 4E[n1/8]; 4E[n1/8];
+MD2: {3 [p1/8]; 4E[n1/8]; 4A[n1/8];} {3 5C[n1/8]; 4A[n1/8]; 4E[n1/8];} {3 [p1/8]; 4E[n1/8]; 4A[n1/8];} {3 5C[n1/8]; 4A[n1/8]; 4E[n1/8];}
+ME:  4C[n1/2]; 4C[n1/2];
+ME2: 2A[n1/1];
+
+Compasso 49 — compasso 23 da partitura:
+MD:  4B[n1/4.]; 4A[n1/8]; {3 4G[n1/8]; 4F[n1/8]; 4G[n1/8];} {3 4Bb[n1/8]; 4A[n1/8]; 4G[n1/8];}
+MD2: {3 [p1/8]; 4C[n1/8]; 4E[n1/8];} {3 4A[n1/8]; 4E[n1/8]; 4C[n1/8];} {3 [p1/8]; 4C#[n1/8]; 4G[n1/8];} {3 4Bb[n1/8]; 4G[n1/8]; 4C#[n1/8];}
+ME:  3A[n1/2]; 3Bb[n1/2];
+ME2: 3C[n1/2]; 3E[n1/2];
+
+Compasso 50 — compasso 24 da partitura:
+MD:  4A[n1/2.]; [p1/4];
+MD2: {3 [p1/8]; 4D[n1/8]; 4F[n1/8];} {3 4A[n1/8]; 4F[n1/8]; 4D[n1/8];} {3 [p1/8]; 4D[n1/8]; 4F[n1/8];} {3 4A[n1/8]; 4F[n1/8]; 4D[n1/8];}
+ME:  3A[n1/2]; 4C[n1/2];
+ME2: 3D[n1/1];
+
+Compasso 51 — compasso 25 da partitura:
+MD:  4G[n1/2.]; 4F[n1/8]; 4G[n1/8];
+MD2: {3 [p1/8]; 4D[n1/8]; 4G[n1/8];} {3 4B[n1/8]; 4G[n1/8]; 4D[n1/8];} {3 [p1/8]; 4C#[n1/8]; 4G[n1/8];} {3 4B[n1/8]; 4G[n1/8]; 4C#[n1/8];}
+ME:  3B[n1/2]; 3B[n1/2];
+ME2: 2G[n1/2]; 3E[n1/2];
+
+Compasso 52 — compasso 26 da partitura:
+MD:  4B[n1/2..]; 4A[n1/8];
+MD2: {3 [p1/8]; 4D[n1/8]; 4G[n1/8];} {3 4B[n1/8]; 4G[n1/8]; 4D[n1/8];} {3 [p1/8]; 4D[n1/8]; 4F[n1/8];} {3 4A[n1/8]; 4F[n1/8]; 4D[n1/8];}
+ME:  3B[n1/2]; 4C[n1/2];
+ME2: 3D[n1/1];
+
+Compasso 53 — compasso 27 da partitura:
+MD:  4G[n1/2.]; [p1/4];
+MD2: {3 [p1/8]; 4D[n1/8]; 4G[n1/8];} {3 4B[n1/8]; 4G[n1/8]; 4D[n1/8];} {3 [p1/8]; 4D[n1/8]; 4G[n1/8];} {3 4B[n1/8]; 4G[n1/8]; 4D[n1/8];}
+ME:  3B[n1/2]; 3B[n1/2];
+ME2: 2G[n1/1];
+
+Compasso 54 (interlúdio do órgão) — compasso 28 da partitura:
+MD:  [p1/1]
+MD2: {3 [p1/8]; 4G[n1/8]; 4B[n1/8];} {3 5D[n1/8]; 4B[n1/8]; 4G[n1/8];} {3 [p1/8]; 4B[n1/8]; 5D[n1/8];} {3 5F=[n1/8]; 5D[n1/8]; 4B[n1/8];}
+ME:  4D[n1/2]; 4F=[n1/2];
+ME2: 2G[n1/1];
+
+Compasso 55 — compasso 29 da partitura:
+MD:  [p1/1]
+MD2: {3 [p1/8]; 4G[n1/8]; 5C[n1/8];} {3 5E[n1/8]; 5C[n1/8]; 4G[n1/8];} {3 [p1/8]; 4F[n1/8]; 5C[n1/8];} {3 5Eb[n1/8]; 5C[n1/8]; 4F[n1/8];}
+ME:  4E[n1/2]; 4Eb[n1/2];
+ME2: 2G[n1/1];
+
+Compasso 56 — compasso 30 da partitura:
+MD:  [p1/1]
+MD2: {3 [p1/8]; 4G[n1/8]; 4B[n1/8];} {3 5D[n1/8]; 4B[n1/8]; 4G[n1/8];} {3 [p1/8]; 4D[n1/8]; 4G[n1/8];} {3 4B[n1/8]; 4G[n1/8]; 4D[n1/8];}
+ME:  4D[n1/2]; 3B[n1/2];
+ME2: 2G[n1/1];
+
+Compasso 57 (3ª estrofe: Ave Maria, gratia plena) — compasso 5 da partitura:
+MD:  4G[n1/2.]; 4F[n1/8]; 4G[n1/8];
+MD2: {3 [p1/8]; 4D[n1/8]; 4G[n1/8];} {3 4B[n1/8]; 4G[n1/8]; 4D[n1/8];} {3 [p1/8]; 4C#[n1/8]; 4G[n1/8];} {3 4B[n1/8]; 4G[n1/8]; 4C#[n1/8];}
+ME:  3B[n1/2]; 3B[n1/2];
+ME2: 2G[n1/2]; 3E[n1/2];
+
+Compasso 58 — compasso 6 da partitura:
+MD:  4B[n1/2..]; 4A[n1/8];
+MD2: {3 [p1/8]; 4D[n1/8]; 4G[n1/8];} {3 4B[n1/8]; 4G[n1/8]; 4D[n1/8];} {3 [p1/8]; 4F[n1/8]; 4A[n1/8];} {3 5C[n1/8]; 4A[n1/8]; 4F[n1/8];}
+ME:  3B[n1/2]; 4C[n1/2];
+ME2: 3D[n1/1];
+
+Compasso 59 — compasso 7 da partitura:
+MD:  4G[n1/2.]; [p1/4];
+MD2: {3 [p1/8]; 4E[n1/8]; 4G[n1/8];} {3 4B[n1/8]; 4G[n1/8]; 4E[n1/8];} {3 [p1/8]; 4E[n1/8]; 4G[n1/8];} {3 4B[n1/8]; 4G[n1/8]; 4E[n1/8];}
+ME:  3B[n1/2]; 3B[n1/2];
+ME2: 3E[n1/1];
+
+Compasso 60 — compasso 8 da partitura:
+MD:  4A[n1/4.]; 4B[n1/16]; 4A[n1/16]; 4G[n1/8]; 4F[n1/8]; 4E[n1/8]; 4F[n1/8];
+MD2: {3 [p1/8]; 4E[n1/8]; 4A[n1/8];} {3 5C[n1/8]; 4A[n1/8]; 4E[n1/8];} {3 [p1/8]; 4D[n1/8]; 4F[n1/8];} {3 4A[n1/8]; 4F[n1/8]; 4D[n1/8];}
+ME:  4C[n1/2]; 4C[n1/2];
+ME2: 3C[n1/2]; 3D[n1/2];
+
+Compasso 61 — compasso 9 da partitura:
+MD:  4G[n1/2]; [p1/4]; 4B[n1/4];
+MD2: {3 [p1/8]; 4D[n1/8]; 4G[n1/8];} {3 4B[n1/8]; 4G[n1/8]; 4D[n1/8];} {3 [p1/8]; 4D[n1/8]; 4G[n1/8];} {3 4B[n1/8]; 4G[n1/8]; 4D[n1/8];}
+ME:  3B[n1/2]; 3B[n1/2];
+ME2: 2G[n1/1];
+
+Compasso 62 — compasso 10 da partitura:
+MD:  4B[n1/4.]; 4A[n1/16]; 4G[n1/16]; 4F[n1/8]; 4E[n1/8]; 4B[n1/8.]; 5C#[n1/16];
+MD2: {3 [p1/8]; 4D#[n1/8]; 4G[n1/8];} {3 4B[n1/8]; 4G[n1/8]; 4D#[n1/8];} {3 [p1/8]; 4E[n1/8]; 4G[n1/8];} {3 4B[n1/8]; 4G[n1/8]; 4E[n1/8];}
+ME:  3B[n1/2]; 3B[n1/2];
+ME2: 2G[n1/1];
+
+Compasso 63 — compasso 11 da partitura:
+MD:  4B[n1/4.]; 4B[n1/8]; 4A#[n1/4.]; 4F[n1/8];
+MD2: {3 [p1/8]; 4E[n1/8]; 4G[n1/8];} {3 4B[n1/8]; 4G[n1/8]; 4E[n1/8];} {3 [p1/8]; 4E[n1/8]; 4F[n1/8];} {3 4A#[n1/8]; 4F[n1/8]; 4E[n1/8];}
+ME:  4C#[n1/2]; 4C#[n1/2];
+ME2: 2F[n1/1];
+
+Compasso 64 — compasso 12 da partitura:
+MD:  4A[n1/4.]; 4G[n1/8]; {3 4F[n1/8]; 4A[n1/8]; 4B[n1/8];} {3 5C[n1/8]; 4A[n1/8]; 4F[n1/8];}
+MD2: {3 [p1/8]; 4F[n1/8]; 4A[n1/8];} {3 5C[n1/8]; 4A[n1/8]; 4F[n1/8];} {3 [p1/8]; 4F[n1/8]; 4A[n1/8];} {3 5C[n1/8]; 4A[n1/8]; 4F[n1/8];}
+ME:  4C[n1/2]; 4C[n1/2];
+ME2: 2D#[n1/1];
+
+Compasso 65 — compasso 13 da partitura:
+MD:  4G[n1/2.]; 4B[n1/8]; 4A[n1/8];
+MD2: {3 [p1/8]; 4E[n1/8]; 4G[n1/8];} {3 4B[n1/8]; 4G[n1/8]; 4E[n1/8];} {3 [p1/8]; 4C#[n1/8]; 4G[n1/8];} {3 4B[n1/8]; 4G[n1/8]; 4C#[n1/8];}
+ME:  3B[n1/2]; 3B[n1/2];
+ME2: 2E[n1/1];
+
+Compasso 66 — compasso 14 da partitura:
+MD:  4A[n1/4.]; 4F[n1/8]; {3 4E[n1/8]; 4G#[n1/8]; 4B[n1/8];} {3 5D[n1/8]; 4B[n1/8]; 4G#[n1/8];}
+MD2: {3 [p1/8]; 4D[n1/8]; 4F[n1/8];} {3 4A[n1/8]; 4F[n1/8]; 4D[n1/8];} {3 [p1/8]; 4E[n1/8]; 4G#[n1/8];} {3 5D[n1/8]; 4G#[n1/8]; 4E[n1/8];}
+ME:  3A[n1/2]; 4D[n1/2];
+ME2: 2F[n1/2]; 2B[n1/2];
+
+Compasso 67 — compasso 15 da partitura:
+MD:  4A[n1/2]~ {3 4A[n1/8]; 4E[n1/8]; 4F[n1/8];} {3 4G[n1/16]; 4A[n1/32]; 4G[n1/32]; 4F[n1/8]; 4E[n1/8];}
+MD2: {3 [p1/8]; 4F[n1/8]; 4A[n1/8];} {3 5D[n1/8]; 4A[n1/8]; 4F[n1/8];} {3 [p1/8]; 4G[n1/8]; 4A[n1/8];} {3 5C#[n1/8]; 4A[n1/8]; 4G[n1/8];}
+ME:  4D[n1/2]; 4C#[n1/2];
+ME2: 2A[n1/1];
+
+Compasso 68 — compasso 16 da partitura:
+MD:  4D[n1/2]; [p1/4]; 4D[n1/8]; 4D[n1/8];
+MD2: {3 [p1/8]; 4F[n1/8]; 4A[n1/8];} {3 5D[n1/8]; 4A[n1/8]; 4F[n1/8];} {3 [p1/8]; 4F[n1/8]; 4A[n1/8];} {3 5D[n1/8]; 4A[n1/8]; 4F[n1/8];}
+ME:  4D[n1/2]; 4D[n1/2];
+ME2: 3D[n1/1];
+
+Compasso 69 — compasso 17 da partitura:
+MD:  4A[n1/4.]; 4A[n1/8]; 4A[n1/8.]; 4G#[n1/16]; 4A[n1/8.]; 4B[n1/16];
+MD2: {3 [p1/8]; 4F[n1/8]; 4A[n1/8];} {3 5D[n1/8]; 4A[n1/8]; 4F[n1/8];} {3 [p1/8]; 4F[n1/8]; 4A[n1/8];} {3 5D[n1/8]; 4A[n1/8]; 4F[n1/8];}
+ME:  4C[n1/2]; 4C[n1/2];
+ME2: 3D[n1/1];
+
+Compasso 70 — compasso 18 da partitura:
+MD:  4A[n1/8.]; 4B[n1/16]; 4G[n1/4.]; [p1/8]; 4G[n1/4];
+MD2: {3 [p1/8]; 4G[n1/8]; 4B[n1/8];} {3 5D[n1/8]; 4B[n1/8]; 4G[n1/8];} {3 [p1/8]; 4G[n1/8]; 4B[n1/8];} {3 5D[n1/8]; 4B[n1/8]; 4G[n1/8];}
+ME:  3B[n1/2]; 3B[n1/2];
+ME2: 3D[n1/1];
+
+Compasso 71 — compasso 19 da partitura:
+MD:  4A[n1/4.]; 4A[n1/8]; {3 4A[n1/8]; 4G#[n1/8]; 4A[n1/8];} {3 5C[n1/8]; 4B[n1/8]; 4A[n1/8];}
+MD2: {3 [p1/8]; 4F[n1/8]; 4A[n1/8];} {3 5D[n1/8]; 4A[n1/8]; 4F[n1/8];} {3 [p1/8]; 4F[n1/8]; 4A[n1/8];} {3 5D[n1/8]; 4A[n1/8]; 4F[n1/8];}
+ME:  4C[n1/2]; 4C[n1/2];
+ME2: 3D[n1/1];
+
+Compasso 72 — compasso 20 da partitura:
+MD:  4G[n1/2.]; 4G[n1/4];
+MD2: {3 [p1/8]; 4E[n1/8]; 4G[n1/8];} {3 4B[n1/8]; 4G[n1/8]; 4E[n1/8];} {3 [p1/8]; 3B[n1/8]; 4E[n1/8];} {3 4G[n1/8]; 4E[n1/8]; 3B[n1/8];}
+ME:  3B[n1/2]; 3G[n1/2];
+ME2: 3E[n1/1];
+
+Compasso 73 — compasso 21 da partitura:
+MD:  4A[n1/4.]; 4A[n1/8]; 4B[n1/8.]; 4B[n1/16]; {3 4B[n1/8]; 4A[n1/8]; 4B[n1/8];}
+MD2: {3 [p1/8]; 4D[n1/8]; 4F[n1/8];} {3 4A[n1/8]; 4F[n1/8]; 4D[n1/8];} {3 [p1/8]; 4D#[n1/8]; 4F[n1/8];} {3 4B[n1/8]; 4F[n1/8]; 4D#[n1/8];}
+ME:  3A[n1/2]; 3B[n1/2];
+ME2: 3D[n1/2]; 2B[n1/2];
+
+Compasso 74 — compasso 22 da partitura:
+MD:  5D[n1/4]; 5C[n1/2]; 4E[n1/8]; 4E[n1/8];
+MD2: {3 [p1/8]; 4E[n1/8]; 4A[n1/8];} {3 5C[n1/8]; 4A[n1/8]; 4E[n1/8];} {3 [p1/8]; 4E[n1/8]; 4A[n1/8];} {3 5C[n1/8]; 4A[n1/8]; 4E[n1/8];}
+ME:  4C[n1/2]; 4C[n1/2];
+ME2: 2A[n1/1];
+
+Compasso 75 — compasso 23 da partitura:
+MD:  4B[n1/4.]; 4A[n1/8]; {3 4G[n1/8]; 4F[n1/8]; 4G[n1/8];} {3 4Bb[n1/8]; 4A[n1/8]; 4G[n1/8];}
+MD2: {3 [p1/8]; 4C[n1/8]; 4E[n1/8];} {3 4A[n1/8]; 4E[n1/8]; 4C[n1/8];} {3 [p1/8]; 4C#[n1/8]; 4G[n1/8];} {3 4Bb[n1/8]; 4G[n1/8]; 4C#[n1/8];}
+ME:  3A[n1/2]; 3Bb[n1/2];
+ME2: 3C[n1/2]; 3E[n1/2];
+
+Compasso 76 — compasso 24 da partitura:
+MD:  4A[n1/2.]; [p1/4];
+MD2: {3 [p1/8]; 4D[n1/8]; 4F[n1/8];} {3 4A[n1/8]; 4F[n1/8]; 4D[n1/8];} {3 [p1/8]; 4D[n1/8]; 4F[n1/8];} {3 4A[n1/8]; 4F[n1/8]; 4D[n1/8];}
+ME:  3A[n1/2]; 4C[n1/2];
+ME2: 3D[n1/1];
+
+Compasso 77 — compasso 25 da partitura:
+MD:  4G[n1/2.]; 4F[n1/8]; 4G[n1/8];
+MD2: {3 [p1/8]; 4D[n1/8]; 4G[n1/8];} {3 4B[n1/8]; 4G[n1/8]; 4D[n1/8];} {3 [p1/8]; 4C#[n1/8]; 4G[n1/8];} {3 4B[n1/8]; 4G[n1/8]; 4C#[n1/8];}
+ME:  3B[n1/2]; 3B[n1/2];
+ME2: 2G[n1/2]; 3E[n1/2];
+
+Compasso 78 — compasso 26 da partitura:
+MD:  4B[n1/2..]; 4A[n1/8];
+MD2: {3 [p1/8]; 4D[n1/8]; 4G[n1/8];} {3 4B[n1/8]; 4G[n1/8]; 4D[n1/8];} {3 [p1/8]; 4D[n1/8]; 4F[n1/8];} {3 4A[n1/8]; 4F[n1/8]; 4D[n1/8];}
+ME:  3B[n1/2]; 4C[n1/2];
+ME2: 3D[n1/1];
+
+Compasso 79 — compasso 27 da partitura:
+MD:  4G[n1/2.]; [p1/4];
+MD2: {3 [p1/8]; 4D[n1/8]; 4G[n1/8];} {3 4B[n1/8]; 4G[n1/8]; 4D[n1/8];} {3 [p1/8]; 4D[n1/8]; 4G[n1/8];} {3 4B[n1/8]; 4G[n1/8]; 4D[n1/8];}
+ME:  3B[n1/2]; 3B[n1/2];
+ME2: 2G[n1/1];
+
+Compasso 80 (interlúdio do órgão) — compasso 28 da partitura:
+MD:  [p1/1]
+MD2: {3 [p1/8]; 4G[n1/8]; 4B[n1/8];} {3 5D[n1/8]; 4B[n1/8]; 4G[n1/8];} {3 [p1/8]; 4B[n1/8]; 5D[n1/8];} {3 5F=[n1/8]; 5D[n1/8]; 4B[n1/8];}
+ME:  4D[n1/2]; 4F=[n1/2];
+ME2: 2G[n1/1];
+
+Compasso 81 — compasso 29 da partitura:
+MD:  [p1/1]
+MD2: {3 [p1/8]; 4G[n1/8]; 5C[n1/8];} {3 5E[n1/8]; 5C[n1/8]; 4G[n1/8];} {3 [p1/8]; 4F[n1/8]; 5C[n1/8];} {3 5Eb[n1/8]; 5C[n1/8]; 4F[n1/8];}
+ME:  4E[n1/2]; 4Eb[n1/2];
+ME2: 2G[n1/1];
+
+Compasso 82 — compasso 30 da partitura:
+MD:  [p1/1]
+MD2: {3 [p1/8]; 4G[n1/8]; 4B[n1/8];} {3 5D[n1/8]; 4B[n1/8]; 4G[n1/8];} {3 [p1/8]; 4D[n1/8]; 4G[n1/8];} {3 4B[n1/8]; 4G[n1/8]; 4D[n1/8];}
+ME:  4D[n1/2]; 3B[n1/2];
+ME2: 2G[n1/1];
+
+Compasso 83 (final) — compasso 31 da partitura:
+MD:  [p1/1]
+MD2: {3 [p1/8]; 3B[n1/8]; 4D[n1/8];} {3 4G[n1/8]; 4D[n1/8]; 3B[n1/8];} [p1/2];
+ME:  3G[n1/2]; {3 [p1/8]; 3G[n1/8]; 3B[n1/8];} {3 4D[n1/8]; 3B[n1/8]; 3G[n1/8];}
+ME2: 2G[n1/1];
+
+Compasso 84 — compasso 32 da partitura:
+MD:  [p1/1]
+MD2: [p1/1]
+ME:  {3 [p1/8]; 3D[n1/8]; 3G[n1/8];} {3 3B[n1/8]; 3G[n1/8]; 3D[n1/8];} {3 [p1/8]; 3D[n1/8]; 3G[n1/8];} {3 3B[n1/8]; 3G[n1/8]; 3D[n1/8];}
+ME2: 2G[n1/1];
+
+Compasso 85 (acorde final) — compasso 33 da partitura:
+MD:  [p1/1]
+MD2: [p1/1]
+ME:  3D[n1/1], 3G[n1/1], 3B[n1/1];
+ME2: 2G[n1/1];`;
+
     // Igual ao arquivo "Ave_Maria_notas.txt" (Schubert, as duas estrofes, 30 compassos, as duas mãos).
     const AVE = `Música: Ave Maria – Franz Schubert
 Op. 52 nº 6, D 839 ("Ellens dritter Gesang"), a música inteira com as duas estrofes (as duas mãos)
@@ -2283,8 +2814,9 @@ Fim
             { id: "elise", title: "⭐⭐ Pour Elise — Beethoven (médio)", short: "Pour Elise", file: "Pour_Elise_notas.txt", text: SONG_ELISE },
             { id: "canon", title: "⭐⭐ Cânone em Ré — Pachelbel (médio)", short: "Cânone em Ré", file: "Canone_em_Re_notas.txt", text: SONG_CANON },
             { id: "cygne-melodia", title: "⭐⭐ Le Cygne (O Cisne) — Saint-Saëns, melodia e baixo (médio)", short: "Le Cygne (melodia e baixo)", file: "Le_Cygne_melodia_notas.txt", text: CYGNE_MELODIA },
+            { id: "ave-orgao", title: "⭐⭐ Ave Maria — Schubert, órgão em Sol maior (médio)", short: "Ave Maria (órgão)", file: "Ave_Maria_orgao_notas.txt", text: AVE_ORGAO },
             { id: "cygne", title: "⭐⭐⭐ Le Cygne (O Cisne) — Saint-Saëns, piano solo (difícil)", short: "Le Cygne (piano solo)", file: "Le_Cygne_notas.txt", text: CYGNE },
-            { id: "ave", title: "⭐⭐⭐ Ave Maria — Schubert (difícil)", short: "Ave Maria", file: "Ave_Maria_notas.txt", text: AVE },
+            { id: "ave", title: "⭐⭐⭐ Ave Maria — Schubert, piano em Si♭ maior (difícil)", short: "Ave Maria (piano)", file: "Ave_Maria_notas.txt", text: AVE },
             { id: "clair", title: "⭐⭐⭐ Clair de Lune — Debussy (difícil)", short: "Clair de Lune", file: "Clair_de_Lune_notas.txt", text: CLAIR },
         ],
     };
