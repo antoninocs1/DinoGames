@@ -80,8 +80,8 @@ Tetris/  SpaceInvaders/  BatalhaNaval/  DinoRally/  Maze/  Damas/  Domino/  Xadr
 assets/combobox.js    # lista dos <select> no celular (modelo do PCF)
 Maze/maze-server.js   # partidas online do Labirinto (usado pelo server.js)
 SigaDino/sounds.js    # opções de som do Siga o Dino (geradas ou arquivos)
-SigaDino/music.js     # leitura do código de notas (Executar música) e exemplos
-SigaDino/musicas/     # músicas de exemplo em .txt (Ode à Alegria)
+SigaDino/music.js     # leitura do código de notas (Executar música)
+SigaDino/musicas/     # músicas do jogo em .txt + lista.js (a lista 🎼 Músicas: para incluir uma, só o .txt e uma linha lá)
 scripts/gen-sigadino-sounds.js  # gera os arquivos de SigaDino/sounds/ (sintetizados, livres de direitos)
 ```
 

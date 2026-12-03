@@ -1,6 +1,9 @@
 // Service worker do DinoGames: deixa os jogos disponíveis offline e permite instalar como app.
 // Ao alterar arquivos do projeto, aumente CACHE_VERSION para que os usuários recebam a atualização.
-const CACHE_VERSION = "dinogames-v1.117";
+const CACHE_VERSION = "dinogames-v1.118";
+
+// As músicas do Siga o Dino (os .txt) vêm da lista dele: incluir uma música não mexe aqui.
+importScripts("SigaDino/musicas/lista.js");
 
 const APP_FILES = [
     "./",
@@ -105,23 +108,8 @@ const APP_FILES = [
     "SigaDino/engine.js",
     "SigaDino/staff.js",
     "SigaDino/music.js",
+    "SigaDino/musicas/lista.js",
     "SigaDino/select-icons.js",
-    "SigaDino/musicas/Ode_a_Alegria_notas.txt",
-    "SigaDino/musicas/Clair_de_Lune_notas.txt",
-    "SigaDino/musicas/Brilha_brilha_estrelinha_notas.txt",
-    "SigaDino/musicas/Irmao_Joao_notas.txt",
-    "SigaDino/musicas/Parabens_a_voce_notas.txt",
-    "SigaDino/musicas/Jingle_Bell_notas.txt",
-    "SigaDino/musicas/Exercicio_3_Valsa_notas.txt",
-    "SigaDino/musicas/Greensleeves_notas.txt",
-    "SigaDino/musicas/Minueto_em_Sol_notas.txt",
-    "SigaDino/musicas/Pour_Elise_notas.txt",
-    "SigaDino/musicas/Canone_em_Re_notas.txt",
-    "SigaDino/musicas/Le_Cygne_notas.txt",
-    "SigaDino/musicas/Le_Cygne_melodia_notas.txt",
-    "SigaDino/musicas/Ave_Maria_notas.txt",
-    "SigaDino/musicas/Ave_Maria_orgao_notas.txt",
-    "SigaDino/musicas/Ave_Maria_Bach_Gounod_notas.txt",
     "SigaDino/game.js",
 
     "PontosQuadrados/index.html",
@@ -166,6 +154,7 @@ const APP_FILES = [
     "Maze/sounds/step.wav",
     "Maze/sounds/wall_change.wav",
     "Maze/sounds/win.wav",
+    ...self.SIGA_DINO_MUSICAS.map((m) => `SigaDino/musicas/${m.file}`),
 ];
 
 self.addEventListener("install", (event) => {

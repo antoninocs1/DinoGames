@@ -2577,17 +2577,28 @@
         catch { saveSongAs(); }
     };
 
-    // Lista das músicas guardadas no jogo (music.js): escolher carrega no editor.
+    // Lista das músicas guardadas no jogo (musicas/lista.js): escolher carrega no editor.
     mu.example.innerHTML = `<select id="song-pick" aria-label="Músicas do jogo" title="Carregar uma música guardada no jogo">
         <option value="">🎼 Músicas…</option>
         ${MUSIC.EXAMPLES.map((e) => `<option value="${e.id}">${e.title}</option>`).join("")}
     </select>`;
+    const helpSongs = $("help-songs");
+    if (helpSongs) helpSongs.innerHTML = window.SIGA_DINO_MUSICAS.map((e) => `<li>${e.title}</li>`).join("");
+    /** Põe no editor uma música da lista (o .txt é baixado na 1ª vez). */
+    const loadExample = async (ex) => {
+        try {
+            setSongText(await MUSIC.load(ex), ex.file);
+            return true;
+        } catch {
+            setStatus(`Não consegui abrir “${ex.title}”. Confira a internet e tente de novo.`, "soft");
+            return false;
+        }
+    };
     const songPick = $("song-pick");
-    songPick.addEventListener("change", () => {
+    songPick.addEventListener("change", async () => {
         const ex = MUSIC.EXAMPLES.find((e) => e.id === songPick.value);
         songPick.value = "";
-        if (ex && okToReplace()) {
-            setSongText(ex.text, ex.file);
+        if (ex && okToReplace() && (await loadExample(ex))) {
             setStatus(`Música “${ex.title}” carregada. Toque em ▶ Tocar. 🎼`, "turn");
         }
     });
@@ -2735,8 +2746,12 @@
     pasteShortcut(tr.text);
     renderFree();
 
-    // Texto inicial: o último que estava no editor, ou a Ode à Alegria.
-    mu.text.value = savedSong?.text ?? MUSIC.EXAMPLES[0].text;
+    // Texto inicial: o último que estava no editor, ou a 1ª música da lista (baixada já).
+    mu.text.value = savedSong?.text ?? "";
+    if (savedSong?.text == null) {
+        const first = MUSIC.EXAMPLES[0];
+        MUSIC.load(first).then((text) => { if (!mu.text.value && !song.dirty) setSongText(text, first.file); }).catch(() => {});
+    }
     {
         const parsed = MUSIC.parse(mu.text.value);
         songEvents = parsed.events;
@@ -3196,7 +3211,7 @@
             // ?demo=ode, ?demo=canon… escolhe a música (padrão: Pour Elise).
             const want = new URLSearchParams(location.search).get("demo") || "elise";
             const ex = MUSIC.EXAMPLES.find((e) => e.id === want) || MUSIC.EXAMPLES.find((e) => e.id === "elise") || MUSIC.EXAMPLES[0];
-            setSongText(ex.text, ex.file);
+            await loadExample(ex); if (!alive()) return;
             await sleep(1200); if (!alive()) return;
             playSong();
             await sleep(14000); if (!alive()) return;
