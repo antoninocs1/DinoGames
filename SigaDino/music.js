@@ -537,6 +537,95 @@ Fim
 Observação: Esta transcrição apresenta o tema principal da melodia completo, com dezesseis compassos e o acorde final, com base na pauta superior da partitura da página 3 (compassos 1 a 8) e na continuação do tema (compassos 9 a 16). Não representa o acompanhamento da pauta inferior do piano.
 `;
 
+    // Igual ao arquivo "Greensleeves_notas.txt" (canção tradicional inglesa, 16 compassos e a anacruse).
+    const GREEN = `Música: Greensleeves – canção tradicional inglesa (século XVI)
+Transcrição em texto: a música inteira, 16 compassos e a anacruse (as duas mãos)
+Nível: médio
+
+Referência: transcrição de Carlos Peón para voz (ou flauta doce) e piano (IMSLP #216685);
+a melodia é tradicional, de domínio público. Mão direita: a melodia; mão esquerda: um
+acorde por compasso (no 7º e no 15º, dois), que fica soando.
+mp (do compasso 10 em diante, f) · rit. no fim
+Tom: Lá menor
+Compasso: 6/8
+Andamento: semínima. = 50
+Dica: o ritmo "colcheia pontuada + semicolcheia" (longo-curto) aparece em quase todo
+compasso; ouça primeiro em Devagar.
+
+A música começa no fim do compasso (anacruse): o 1º compasso só tem a nota "A-" (o
+tempo antes dela é uma espera [s], sem pausa desenhada).
+Convenção utilizada:
+MD = mão direita (melodia); ME = mão esquerda (acordes)
+Lá menor não tem acidentes na armadura: G# = Sol sustenido; F# = Fá sustenido.
+
+Compasso 1 (anacruse: A-):
+MD:  [s1/2]; [s1/8]; 4A[n1/8];
+ME:  [s1/2]; [s1/8]; [p1/8];
+
+Compasso 2 (las, my love, you):
+MD:  5C[n1/4]; 5D[n1/8]; 5E[n1/8.]; 5F[n1/16]; 5E[n1/8];
+ME:  3A[n1/2.], 4E[n1/2.];
+
+Compasso 3 (do me wrong to):
+MD:  5D[n1/4]; 4B[n1/8]; 4G[n1/8.]; 4A[n1/16]; 4B[n1/8];
+ME:  3G[n1/2.], 4D[n1/2.];
+
+Compasso 4 (cast me off dis-):
+MD:  5C[n1/4]; 4A[n1/8]; 4A[n1/8.]; 4G#[n1/16]; 4A[n1/8];
+ME:  3A[n1/2.], 4E[n1/2.];
+
+Compasso 5 (cour-teous-ly, and):
+MD:  4B[n1/4]; 4G#[n1/8]; 4E[n1/4]; 4A[n1/8];
+ME:  3E[n1/2.], 3G#[n1/2.], 3B[n1/2.];
+
+Compasso 6 (I have loved):
+MD:  5C[n1/4]; 5D[n1/8]; 5E[n1/8.]; 5F[n1/16]; 5E[n1/8];
+ME:  3A[n1/2.], 4E[n1/2.];
+
+Compasso 7 (you so long, de-):
+MD:  5D[n1/4]; 4B[n1/8]; 4G[n1/8.]; 4A[n1/16]; 4B[n1/8];
+ME:  3G[n1/2.], 4D[n1/2.];
+
+Compasso 8 (ligh-ting in your):
+MD:  5C[n1/8.]; 4B[n1/16]; 4A[n1/8]; 4G#[n1/8.]; 4F#[n1/16]; 4G#[n1/8];
+ME:  3F[n1/4.], 4C[n1/4.]; 3E[n1/4.], 3G#[n1/4.], 3B[n1/4.];
+
+Compasso 9 (com-pa-ny.):
+MD:  4A[n1/4]; 4A[n1/8]; 4A[n1/4.];
+ME:  3A[n1/4.], 4C[n1/4.], 4E[n1/4.]; 3A[n1/4.], 4C[n1/4.], 4E[n1/4.];
+
+Compasso 10 (f: Green-sleeves was):
+MD:  5G[n1/4.]; 5G[n1/8.]; 5F#[n1/16]; 5E[n1/8];
+ME:  4C[n1/2.], 4E[n1/2.], 4G[n1/2.];
+
+Compasso 11 (all my joy,):
+MD:  5D[n1/4]; 4B[n1/8]; 4G[n1/8.]; 4A[n1/16]; 4B[n1/8];
+ME:  3G[n1/2.], 3B[n1/2.], 4D[n1/2.];
+
+Compasso 12 (Green-sleeves was):
+MD:  5C[n1/4]; 4A[n1/8]; 4A[n1/8.]; 4G#[n1/16]; 4A[n1/8];
+ME:  3A[n1/2.], 4E[n1/2.];
+
+Compasso 13 (my de-light,):
+MD:  4B[n1/4]; 4G#[n1/8]; 4E[n1/4.];
+ME:  3E[n1/2.], 3G#[n1/2.], 3B[n1/2.];
+
+Compasso 14 (Green-sleeves was my):
+MD:  5G[n1/4.]; 5G[n1/8.]; 5F#[n1/16]; 5E[n1/8];
+ME:  4C[n1/2.], 4E[n1/2.], 4G[n1/2.];
+
+Compasso 15 (heart of gold and):
+MD:  5D[n1/4]; 4B[n1/8]; 4G[n1/8.]; 4A[n1/16]; 4B[n1/8];
+ME:  3G[n1/2.], 3B[n1/2.], 4D[n1/2.];
+
+Compasso 16 (who but my la-dy, rit.):
+MD:  5C[n1/8.]; 4B[n1/16]; 4A[n1/8]; 4G#[n1/8.]; 4F#[n1/16]; 4G#[n1/8];
+ME:  3F[n1/4.], 4C[n1/4.]; 3E[n1/4.], 3G#[n1/4.], 3B[n1/4.];
+
+Compasso 17 (Green-sleeves, com fermata):
+MD:  4A[n1/4]; 4A[n1/8]; 4A[n1/4.];
+ME:  3A[n1/4.], 4C[n1/4.], 4E[n1/4.]; 3A[n1/4.], 4C[n1/4.], 4E[n1/4.];`;
+
     // Igual ao arquivo "Ave_Maria_Bach_Gounod_notas.txt" (Gounod sobre o Prelúdio em Dó de Bach, em Sol maior, 41 compassos).
     const AVE_GOUNOD = `Música: Ave Maria – Bach / Gounod
 "Méditation sur le premier Prélude de J. S. Bach": a melodia de Charles Gounod (1853) sobre o
@@ -3081,6 +3170,7 @@ Fim
             { id: "brilha", title: "⭐ Brilha, brilha, estrelinha (muito fácil)", short: "Brilha, brilha, estrelinha", file: "Brilha_brilha_estrelinha_notas.txt", text: SONG_BRILHA },
             { id: "irmao", title: "⭐ Irmão João — cânone (fácil)", short: "Irmão João", file: "Irmao_Joao_notas.txt", text: SONG_IRMAO },
             { id: "parabens", title: "⭐ Parabéns a você (fácil)", short: "Parabéns a você", file: "Parabens_a_voce_notas.txt", text: SONG_PARABENS },
+            { id: "greensleeves", title: "⭐⭐ Greensleeves — tradicional inglesa (médio)", short: "Greensleeves", file: "Greensleeves_notas.txt", text: GREEN },
             { id: "minueto", title: "⭐⭐ Minueto em Sol — Bach/Petzold (médio)", short: "Minueto em Sol", file: "Minueto_em_Sol_notas.txt", text: SONG_MINUETO },
             { id: "elise", title: "⭐⭐ Pour Elise — Beethoven (médio)", short: "Pour Elise", file: "Pour_Elise_notas.txt", text: SONG_ELISE },
             { id: "canon", title: "⭐⭐ Cânone em Ré — Pachelbel (médio)", short: "Cânone em Ré", file: "Canone_em_Re_notas.txt", text: SONG_CANON },

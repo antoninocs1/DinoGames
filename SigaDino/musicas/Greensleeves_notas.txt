@@ -1,0 +1,87 @@
+Música: Greensleeves – canção tradicional inglesa (século XVI)
+Transcrição em texto: a música inteira, 16 compassos e a anacruse (as duas mãos)
+Nível: médio
+
+Referência: transcrição de Carlos Peón para voz (ou flauta doce) e piano (IMSLP #216685);
+a melodia é tradicional, de domínio público. Mão direita: a melodia; mão esquerda: um
+acorde por compasso (no 7º e no 15º, dois), que fica soando.
+mp (do compasso 10 em diante, f) · rit. no fim
+Tom: Lá menor
+Compasso: 6/8
+Andamento: semínima. = 50
+Dica: o ritmo "colcheia pontuada + semicolcheia" (longo-curto) aparece em quase todo
+compasso; ouça primeiro em Devagar.
+
+A música começa no fim do compasso (anacruse): o 1º compasso só tem a nota "A-" (o
+tempo antes dela é uma espera [s], sem pausa desenhada).
+Convenção utilizada:
+MD = mão direita (melodia); ME = mão esquerda (acordes)
+Lá menor não tem acidentes na armadura: G# = Sol sustenido; F# = Fá sustenido.
+
+Compasso 1 (anacruse: A-):
+MD:  [s1/2]; [s1/8]; 4A[n1/8];
+ME:  [s1/2]; [s1/8]; [p1/8];
+
+Compasso 2 (las, my love, you):
+MD:  5C[n1/4]; 5D[n1/8]; 5E[n1/8.]; 5F[n1/16]; 5E[n1/8];
+ME:  3A[n1/2.], 4E[n1/2.];
+
+Compasso 3 (do me wrong to):
+MD:  5D[n1/4]; 4B[n1/8]; 4G[n1/8.]; 4A[n1/16]; 4B[n1/8];
+ME:  3G[n1/2.], 4D[n1/2.];
+
+Compasso 4 (cast me off dis-):
+MD:  5C[n1/4]; 4A[n1/8]; 4A[n1/8.]; 4G#[n1/16]; 4A[n1/8];
+ME:  3A[n1/2.], 4E[n1/2.];
+
+Compasso 5 (cour-teous-ly, and):
+MD:  4B[n1/4]; 4G#[n1/8]; 4E[n1/4]; 4A[n1/8];
+ME:  3E[n1/2.], 3G#[n1/2.], 3B[n1/2.];
+
+Compasso 6 (I have loved):
+MD:  5C[n1/4]; 5D[n1/8]; 5E[n1/8.]; 5F[n1/16]; 5E[n1/8];
+ME:  3A[n1/2.], 4E[n1/2.];
+
+Compasso 7 (you so long, de-):
+MD:  5D[n1/4]; 4B[n1/8]; 4G[n1/8.]; 4A[n1/16]; 4B[n1/8];
+ME:  3G[n1/2.], 4D[n1/2.];
+
+Compasso 8 (ligh-ting in your):
+MD:  5C[n1/8.]; 4B[n1/16]; 4A[n1/8]; 4G#[n1/8.]; 4F#[n1/16]; 4G#[n1/8];
+ME:  3F[n1/4.], 4C[n1/4.]; 3E[n1/4.], 3G#[n1/4.], 3B[n1/4.];
+
+Compasso 9 (com-pa-ny.):
+MD:  4A[n1/4]; 4A[n1/8]; 4A[n1/4.];
+ME:  3A[n1/4.], 4C[n1/4.], 4E[n1/4.]; 3A[n1/4.], 4C[n1/4.], 4E[n1/4.];
+
+Compasso 10 (f: Green-sleeves was):
+MD:  5G[n1/4.]; 5G[n1/8.]; 5F#[n1/16]; 5E[n1/8];
+ME:  4C[n1/2.], 4E[n1/2.], 4G[n1/2.];
+
+Compasso 11 (all my joy,):
+MD:  5D[n1/4]; 4B[n1/8]; 4G[n1/8.]; 4A[n1/16]; 4B[n1/8];
+ME:  3G[n1/2.], 3B[n1/2.], 4D[n1/2.];
+
+Compasso 12 (Green-sleeves was):
+MD:  5C[n1/4]; 4A[n1/8]; 4A[n1/8.]; 4G#[n1/16]; 4A[n1/8];
+ME:  3A[n1/2.], 4E[n1/2.];
+
+Compasso 13 (my de-light,):
+MD:  4B[n1/4]; 4G#[n1/8]; 4E[n1/4.];
+ME:  3E[n1/2.], 3G#[n1/2.], 3B[n1/2.];
+
+Compasso 14 (Green-sleeves was my):
+MD:  5G[n1/4.]; 5G[n1/8.]; 5F#[n1/16]; 5E[n1/8];
+ME:  4C[n1/2.], 4E[n1/2.], 4G[n1/2.];
+
+Compasso 15 (heart of gold and):
+MD:  5D[n1/4]; 4B[n1/8]; 4G[n1/8.]; 4A[n1/16]; 4B[n1/8];
+ME:  3G[n1/2.], 3B[n1/2.], 4D[n1/2.];
+
+Compasso 16 (who but my la-dy, rit.):
+MD:  5C[n1/8.]; 4B[n1/16]; 4A[n1/8]; 4G#[n1/8.]; 4F#[n1/16]; 4G#[n1/8];
+ME:  3F[n1/4.], 4C[n1/4.]; 3E[n1/4.], 3G#[n1/4.], 3B[n1/4.];
+
+Compasso 17 (Green-sleeves, com fermata):
+MD:  4A[n1/4]; 4A[n1/8]; 4A[n1/4.];
+ME:  3A[n1/4.], 4C[n1/4.], 4E[n1/4.]; 3A[n1/4.], 4C[n1/4.], 4E[n1/4.];
