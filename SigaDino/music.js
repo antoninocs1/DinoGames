@@ -537,6 +537,277 @@ Fim
 Observação: Esta transcrição apresenta o tema principal da melodia completo, com dezesseis compassos e o acorde final, com base na pauta superior da partitura da página 3 (compassos 1 a 8) e na continuação do tema (compassos 9 a 16). Não representa o acompanhamento da pauta inferior do piano.
 `;
 
+    // Igual ao arquivo "Ave_Maria_Bach_Gounod_notas.txt" (Gounod sobre o Prelúdio em Dó de Bach, em Sol maior, 41 compassos).
+    const AVE_GOUNOD = `Música: Ave Maria – Bach / Gounod
+"Méditation sur le premier Prélude de J. S. Bach": a melodia de Charles Gounod (1853) sobre o
+Prelúdio em Dó maior (BWV 846) do Cravo Bem Temperado, de Johann Sebastian Bach.
+A música inteira, 41 compassos (as duas mãos), em Sol maior
+
+Referência: edição digital do Mutopia Project (Yann Leprince, a partir da edição Heugel de
+1856, domínio público), transposta de Dó para Sol maior como na partitura para canto e
+piano das Éditions Outremontaises (IMSLP #130275), de onde vem a melodia do canto (as notas
+divididas pelas sílabas do latim e o final "Amen").
+Mão direita: a melodia (MD) e o arpejo do Prelúdio de Bach em semicolcheias (MD2).
+Mão esquerda: a nota grave de cada meio compasso (ME) e a 2ª nota, que entra logo depois e
+fica soando (ME2).
+Andante semplice (Moderato)
+Tom: Sol maior
+Compasso: 4/4
+Andamento: semínima = 66
+Dica: o arpejo de Bach sozinho (MD2 + ME + ME2) já é uma ótima música para praticar.
+
+Convenção utilizada:
+MD = mão direita (a melodia); MD2 = 2ª voz da mão direita (o arpejo)
+ME = mão esquerda (o baixo); ME2 = 2ª voz da mão esquerda
+Com o Tom de Sol maior, F já é sustenido; F= (ou F♮) = Fá natural.
+~ = ligadura
+
+Compasso 1 (introdução: o Prelúdio em Dó de Bach, aqui em Sol):
+MD:  [p1/1]
+MD2: [p1/8]; 4D[n1/16]; 4G[n1/16]; 4B[n1/16]; 4D[n1/16]; 4G[n1/16]; 4B[n1/16]; [p1/8]; 4D[n1/16]; 4G[n1/16]; 4B[n1/16]; 4D[n1/16]; 4G[n1/16]; 4B[n1/16];
+ME:  3G[n1/2]; 3G[n1/2];
+ME2: [p1/16]; 3B[n1/4..]; [p1/16]; 3B[n1/4..];
+
+Compasso 2:
+MD:  [p1/1]
+MD2: [p1/8]; 4E[n1/16]; 4A[n1/16]; 5C[n1/16]; 4E[n1/16]; 4A[n1/16]; 5C[n1/16]; [p1/8]; 4E[n1/16]; 4A[n1/16]; 5C[n1/16]; 4E[n1/16]; 4A[n1/16]; 5C[n1/16];
+ME:  3G[n1/2]; 3G[n1/2];
+ME2: [p1/16]; 3A[n1/4..]; [p1/16]; 3A[n1/4..];
+
+Compasso 3:
+MD:  [p1/1]
+MD2: [p1/8]; 4D[n1/16]; 4A[n1/16]; 5C[n1/16]; 4D[n1/16]; 4A[n1/16]; 5C[n1/16]; [p1/8]; 4D[n1/16]; 4A[n1/16]; 5C[n1/16]; 4D[n1/16]; 4A[n1/16]; 5C[n1/16];
+ME:  3F[n1/2]; 3F[n1/2];
+ME2: [p1/16]; 3A[n1/4..]; [p1/16]; 3A[n1/4..];
+
+Compasso 4:
+MD:  [p1/1]
+MD2: [p1/8]; 4D[n1/16]; 4G[n1/16]; 4B[n1/16]; 4D[n1/16]; 4G[n1/16]; 4B[n1/16]; [p1/8]; 4D[n1/16]; 4G[n1/16]; 4B[n1/16]; 4D[n1/16]; 4G[n1/16]; 4B[n1/16];
+ME:  3G[n1/2]; 3G[n1/2];
+ME2: [p1/16]; 3B[n1/4..]; [p1/16]; 3B[n1/4..];
+
+Compasso 5 (entra a melodia: Ave Maria):
+MD:  4B[n1/1];
+MD2: [p1/8]; 4D[n1/16]; 4G[n1/16]; 4B[n1/16]; 4D[n1/16]; 4G[n1/16]; 4B[n1/16]; [p1/8]; 4D[n1/16]; 4G[n1/16]; 4B[n1/16]; 4D[n1/16]; 4G[n1/16]; 4B[n1/16];
+ME:  3G[n1/2]; 3G[n1/2];
+ME2: [p1/16]; 3B[n1/4..]; [p1/16]; 3B[n1/4..];
+
+Compasso 6:
+MD:  5C[n1/2.]; [p1/8]; 5C[n1/8];
+MD2: [p1/8]; 4E[n1/16]; 4A[n1/16]; 5C[n1/16]; 4E[n1/16]; 4A[n1/16]; 5C[n1/16]; [p1/8]; 4E[n1/16]; 4A[n1/16]; 5C[n1/16]; 4E[n1/16]; 4A[n1/16]; 5C[n1/16];
+ME:  3G[n1/2]; 3G[n1/2];
+ME2: [p1/16]; 3A[n1/4..]; [p1/16]; 3A[n1/4..];
+
+Compasso 7:
+MD:  5D[n1/2.]; 4A[n1/4];
+MD2: [p1/8]; 4D[n1/16]; 4A[n1/16]; 5C[n1/16]; 4D[n1/16]; 4A[n1/16]; 5C[n1/16]; [p1/8]; 4D[n1/16]; 4A[n1/16]; 5C[n1/16]; 4D[n1/16]; 4A[n1/16]; 5C[n1/16];
+ME:  3F[n1/2]; 3F[n1/2];
+ME2: [p1/16]; 3A[n1/4..]; [p1/16]; 3A[n1/4..];
+
+Compasso 8:
+MD:  4B[n1/2]~ 4B[n1/8]; [p1/8]; [p1/4];
+MD2: [p1/8]; 4D[n1/16]; 4G[n1/16]; 4B[n1/16]; 4D[n1/16]; 4G[n1/16]; 4B[n1/16]; [p1/8]; 4D[n1/16]; 4G[n1/16]; 4B[n1/16]; 4D[n1/16]; 4G[n1/16]; 4B[n1/16];
+ME:  3G[n1/2]; 3G[n1/2];
+ME2: [p1/16]; 3B[n1/4..]; [p1/16]; 3B[n1/4..];
+
+Compasso 9:
+MD:  5E[n1/2]~ 5E[n1/8]; 4E[n1/8]; 4F[n1/8]; 4G[n1/8];
+MD2: [p1/8]; 4E[n1/16]; 4B[n1/16]; 5E[n1/16]; 4E[n1/16]; 4B[n1/16]; 5E[n1/16]; [p1/8]; 4E[n1/16]; 4B[n1/16]; 5E[n1/16]; 4E[n1/16]; 4B[n1/16]; 5E[n1/16];
+ME:  3G[n1/2]; 3G[n1/2];
+ME2: [p1/16]; 3B[n1/4..]; [p1/16]; 3B[n1/4..];
+
+Compasso 10:
+MD:  4A[n1/4.]; 4B[n1/8]; 4A[n1/4]; [p1/4];
+MD2: [p1/8]; 4C#[n1/16]; 4E[n1/16]; 4A[n1/16]; 4C#[n1/16]; 4E[n1/16]; 4A[n1/16]; [p1/8]; 4C#[n1/16]; 4E[n1/16]; 4A[n1/16]; 4C#[n1/16]; 4E[n1/16]; 4A[n1/16];
+ME:  3G[n1/2]; 3G[n1/2];
+ME2: [p1/16]; 3A[n1/4..]; [p1/16]; 3A[n1/4..];
+
+Compasso 11:
+MD:  5D[n1/2]~ 5D[n1/8]; 4D[n1/8]; 4E[n1/8]; 4F[n1/8];
+MD2: [p1/8]; 4D[n1/16]; 4A[n1/16]; 5D[n1/16]; 4D[n1/16]; 4A[n1/16]; 5D[n1/16]; [p1/8]; 4D[n1/16]; 4A[n1/16]; 5D[n1/16]; 4D[n1/16]; 4A[n1/16]; 5D[n1/16];
+ME:  3F[n1/2]; 3F[n1/2];
+ME2: [p1/16]; 3A[n1/4..]; [p1/16]; 3A[n1/4..];
+
+Compasso 12:
+MD:  4G[n1/4.]; 4A[n1/8]; 4G[n1/4]; [p1/4];
+MD2: [p1/8]; 3B[n1/16]; 4D[n1/16]; 4G[n1/16]; 3B[n1/16]; 4D[n1/16]; 4G[n1/16]; [p1/8]; 3B[n1/16]; 4D[n1/16]; 4G[n1/16]; 3B[n1/16]; 4D[n1/16]; 4G[n1/16];
+ME:  3F[n1/2]; 3F[n1/2];
+ME2: [p1/16]; 3G[n1/4..]; [p1/16]; 3G[n1/4..];
+
+Compasso 13:
+MD:  5G[n1/2]~ 5G[n1/8]; 4G[n1/8]; 4A[n1/8]; 4B[n1/8];
+MD2: [p1/8]; 3B[n1/16]; 4D[n1/16]; 4G[n1/16]; 3B[n1/16]; 4D[n1/16]; 4G[n1/16]; [p1/8]; 3B[n1/16]; 4D[n1/16]; 4G[n1/16]; 3B[n1/16]; 4D[n1/16]; 4G[n1/16];
+ME:  3E[n1/2]; 3E[n1/2];
+ME2: [p1/16]; 3G[n1/4..]; [p1/16]; 3G[n1/4..];
+
+Compasso 14:
+MD:  5C#[n1/4.]; 4B[n1/8]; 4A[n1/4]; 4E[n1/4];
+MD2: [p1/8]; 3A[n1/16]; 4C#[n1/16]; 4G[n1/16]; 3A[n1/16]; 4C#[n1/16]; 4G[n1/16]; [p1/8]; 3A[n1/16]; 4C#[n1/16]; 4G[n1/16]; 3A[n1/16]; 4C#[n1/16]; 4G[n1/16];
+ME:  2A[n1/2]; 2A[n1/2];
+ME2: [p1/16]; 3E[n1/4..]; [p1/16]; 3E[n1/4..];
+
+Compasso 15:
+MD:  4F[n1/2]; [p1/4]; 4A[n1/4];
+MD2: [p1/8]; 3A[n1/16]; 4D[n1/16]; 4F[n1/16]; 3A[n1/16]; 4D[n1/16]; 4F[n1/16]; [p1/8]; 3A[n1/16]; 4D[n1/16]; 4F[n1/16]; 3A[n1/16]; 4D[n1/16]; 4F[n1/16];
+ME:  3D[n1/2]; 3D[n1/2];
+ME2: [p1/16]; 3F[n1/4..]; [p1/16]; 3F[n1/4..];
+
+Compasso 16:
+MD:  4B[n1/2]~ 4B[n1/8]; 4B[n1/8]; 5C[n1/8]; 5D[n1/8];
+MD2: [p1/8]; 3B[n1/16]; 4D[n1/16]; 4G#[n1/16]; 3B[n1/16]; 4D[n1/16]; 4G#[n1/16]; [p1/8]; 3B[n1/16]; 4D[n1/16]; 4G#[n1/16]; 3B[n1/16]; 4D[n1/16]; 4G#[n1/16];
+ME:  3D[n1/2]; 3D[n1/2];
+ME2: [p1/16]; 3F=[n1/4..]; [p1/16]; 3F=[n1/4..];
+
+Compasso 17:
+MD:  5E[n1/4..]; 4E[n1/16]; 4E[n1/4]; [p1/4];
+MD2: [p1/8]; 3A[n1/16]; 4E[n1/16]; 4A[n1/16]; 3A[n1/16]; 4E[n1/16]; 4A[n1/16]; [p1/8]; 3A[n1/16]; 4E[n1/16]; 4A[n1/16]; 3A[n1/16]; 4E[n1/16]; 4A[n1/16];
+ME:  3C[n1/2]; 3C[n1/2];
+ME2: [p1/16]; 3E[n1/4..]; [p1/16]; 3E[n1/4..];
+
+Compasso 18:
+MD:  4A[n1/2]~ 4A[n1/8]; 4A[n1/8]; 4B[n1/8]; 5C[n1/8];
+MD2: [p1/8]; 3A[n1/16]; 4C[n1/16]; 4F[n1/16]; 3A[n1/16]; 4C[n1/16]; 4F[n1/16]; [p1/8]; 3A[n1/16]; 4C[n1/16]; 4F[n1/16]; 3A[n1/16]; 4C[n1/16]; 4F[n1/16];
+ME:  3C[n1/2]; 3C[n1/2];
+ME2: [p1/16]; 3Eb[n1/4..]; [p1/16]; 3Eb[n1/4..];
+
+Compasso 19:
+MD:  5D[n1/2]; 4D[n1/4]; [p1/4];
+MD2: [p1/8]; 3G[n1/16]; 4D[n1/16]; 4G[n1/16]; 3G[n1/16]; 4D[n1/16]; 4G[n1/16]; [p1/8]; 3G[n1/16]; 4D[n1/16]; 4G[n1/16]; 3G[n1/16]; 4D[n1/16]; 4G[n1/16];
+ME:  2B[n1/2]; 2B[n1/2];
+ME2: [p1/16]; 3D[n1/4..]; [p1/16]; 3D[n1/4..];
+
+Compasso 20:
+MD:  4G[n1/2]~ 4G[n1/8]; 4G[n1/8]; 4A[n1/8]; 4B[n1/8];
+MD2: [p1/8]; 3E[n1/16]; 3G[n1/16]; 4C[n1/16]; 3E[n1/16]; 3G[n1/16]; 4C[n1/16]; [p1/8]; 3E[n1/16]; 3G[n1/16]; 4C[n1/16]; 3E[n1/16]; 3G[n1/16]; 4C[n1/16];
+ME:  2B[n1/2]; 2B[n1/2];
+ME2: [p1/16]; 3C[n1/4..]; [p1/16]; 3C[n1/4..];
+
+Compasso 21:
+MD:  5C[n1/2]~ 5C[n1/8]; 5C[n1/8]; 5D[n1/8]; 5E[n1/8];
+MD2: [p1/8]; 3E[n1/16]; 3G[n1/16]; 4C[n1/16]; 3E[n1/16]; 3G[n1/16]; 4C[n1/16]; [p1/8]; 3E[n1/16]; 3G[n1/16]; 4C[n1/16]; 3E[n1/16]; 3G[n1/16]; 4C[n1/16];
+ME:  2A[n1/2]; 2A[n1/2];
+ME2: [p1/16]; 3C[n1/4..]; [p1/16]; 3C[n1/4..];
+
+Compasso 22:
+MD:  5F[n1/4.]; 5E[n1/8]; 5D[n1/4]; 4A[n1/4];
+MD2: [p1/8]; 3D[n1/16]; 3F[n1/16]; 4C[n1/16]; 3D[n1/16]; 3F[n1/16]; 4C[n1/16]; [p1/8]; 3D[n1/16]; 3F[n1/16]; 4C[n1/16]; 3D[n1/16]; 3F[n1/16]; 4C[n1/16];
+ME:  2D[n1/2]; 2D[n1/2];
+ME2: [p1/16]; 2A[n1/4..]; [p1/16]; 2A[n1/4..];
+
+Compasso 23:
+MD:  4B[n1/2.]; [p1/4];
+MD2: [p1/8]; 3D[n1/16]; 3G[n1/16]; 3B[n1/16]; 3D[n1/16]; 3G[n1/16]; 3B[n1/16]; [p1/8]; 3D[n1/16]; 3G[n1/16]; 3B[n1/16]; 3D[n1/16]; 3G[n1/16]; 3B[n1/16];
+ME:  2G[n1/2]; 2G[n1/2];
+ME2: [p1/16]; 2B[n1/4..]; [p1/16]; 2B[n1/4..];
+
+Compasso 24 (Sancta Maria):
+MD:  5D[n1/2]; 4B[n1/4]; [p1/8.]; 4B[n1/16];
+MD2: [p1/8]; 3F=[n1/16]; 3G[n1/16]; 3B[n1/16]; 3F=[n1/16]; 3G[n1/16]; 3B[n1/16]; [p1/8]; 3F=[n1/16]; 3G[n1/16]; 3B[n1/16]; 3F=[n1/16]; 3G[n1/16]; 3B[n1/16];
+ME:  2G[n1/2]; 2G[n1/2];
+ME2: [p1/16]; 3D[n1/4..]; [p1/16]; 3D[n1/4..];
+
+Compasso 25:
+MD:  5E[n1/2]; 4E[n1/4]; [p1/4];
+MD2: [p1/8]; 3E[n1/16]; 3G[n1/16]; 3B[n1/16]; 3E[n1/16]; 3G[n1/16]; 3B[n1/16]; [p1/8]; 3E[n1/16]; 3G[n1/16]; 3B[n1/16]; 3E[n1/16]; 3G[n1/16]; 3B[n1/16];
+ME:  2C[n1/2]; 2C[n1/2];
+ME2: [p1/16]; 3C[n1/4..]; [p1/16]; 3C[n1/4..];
+
+Compasso 26:
+MD:  5E[n1/2]; 4G[n1/4]; [p1/8.]; 5E[n1/16];
+MD2: [p1/8]; 3E[n1/16]; 3G[n1/16]; 3Bb[n1/16]; 3E[n1/16]; 3G[n1/16]; 3Bb[n1/16]; [p1/8]; 3E[n1/16]; 3G[n1/16]; 3Bb[n1/16]; 3E[n1/16]; 3G[n1/16]; 3Bb[n1/16];
+ME:  2C#[n1/2]; 2C#[n1/2];
+ME2: [p1/16]; 2G[n1/4..]; [p1/16]; 2G[n1/4..];
+
+Compasso 27:
+MD:  5G[n1/2]; 4Bb[n1/4]; [p1/8.]; 5G[n1/16];
+MD2: [p1/8]; 3F[n1/16]; 3G[n1/16]; 3Bb[n1/16]; 3F[n1/16]; 3G[n1/16]; 3Bb[n1/16]; [p1/8]; 3F[n1/16]; 3G[n1/16]; 3Bb[n1/16]; 3F[n1/16]; 3G[n1/16]; 3Bb[n1/16];
+ME:  2D[n1/2]; 2D[n1/2];
+ME2: [p1/16]; 2Bb[n1/4..]; [p1/16]; 2Bb[n1/4..];
+
+Compasso 28:
+MD:  5G[n1/2]; 4A[n1/4]; [p1/4];
+MD2: [p1/8]; 3F[n1/16]; 3G[n1/16]; 3A[n1/16]; 3F[n1/16]; 3G[n1/16]; 3A[n1/16]; [p1/8]; 3F[n1/16]; 3G[n1/16]; 3A[n1/16]; 3F[n1/16]; 3G[n1/16]; 3A[n1/16];
+ME:  2Eb[n1/2]; 2Eb[n1/2];
+ME2: [p1/16]; 3C[n1/4..]; [p1/16]; 3C[n1/4..];
+
+Compasso 29 (Ora pro nobis):
+MD:  4A[n1/2]~ 4A[n1/8]; 4A[n1/8]; 4G[n1/8]; 4F[n1/8];
+MD2: [p1/8]; 3D[n1/16]; 3F[n1/16]; 3A[n1/16]; 3D[n1/16]; 3F[n1/16]; 3A[n1/16]; [p1/8]; 3D[n1/16]; 3F[n1/16]; 3A[n1/16]; 3D[n1/16]; 3F[n1/16]; 3A[n1/16];
+ME:  2D[n1/2]; 2D[n1/2];
+ME2: [p1/16]; 3C[n1/4..]; [p1/16]; 3C[n1/4..];
+
+Compasso 30:
+MD:  5D[n1/4.]; 4B[n1/8]; 4G[n1/4]; [p1/4];
+MD2: [p1/8]; 3D[n1/16]; 3G[n1/16]; 3B[n1/16]; 3D[n1/16]; 3G[n1/16]; 3B[n1/16]; [p1/8]; 3D[n1/16]; 3G[n1/16]; 3B[n1/16]; 3D[n1/16]; 3G[n1/16]; 3B[n1/16];
+ME:  2D[n1/2]; 2D[n1/2];
+ME2: [p1/16]; 2B[n1/4..]; [p1/16]; 2B[n1/4..];
+
+Compasso 31:
+MD:  5C[n1/2]~ 5C[n1/8]; 5C[n1/8]; 4B[n1/8]; 4A[n1/8];
+MD2: [p1/8]; 3D[n1/16]; 3G[n1/16]; 4C[n1/16]; 3D[n1/16]; 3G[n1/16]; 4C[n1/16]; [p1/8]; 3D[n1/16]; 3G[n1/16]; 4C[n1/16]; 3D[n1/16]; 3G[n1/16]; 4C[n1/16];
+ME:  2D[n1/2]; 2D[n1/2];
+ME2: [p1/16]; 2A[n1/4..]; [p1/16]; 2A[n1/4..];
+
+Compasso 32:
+MD:  5A[n1/4.]; 5F[n1/8]; 5D[n1/4]; [p1/4];
+MD2: [p1/8]; 3D[n1/16]; 3F[n1/16]; 4C[n1/16]; 3D[n1/16]; 3F[n1/16]; 4C[n1/16]; [p1/8]; 3D[n1/16]; 3F[n1/16]; 4C[n1/16]; 3D[n1/16]; 3F[n1/16]; 4C[n1/16];
+ME:  2D[n1/2]; 2D[n1/2];
+ME2: [p1/16]; 2A[n1/4..]; [p1/16]; 2A[n1/4..];
+
+Compasso 33:
+MD:  5E[n1/2]~ 5E[n1/8]; 5E[n1/8]; 5F[n1/8]; 5G[n1/8];
+MD2: [p1/8]; 3E[n1/16]; 3G[n1/16]; 4C#[n1/16]; 3E[n1/16]; 3G[n1/16]; 4C#[n1/16]; [p1/8]; 3E[n1/16]; 3G[n1/16]; 4C#[n1/16]; 3E[n1/16]; 3G[n1/16]; 4C#[n1/16];
+ME:  2D[n1/2]; 2D[n1/2];
+ME2: [p1/16]; 2Bb[n1/4..]; [p1/16]; 2Bb[n1/4..];
+
+Compasso 34:
+MD:  5B[n1/2]~ 5B[n1/8]; 5G[n1/8]; 5D[n1/8]; 4B[n1/8];
+MD2: [p1/8]; 3D[n1/16]; 3G[n1/16]; 4D[n1/16]; 3D[n1/16]; 3G[n1/16]; 4D[n1/16]; [p1/8]; 3D[n1/16]; 3G[n1/16]; 4D[n1/16]; 3D[n1/16]; 3G[n1/16]; 4D[n1/16];
+ME:  2D[n1/2]; 2D[n1/2];
+ME2: [p1/16]; 2B[n1/4..]; [p1/16]; 2B[n1/4..];
+
+Compasso 35:
+MD:  4A[n1/2]~ 4A[n1/8]; 5E[n1/8]; 5F[n1/8]; 5E[n1/8];
+MD2: [p1/8]; 3D[n1/16]; 3G[n1/16]; 4C[n1/16]; 3D[n1/16]; 3G[n1/16]; 4C[n1/16]; [p1/8]; 3D[n1/16]; 3G[n1/16]; 4C[n1/16]; 3D[n1/16]; 3G[n1/16]; 4C[n1/16];
+ME:  2D[n1/2]; 2D[n1/2];
+ME2: [p1/16]; 2A[n1/4..]; [p1/16]; 2A[n1/4..];
+
+Compasso 36:
+MD:  5D[n1/8]; 5A[n1/8]; 5F[n1/8]; 5D[n1/8]; 5C[n1/8]; 4A[n1/8]; 4F[n1/8]; 4D[n1/8];
+MD2: [p1/8]; 3D[n1/16]; 3F[n1/16]; 4C[n1/16]; 3D[n1/16]; 3F[n1/16]; 4C[n1/16]; [p1/8]; 3D[n1/16]; 3F[n1/16]; 4C[n1/16]; 3D[n1/16]; 3F[n1/16]; 4C[n1/16];
+ME:  2D[n1/2]; 2D[n1/2];
+ME2: [p1/16]; 2A[n1/4..]; [p1/16]; 2A[n1/4..];
+
+Compasso 37 (Amen):
+MD:  4G[n1/1];
+MD2: [p1/8]; 3D[n1/16]; 3F=[n1/16]; 3B[n1/16]; 3D[n1/16]; 3F=[n1/16]; 3B[n1/16]; [p1/8]; 3D[n1/16]; 3F=[n1/16]; 3B[n1/16]; 3D[n1/16]; 3F=[n1/16]; 3B[n1/16];
+ME:  1G[n1/2]; 1G[n1/2];
+ME2: [p1/16]; 2G[n1/4..]; [p1/16]; 2G[n1/4..];
+
+Compasso 38:
+MD:  4G[n1/2]; [p1/2];
+MD2: [p1/8]; 3C[n1/16]; 3E[n1/16]; 3G[n1/16]; 3E[n1/16]; 3G[n1/16]; 4C[n1/16]; 3G[n1/16]; 3E[n1/16]; 3G[n1/16]; 3E[n1/16]; 3C[n1/16]; 3E[n1/16]; 3C[n1/16]; 2A[n1/16];
+ME:  1G[n1/1];
+ME2: [p1/16]; 2G[n1/2..]~ 2G[n1/16];
+
+Compasso 39:
+MD:  5D[n1/1];
+MD2: [p1/8]; 4D[n1/16]; 4F[n1/16]; 4A[n1/16]; 5C[n1/16]; 4A[n1/16]; 4F[n1/16]; 4A[n1/16]; 4F[n1/16]; 4D[n1/16]; 4F[n1/16]; 3A[n1/16]; 4C[n1/16]; 3B[n1/16]; 3A[n1/16];
+ME:  1G[n1/1];
+ME2: [p1/16]; 2F[n1/2..]~ 2F[n1/16];
+
+Compasso 40 (acorde final):
+MD:  5D[n1/2.]; [p1/4];
+MD2: 3B[n1/1]~, 4D[n1/1]~, 4G[n1/1]~
+ME:  1G[n1/1]~
+ME2: 2D[n1/1]~, 2G[n1/1]~
+
+Compasso 41:
+MD:  [p1/1]
+MD2: 3B[n1/8], 4D[n1/8], 4G[n1/8]; [p1/4.]; [p1/2];
+ME:  1G[n1/8]; [p1/4.]; [p1/2];
+ME2: 2D[n1/8], 2G[n1/8]; [p1/4.]; [p1/2];`;
+
     // Igual ao arquivo "Ave_Maria_orgao_notas.txt" (arranjo de J. Knuth para órgão, Sol maior, as três estrofes).
     const AVE_ORGAO = `Música: Ave Maria – Franz Schubert (arranjo para órgão)
 Op. 52 nº 6, D 839, "Latin adaptation", arranjo de J. Knuth: a música inteira com as três estrofes
@@ -2814,9 +3085,10 @@ Fim
             { id: "elise", title: "⭐⭐ Pour Elise — Beethoven (médio)", short: "Pour Elise", file: "Pour_Elise_notas.txt", text: SONG_ELISE },
             { id: "canon", title: "⭐⭐ Cânone em Ré — Pachelbel (médio)", short: "Cânone em Ré", file: "Canone_em_Re_notas.txt", text: SONG_CANON },
             { id: "cygne-melodia", title: "⭐⭐ Le Cygne (O Cisne) — Saint-Saëns, melodia e baixo (médio)", short: "Le Cygne (melodia e baixo)", file: "Le_Cygne_melodia_notas.txt", text: CYGNE_MELODIA },
-            { id: "ave-orgao", title: "⭐⭐ Ave Maria — Schubert, órgão em Sol maior (médio)", short: "Ave Maria (órgão)", file: "Ave_Maria_orgao_notas.txt", text: AVE_ORGAO },
+            { id: "ave-orgao", title: "⭐⭐ Ave Maria — Schubert, órgão em Sol maior (médio)", short: "Ave Maria, Schubert (órgão)", file: "Ave_Maria_orgao_notas.txt", text: AVE_ORGAO },
             { id: "cygne", title: "⭐⭐⭐ Le Cygne (O Cisne) — Saint-Saëns, piano solo (difícil)", short: "Le Cygne (piano solo)", file: "Le_Cygne_notas.txt", text: CYGNE },
-            { id: "ave", title: "⭐⭐⭐ Ave Maria — Schubert, piano em Si♭ maior (difícil)", short: "Ave Maria (piano)", file: "Ave_Maria_notas.txt", text: AVE },
+            { id: "ave", title: "⭐⭐⭐ Ave Maria — Schubert, piano em Si♭ maior (difícil)", short: "Ave Maria, Schubert (piano)", file: "Ave_Maria_notas.txt", text: AVE },
+            { id: "ave-gounod", title: "⭐⭐⭐ Ave Maria — Bach/Gounod (difícil)", short: "Ave Maria (Bach/Gounod)", file: "Ave_Maria_Bach_Gounod_notas.txt", text: AVE_GOUNOD },
             { id: "clair", title: "⭐⭐⭐ Clair de Lune — Debussy (difícil)", short: "Clair de Lune", file: "Clair_de_Lune_notas.txt", text: CLAIR },
         ],
     };
