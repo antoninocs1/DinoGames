@@ -67,6 +67,6 @@ Compasso 16:
 Compasso 17 (final com acorde de Dó maior: Dó, Mi e Sol juntos):
 4C[n1], 4E[n1], 4G[n1];
 
-Fim
+:Fim
 
 Observação: Esta transcrição apresenta o tema principal da melodia completo, com dezesseis compassos e o acorde final, com base na pauta superior da partitura da página 3 (compassos 1 a 8) e na continuação do tema (compassos 9 a 16). Não representa o acompanhamento da pauta inferior do piano.

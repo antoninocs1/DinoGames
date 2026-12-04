@@ -45,4 +45,4 @@ ME:  3C[n1/4]; 2G[n1/4]; 3C[n1/2];
 Compasso 10:
 MD:  [p1];
 ME:  3C[n1/4]; 2G[n1/4]; 3C[n1/2];
-Fim
+:Fim

@@ -191,4 +191,4 @@ Compasso 45 (fim da parte A):
 MD:  4A[n1/4.];
 ME:  2A[n1/16]; 3E[n1/16]; 3A[n1/16]; [p1/16]; [p1/8];
 
-Fim
+:Fim

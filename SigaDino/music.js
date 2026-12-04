@@ -49,7 +49,10 @@
    "semínima. = 60"…) no meio do texto vale dali em diante; "Andamento: a tempo" volta ao
    do começo. Cada evento ganha tempo (semínimas por minuto) e tmark (índice em tempos).
    "Música: Nome da música" dá o título, mostrado em cima do pentagrama.
-   Uma linha "Fim" (ou ":Fim") põe a barra dupla de fim depois da última nota.
+   ":Fim" (ou uma linha só com "Fim") põe a barra dupla de fim depois da última nota;
+   "Observação: fim…" não conta (os dois-pontos têm que estar colados no Fim).
+   "Compasso 12:" (marcador, maiúsculo ou minúsculo) dá o número do compasso que começa ali
+   (ev.number); sem fórmula de compasso, só os marcadores e "|" fazem a barra.
    Duas mãos (piano): "MD:" (mão direita) e "ME:" (mão esquerda) — vale também
    "Mão direita:" / "Mão esquerda:". O que vem depois do marcador é daquela mão até
    o próximo marcador; sem marcador, tudo é mão direita. Cada mão tem a sua linha do
@@ -138,6 +141,8 @@
         const meterAt = (pos) => { let k = meters[0]?.info || null; for (const x of meters) { if (x.pos > pos) break; k = x.info; } return k; };
         const tempoAt = (pos) => { let k = tempos.length ? 0 : -1; tempos.forEach((t, i) => { if (t.pos <= pos) k = i; }); return k; };
         let events = lists.md, lastEnd = -1;
+        // Marcadores "Compasso 12:" (maiúsculo ou minúsculo): o número do compasso que vem depois.
+        const barMarks = [...text.matchAll(/^[ \t]*compasso[ \t]+(\d{1,4})(?!\d)/gim)].map((x) => ({ pos: x.index, n: Number(x[1]) }));
         // Quiálteras: "{3 …}", "{2 …}" ou "{n:m …}" (n notas no tempo de m).
         const groups = [];
         let g;
@@ -175,7 +180,8 @@
             // "~" logo depois da nota anterior = ligadura para a próxima (resolvida no fim).
             if (/^\s*~/.test(gap) && events.length) events[events.length - 1].tieNext = true;
             // Linha nova, "Compasso" ou "|" antes desta nota = começa outro compasso.
-            const bar = events.length > 0 && /\n|compasso|\|/i.test(gap);
+            // Com marcadores "Compasso N:" no texto, só eles (e "|") marcam o compasso; a linha nova não.
+            const bar = events.length > 0 && (barMarks.length ? /compasso|\|/i : /\n|compasso|\|/i).test(gap);
             const key = keyAt(from);
             const tmark = tempoAt(from);
             const tempo = tmark >= 0 ? tempos[tmark].bpm : 0;
@@ -224,6 +230,7 @@
             const who = two ? ` (${VOICE_NAME[hand]})` : "";
             resolveTies(list, warnings, who);
             if (meterInfo) measureBars(list, meterInfo, warnings, who);
+            numberMeasures(list, barMarks, warnings, who, !!meterInfo && hand === voicesUsed[0]);
             measureAccidentals(list);
             // Início de cada evento na linha do tempo da mão (unidades inteiras).
             let at = 0;
@@ -253,9 +260,33 @@
         const title = titleMatch ? titleMatch[1] : "";
         const meter = meterInfo ? meterInfo.text : "";
         const tempo = tempos.find((t) => t.bpm)?.bpm || 0; // andamento do começo (o ♩ = do jogo)
-        const end = /^[ \t]*:?[ \t]*fim[ \t]*[:.!]?[ \t]*$/im.test(text) || /:[ \t]*fim(?![\p{L}\d])/iu.test(text);
+        // Fim: ":Fim" (maiúsculo ou minúsculo, os dois-pontos colados) ou uma linha só com "Fim".
+        // "Observação: fim da introdução" não conta.
+        const end = /(?<![\p{L}\d]):fim(?![\p{L}\d])/iu.test(text) || /^[ \t]*fim[ \t]*[.!]?[ \t]*$/im.test(text);
         const hands = lists.me.length || lists.me2.length ? 2 : 1;
         return { events, tempo, tempos, warnings, title, meter, end, hands, key: (keys[0] || NO_KEY).count, voices: VOICES.filter((v) => lists[v].length) };
+    };
+
+    /**
+     * Número do compasso de cada evento (ev.number, o que a pauta mostra): o calculado pela
+     * fórmula de compasso (ev.measure) ou, sem ela, contando as barras; um marcador
+     * "Compasso N:" no texto acerta a contagem dali em diante (anacruse, trecho que começa no
+     * meio da peça). Com a fórmula, marcador no meio de um compasso vira aviso (check).
+     */
+    const numberMeasures = (list, marks, warnings, who, check) => {
+        let count = 1, offset = 0, prevTo = -1;
+        list.forEach((ev, k) => {
+            if (ev.measure == null && k > 0 && ev.bar) count++;
+            const base = ev.measure ?? count;
+            const mk = marks.filter((m) => m.pos > prevTo && m.pos < ev.from).pop();
+            if (mk) {
+                if (k > 0 && !ev.bar && ev.measure != null) {
+                    if (check) warnings.push(`“Compasso ${mk.n}” está no meio do compasso${who}: confira as figuras antes dele`);
+                } else offset = mk.n - base;
+            }
+            ev.number = base + offset;
+            prevTo = ev.to;
+        });
     };
 
     /**

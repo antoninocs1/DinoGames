@@ -1815,6 +1815,7 @@
         dirty: false,          // mudou desde que abriu/salvou
         textTempo: 0,          // andamento escrito no texto (para saber se o usuário mudou)
         transp: 0,             // semitons transpostos (−½ / +½) desde que a música foi carregada
+        edited: !!savedSong?.edited, // o texto mudou desde que foi carregado (da lista ou de um arquivo)
     };
     let songEvents = [];       // eventos lidos (para redesenhar o pentagrama)
     let songRun = 0;           // muda para cancelar a música tocando
@@ -1993,7 +1994,7 @@
             slots[k] = got;
             // Mudança de andamento: "♩. = 60" em cima da 1ª nota do trecho novo.
             if (ev.hand === firstVoice && ev.bar && ev.measure == null) barCount++;
-            const measure = ev.measure ?? barCount;
+            const measure = ev.number ?? ev.measure ?? barCount; // o número escrito em "Compasso N:" vale
             if (prefs.measures !== "0" && got.length && measure !== shownMeasure) {
                 shownMeasure = measure;
                 numbers.push([got[0], measure]); // desenhados no fim: a barra só fica no lugar certo depois das duas mãos
@@ -2101,7 +2102,7 @@
     const describe = (ev) => {
         const fig = window.SigaDinoStaff.FIGURES[ev.figure]?.title.toLowerCase() || "";
         const dot = ev.dots === 2 ? " com ponto duplo" : ev.dots ? " pontuada" : "";
-        const where = ev.measure ? `, compasso ${ev.measure}` : "";
+        const where = ev.number || ev.measure ? `, compasso ${ev.number ?? ev.measure}` : "";
         const who = { md2: "MD2 ", me: "ME ", me2: "ME2 " }[ev.hand] || "";
         if (ev.kind === "rest") return `${who}pausa de ${fig}${dot}${where}`;
         return `${who}${ev.notes.map((n) => n.label).join(" + ")} (${fig}${dot}${where})`;
@@ -2562,7 +2563,7 @@
     };
 
     // ---------- Arquivo: abrir, salvar, salvar como ----------
-    const rememberSong = () => storage.set(SONG_KEY, { text: mu.text.value, name: song.name, oct: 4 });
+    const rememberSong = () => storage.set(SONG_KEY, { text: mu.text.value, name: song.name, oct: 4, edited: song.edited });
     const showName = () => {
         mu.name.textContent = `${song.name}${song.dirty ? " •" : ""}`;
         // A lista Música mostra a música do editor (a escolhida dela), ou "Escolha…" se for outra.
@@ -2576,6 +2577,7 @@
         song.name = name;
         song.handle = handle;
         song.dirty = false;
+        song.edited = false;
         song.transp = 0;
         const parsed = MUSIC.parse(text);
         if (parsed.tempo) { mu.tempo.value = parsed.tempo; song.textTempo = parsed.tempo; }
@@ -2715,7 +2717,7 @@
         const playing = songPlaying() || !!practice;
         stopSong();
         replaceText(mu.text, res.text);
-        song.dirty = true;
+        song.dirty = song.edited = true;
         song.transp += dir;
         const parsed = MUSIC.parse(res.text);
         songEvents = parsed.events;
@@ -2756,7 +2758,7 @@
 
     let typing = 0;
     mu.text.addEventListener("input", () => {
-        song.dirty = true;
+        song.dirty = song.edited = true;
         showName();
         clearTimeout(typing);
         // Enquanto escreve, a pauta acompanha (sem tocar).
@@ -2903,6 +2905,16 @@
     if (savedSong?.text == null) {
         const first = MUSIC.EXAMPLES[0];
         MUSIC.load(first).then((text) => { if (!mu.text.value && !song.dirty) setSongText(text, first.file); }).catch(() => {});
+    } else {
+        // Música da lista que não foi editada: abre a versão atual do arquivo (o texto guardado
+        // pode ser de uma versão antiga do jogo). Texto guardado antes desta marcação (edited
+        // indefinido): só troca se a diferença for a linha do Fim.
+        const ex = MUSIC.EXAMPLES.find((e) => e.file === savedSong.name);
+        const bare = (t) => t.replace(/^[ \t]*:?fim[ \t]*[.!]?[ \t]*$/gim, "").replace(/[ \t]+$/gm, "").replace(/\n+/g, "\n").trim();
+        if (ex && savedSong.edited !== true) MUSIC.load(ex).then((fresh) => {
+            if (mu.text.value !== savedSong.text || song.dirty || fresh === savedSong.text) return; // mexeram enquanto baixava
+            if (savedSong.edited === false || bare(fresh) === bare(savedSong.text)) setSongText(fresh, ex.file);
+        }).catch(() => {});
     }
     {
         const parsed = MUSIC.parse(mu.text.value);

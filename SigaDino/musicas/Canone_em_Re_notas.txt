@@ -76,4 +76,4 @@ ME:  2G[n1/2]; 2A[n1/2];
 Compasso 17 (acorde final):
 MD:  4F[n1], 4A[n1], 5D[n1];
 ME:  3D[n1];
-Fim
+:Fim

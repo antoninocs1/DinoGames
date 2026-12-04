@@ -85,5 +85,5 @@ ME:  3F[n1/4.], 4C[n1/4.]; 3E[n1/4.], 3G#[n1/4.], 3B[n1/4.];
 Compasso 17 (Green-sleeves, com fermata):
 MD:  4A[n1/4]; 4A[n1/8]; 4A[n1/4.];
 ME:  3A[n1/4.], 4C[n1/4.], 4E[n1/4.]; 3A[n1/4.], 4C[n1/4.], 4E[n1/4.];
-Fim
+:Fim
 

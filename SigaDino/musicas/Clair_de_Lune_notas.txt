@@ -463,7 +463,7 @@ MD2: 5A[n1/2.], 6D[n1/2.], 6F[n1/2.], 6A[n1/2.]; [p1/4.];
 ME:  4D[n1/2.], 4A[n1/2.], 5D[n1/2.], 5F[n1/2.]; [p1/4.];
 ME2: [s1/2.]; [s1/4.];
 
-Fim
+:Fim
 
 Observação: a peça inteira (72 compassos). A linha "Tom:" no meio do texto troca a
 armadura dali em diante (compassos 37 e 43). As mudanças de andamento (Tempo rubato,

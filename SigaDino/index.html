@@ -6,8 +6,8 @@
     <meta name="theme-color" content="#14121a">
     <title>Siga o Dino (e Piano Mágico)</title>
     <link rel="icon" type="image/svg+xml" href="../assets/dino.svg">
-    <link rel="stylesheet" href="../assets/combobox.css?v=1.121">
-    <link rel="stylesheet" href="style.css?v=1.121">
+    <link rel="stylesheet" href="../assets/combobox.css?v=1.122">
+    <link rel="stylesheet" href="style.css?v=1.122">
 </head>
 <body>
     <main class="app">
@@ -371,7 +371,8 @@
                                 <code>C[n1/4]; E[n1/4]; G[n1/4]; G[n1/2.]; E[n1/4.]; D[n1/8]; C[n1/4];</code></p>
                             <ul>
                                 <li><strong>Sem fórmula de compasso</strong>: cada linha nova (ou o texto “Compasso”, ou <code>|</code>) começa outro compasso, e o pentagrama mostra a <strong>barra de compasso</strong> antes dele.</li>
-                                <li><strong>Fim</strong>: uma linha <code>Fim</code> (ou <code>:Fim</code>) depois da última nota põe as <strong>duas barras do fim</strong> da música.</li>
+                                <li><strong>Fim</strong>: <code>:Fim</code> (maiúsculo ou minúsculo, com os dois-pontos colados) depois da última nota põe as <strong>duas barras do fim</strong> da música. Uma linha só com <code>Fim</code> também vale; um “Fim” no meio de uma observação (“Observação: fim da introdução”) não conta.</li>
+                                <li><strong>Número do compasso</strong>: uma linha <code>Compasso 12:</code> (maiúsculo ou minúsculo) diz o número do compasso que começa ali — o pentagrama, o 📄 PDF e o Tocando… mostram esse número (bom para anacruse ou um trecho que começa no meio da peça). Com <code>Compasso: 4/4</code>, as barras saem da duração das notas e, se o marcador cair no meio de um compasso, aparece um aviso; sem a fórmula, a barra aparece em cada <code>Compasso N:</code> (ou <code>|</code>).</li>
                                 <li><strong>Duas mãos (piano)</strong>: escreva <code>MD:</code> (mão direita) e <code>ME:</code> (mão esquerda) antes das notas de cada mão — vale também <code>Mão direita:</code> / <code>Mão esquerda:</code>. O que vem depois do marcador é daquela mão até o próximo marcador; sem marcador, tudo é mão direita. As duas mãos tocam <strong>juntas</strong>, cada uma com os seus compassos, ligaduras e quiálteras, e as notas do mesmo instante ficam na mesma vertical do pentagrama. Exemplo:<br>
                                     <code>Compasso 1:</code><br>
                                     <code>MD: E[n1/4]; F[n1/4]; G[n1/2];</code><br>
@@ -473,14 +474,14 @@
     <div class="confetti" id="confetti" aria-hidden="true"></div>
 
     <div class="print-score" id="print-score"></div>
-    <script src="../assets/combobox.js?v=1.121"></script>
-    <script src="sounds.js?v=1.121"></script>
-    <script src="modes.js?v=1.121"></script>
-    <script src="engine.js?v=1.121"></script>
-    <script src="staff.js?v=1.121"></script>
-    <script src="select-icons.js?v=1.121"></script>
-    <script src="musicas/lista.js?v=1.121"></script>
-    <script src="music.js?v=1.121"></script>
-    <script src="game.js?v=1.121"></script>
+    <script src="../assets/combobox.js?v=1.122"></script>
+    <script src="sounds.js?v=1.122"></script>
+    <script src="modes.js?v=1.122"></script>
+    <script src="engine.js?v=1.122"></script>
+    <script src="staff.js?v=1.122"></script>
+    <script src="select-icons.js?v=1.122"></script>
+    <script src="musicas/lista.js?v=1.122"></script>
+    <script src="music.js?v=1.122"></script>
+    <script src="game.js?v=1.122"></script>
 </body>
 </html>

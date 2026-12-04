@@ -135,4 +135,4 @@ Compasso 28 (fermata):
 MD:  [p1.]
 ME:  2G[n1/8]; [p1/8] [p1/4] [p1/4] [p1/2.]
 
-Fim
+:Fim
