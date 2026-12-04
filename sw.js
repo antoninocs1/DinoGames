@@ -21,6 +21,7 @@ const APP_FILES = [
     "assets/icons/icon-maskable-512.png",
     "assets/icons/apple-touch-icon.png",
     "assets/logo-pcf.png",
+    "assets/ssena.svg",
 
     "Tetris/index.html",
     "Tetris/tetris.css",
