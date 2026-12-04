@@ -939,10 +939,14 @@ const updateCars = (dt) => {
                 if (state.mode === "endurance") state.passed++;
                 state.nitro = Math.min(1, state.nitro + NITRO_PASS[state.mode]);
                 sound.pass();
-            } else if (car.lastRel <= 0 && rel > 0 && state.mode === "endurance" && !state.goalReached) {
-                // Fui ultrapassado: a conta de carros que faltam volta a subir.
-                // Depois que a meta do dia foi batida ela fica garantida e o contador não diminui mais.
+            } else if (car.lastRel <= 0 && rel > 0 && state.mode === "endurance") {
+                // Fui ultrapassado: a conta de carros que faltam volta a subir, até o fim do dia.
+                // Com a meta já batida, a sobra diminui; ficando abaixo da meta, ela é perdida.
                 state.passed = Math.max(0, state.passed - 1);
+                if (state.goalReached && state.passed < state.quota) {
+                    state.goalReached = false;
+                    popup("META PERDIDA!", "#ff6b5a");
+                }
             }
         }
         car.lastRel = rel;
