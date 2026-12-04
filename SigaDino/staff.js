@@ -1043,6 +1043,65 @@
             done(i, on = true) { notes[i - first]?.el.classList.toggle("done", on); },
             allDone() { notes.forEach((n) => n.el.classList.add("done")); },
             get length() { return first + notes.length; },
+            /**
+             * Partitura para imprimir (PDF): a faixa de notas cortada em linhas (sistemas) de no
+             * máximo maxW, sempre numa barra de compasso. Cada linha ganha a clave e a armadura
+             * valendo ali; a fórmula de compasso só na 1ª. Devolve [{ svg, width }] (width na
+             * mesma escala de maxW, para todas as linhas terem o mesmo tamanho de nota).
+             */
+            printSystems(maxW = 1000) {
+                if (!notes.length) return [];
+                const clone = layer.cloneNode(true);
+                clone.removeAttribute("style");
+                const SCROLL = ["far", "gone", "lit", "next", "pop"];
+                clone.querySelectorAll(SCROLL.map((c) => `.${c}`).join(",")).forEach((el) => el.classList.remove(...SCROLL));
+                clone.querySelectorAll(".note").forEach((el) => el.classList.add("done"));
+                // Número do compasso: na partitura impressa, só no começo de cada linha.
+                const nums = [...clone.querySelectorAll(".measure-num")].map((el) => { el.remove(); return { x: Number(el.getAttribute("x")), n: el.textContent }; });
+                const inner = clone.innerHTML;
+                const last = notes[notes.length - 1];
+                const endX = endBar ? endBarX + 2 : Math.max(last.rightEdge ?? last.x + 12, col ? col.right : 0) + 12;
+                const bars = [...new Set(notes.filter((n) => n.barEl).map((n) => Number(n.barEl.getAttribute("x1"))))]
+                    .filter((x) => Number.isFinite(x)).sort((a, b) => a - b);
+                const top = view.top, height = view.bottom - view.top;
+                const yEnd = grand ? BASS_BOTTOM : BOTTOM;
+                const out = [];
+                let a = 0;               // x (na faixa) onde a linha começa
+                for (let i = 0; a < endX - 1 && i < 500; i++) {
+                    const head = i === 0;
+                    const seen = notes[firstAt(a + 1)];
+                    const key = head ? keyCount : seen?.key ?? keyCount;
+                    const keyW = key ? Math.abs(key) * KEY_DX + 4 : 0;
+                    // 1ª linha: igual à pauta do jogo. As outras: clave + armadura e o compasso logo depois.
+                    const left = head ? x0 - 16 : 48 + keyW;
+                    const tx = head ? 0 : left - a;
+                    const limit = maxW - 2 - tx;
+                    let b;
+                    if (endX <= limit) b = endX;
+                    else {
+                        b = bars.filter((x) => x > a + 20 && x <= limit).pop();
+                        // Compasso maior que a linha: corta antes da nota que não cabe.
+                        if (b == null) b = Math.max(a + 40, ...notes.filter((n) => n.x > a + 20 && (n.leftEdge ?? n.x - 12) - 6 <= limit).map((n) => (n.leftEdge ?? n.x - 12) - 6));
+                    }
+                    const right = b + tx + 1.5;
+                    const num = head ? null : nums.find((m) => Math.abs(m.x - (a - 1.5)) < 1.5);
+                    const lines = (base) => [0, 1, 2, 3, 4].map((k) => `<line x1="2" x2="${f(right)}" y1="${base - k * SP}" y2="${base - k * SP}"/>`).join("");
+                    const keys = key ? keySigSvg(key, 40, CLEFS.sol, 0) + (grand ? keySigSvg(key, 40, CLEFS.fa, 14) : "") : "";
+                    const svgText = `<svg class="staff print-staff${look === "preto" ? " mono" : ""}" xmlns="http://www.w3.org/2000/svg" viewBox="0 ${top} ${f(right + 1)} ${height}">
+                        <defs><clipPath id="print-clip-${i}"><rect x="${f(left)}" y="-400" width="${f(right - left + 1)}" height="1000"/></clipPath></defs>
+                        <g class="staff-lines">${lines(BOTTOM)}</g>${CLEF}
+                        ${grand ? `<g class="bass-staff"><g class="staff-lines">${lines(BASS_BOTTOM)}</g><line class="system" x1="2" x2="2" y1="0" y2="${BASS_BOTTOM}"/>${BASS_CLEF}</g>` : ""}
+                        <g class="keysig">${keys}</g>
+                        ${head && meter ? `<g class="meter">${meterSvg(meter, meterCx)}</g>` : ""}
+                        <g clip-path="url(#print-clip-${i})"><g class="staff-notes" transform="translate(${f(tx)} 0)">${inner}</g></g>
+                        ${b < endX && !bars.includes(b) ? `<line class="bar" x1="${f(right - 0.7)}" x2="${f(right - 0.7)}" y1="0" y2="${yEnd}"/>` : ""}
+                        ${num ? `<text class="measure-num" x="${f(left)}" y="${f(view.bottom - 5)}">${num.n}</text>` : ""}
+                    </svg>`;
+                    out.push({ svg: svgText, width: right + 1 });
+                    a = b + 1.5; // depois da barra (a grossura dela fica toda na linha de cima)
+                }
+                return out;
+            },
         };
     };
 

@@ -475,3 +475,27 @@ a.demo-url:hover, a.demo-support:hover { text-decoration: underline; }
 @media (orientation: landscape) and (max-height: 520px) {
     .demo-caption { bottom: auto; top: 6px; left: auto; right: 8px; transform: none; font-size: 15px; padding: 6px 12px; animation: none; }
 }
+
+/* ---------- Executar música: lista Música, transpor (−½ / +½) ---------- */
+.song-pick-field select { max-width: min(380px, 70vw); }
+.song-transp { display: inline-flex; align-items: center; gap: 3px; }
+.music-tools .song-transp .btn { min-width: 38px; padding: 7px 6px; font-weight: 800; }
+.song-transp output { min-width: 34px; text-align: center; font-size: 12px; font-weight: 800; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+/* ---------- 📄 PDF: a partitura impressa (só existe na hora de imprimir) ---------- */
+.print-score { display: none; }
+@media print {
+    @page { size: A4 portrait; margin: 12mm 12mm 14mm; }
+    html, body { background: #fff !important; color: #111 !important; }
+    body > *:not(.print-score) { display: none !important; }
+    .print-score { display: block !important; font-family: Georgia, "Times New Roman", serif; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .print-score h1 { margin: 0 0 2mm; text-align: center; font-size: 20pt; font-weight: 700; color: #111; }
+    .print-score .print-meta { margin: 0 0 5mm; text-align: center; font-size: 10pt; color: #444; }
+    .print-score .print-foot { margin: 6mm 0 0; text-align: right; font-size: 8pt; color: #888; }
+    .print-system { break-inside: avoid; page-break-inside: avoid; margin: 0 0 4mm; }
+    .print-score .staff.print-staff {
+        width: 100%; height: auto; max-height: none; aspect-ratio: auto; border: 0; border-radius: 0; box-shadow: none; background: none; overflow: visible;
+    }
+    .print-score .staff .note { opacity: 1; }
+    .print-score .staff .measure-num { stroke: #fff; }
+}

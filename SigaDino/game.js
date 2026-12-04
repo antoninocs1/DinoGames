@@ -1749,6 +1749,7 @@
         play: $("btn-song-play"), stop: $("btn-song-stop"),
         nav: $("practice-nav"), prev: $("btn-practice-prev"), next: $("btn-practice-next"), playHere: $("btn-song-here"), practice: $("btn-song-practice"),
         practiceHand: $("practice-hand"), practiceHint: $("practice-hint"), speed: $("song-speed"), metro: $("song-metro"), expr: $("song-expr"), sync: $("song-sync"), clear: $("btn-song-clear"), file: $("song-file"), info: $("song-info"),
+        pdf: $("btn-song-pdf"), transpDown: $("btn-transp-down"), transpUp: $("btn-transp-up"), transp: $("song-transp"), timbre: $("song-timbre"),
     };
     const savedSong = storage.get(SONG_KEY);
     // Texto guardado na numeração antiga das oitavas (Dó central = C/1C): passa para 4C uma vez.
@@ -1758,6 +1759,7 @@
         handle: null,          // arquivo aberto (quando o navegador deixa salvar por cima)
         dirty: false,          // mudou desde que abriu/salvou
         textTempo: 0,          // andamento escrito no texto (para saber se o usuário mudou)
+        transp: 0,             // semitons transpostos (−½ / +½) desde que a música foi carregada
     };
     let songEvents = [];       // eventos lidos (para redesenhar o pentagrama)
     let songRun = 0;           // muda para cancelar a música tocando
@@ -2348,7 +2350,7 @@
         syncKeyboard(parsed);
         if (!events.length) {
             renderSong();
-            setStatus("Não achei notas no editor para praticar. Escolha uma música em 🎼 Músicas… ou escreva as notas.", "soft");
+            setStatus("Não achei notas no editor para praticar. Escolha uma música na lista Música ou escreva as notas.", "soft");
             return;
         }
         // Trecho marcado: repete. Sem marcação: do cursor (ou do começo, se o cursor está depois da última nota).
@@ -2487,13 +2489,20 @@
 
     // ---------- Arquivo: abrir, salvar, salvar como ----------
     const rememberSong = () => storage.set(SONG_KEY, { text: mu.text.value, name: song.name, oct: 4 });
-    const showName = () => { mu.name.textContent = `${song.name}${song.dirty ? " •" : ""}`; };
+    const showName = () => {
+        mu.name.textContent = `${song.name}${song.dirty ? " •" : ""}`;
+        // A lista Música mostra a música do editor (a escolhida dela), ou "Escolha…" se for outra.
+        const pick = $("song-pick");
+        if (pick) pick.value = MUSIC.EXAMPLES.find((e) => e.file === song.name)?.id || "";
+        mu.transp.textContent = song.transp ? `${song.transp > 0 ? "+" : "−"}${Math.abs(song.transp)}` : "Tom";
+    };
     const setSongText = (text, name, handle = null) => {
         stopSong();
         replaceText(mu.text, text);
         song.name = name;
         song.handle = handle;
         song.dirty = false;
+        song.transp = 0;
         const parsed = MUSIC.parse(text);
         if (parsed.tempo) { mu.tempo.value = parsed.tempo; song.textTempo = parsed.tempo; }
         songEvents = parsed.events;
@@ -2578,10 +2587,10 @@
     };
 
     // Lista das músicas guardadas no jogo (musicas/lista.js): escolher carrega no editor.
-    mu.example.innerHTML = `<select id="song-pick" aria-label="Músicas do jogo" title="Carregar uma música guardada no jogo">
-        <option value="">🎼 Músicas…</option>
+    mu.example.innerHTML = `<label class="mini-field song-pick-field"><span>Música</span><select id="song-pick" aria-label="Música: carregar uma música guardada no jogo" title="Carregar uma música guardada no jogo">
+        <option value="">🎼 Escolha…</option>
         ${MUSIC.EXAMPLES.map((e) => `<option value="${e.id}">${e.title}</option>`).join("")}
-    </select>`;
+    </select></label>`;
     const helpSongs = $("help-songs");
     if (helpSongs) helpSongs.innerHTML = window.SIGA_DINO_MUSICAS.map((e) => `<li>${e.title}</li>`).join("");
     /** Põe no editor uma música da lista (o .txt é baixado na 1ª vez). */
@@ -2597,10 +2606,59 @@
     const songPick = $("song-pick");
     songPick.addEventListener("change", async () => {
         const ex = MUSIC.EXAMPLES.find((e) => e.id === songPick.value);
-        songPick.value = "";
         if (ex && okToReplace() && (await loadExample(ex))) {
             setStatus(`Música “${ex.title}” carregada. Toque em ▶ Tocar. 🎼`, "turn");
         }
+        showName(); // fica a escolhida (ou volta a que estava, se não trocou)
+    });
+    showName();
+
+    // −½ / +½: transpõe o texto (armadura e notas) meio tom; Ctrl+Z desfaz.
+    const transposeSong = (dir) => {
+        if (!mu.text.value.trim()) { setStatus("Escolha uma música (ou escreva as notas) para transpor.", "soft"); return; }
+        const res = MUSIC.transpose(mu.text.value, dir);
+        if (res.error) { setStatus(`Não deu para ${dir > 0 ? "subir" : "descer"}: ${res.error}.`, "soft"); return; }
+        const playing = songPlaying() || !!practice;
+        stopSong();
+        replaceText(mu.text, res.text);
+        song.dirty = true;
+        song.transp += dir;
+        const parsed = MUSIC.parse(res.text);
+        songEvents = parsed.events;
+        if (!syncKeyboard(parsed)) renderSong();
+        mu.info.textContent = infoText(parsed);
+        showName();
+        rememberSong();
+        const KEYS = ["Dó♭", "Sol♭", "Ré♭", "Lá♭", "Mi♭", "Si♭", "Fá", "Dó", "Sol", "Ré", "Lá", "Mi", "Si", "Fá♯", "Dó♯"];
+        const n = Math.abs(song.transp);
+        setStatus(`${dir > 0 ? "Subiu" : "Desceu"} meio tom: armadura de ${KEYS[parsed.key + 7]} maior` +
+            ` (${n ? `${song.transp > 0 ? "+" : "−"}${n} ${n === 1 ? "semitom" : "semitons"}` : "o tom original"}).${playing ? " Toque em ▶ Tocar de novo." : ""} 🎼`, "turn");
+    };
+    mu.transpDown.addEventListener("click", () => transposeSong(-1));
+    mu.transpUp.addEventListener("click", () => transposeSong(1));
+
+    // 📄 PDF: a partitura inteira em linhas, na janela de impressão (Salvar como PDF).
+    const PRINT_W = 1000; // largura de uma linha da partitura (na escala do desenho)
+    const printScore = $("print-score");
+    const escapeHtml = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+    mu.pdf.addEventListener("click", () => {
+        const parsed = MUSIC.parse(mu.text.value);
+        if (!parsed.events.length) { setStatus("Não achei notas no editor para pôr no PDF.", "soft"); return; }
+        if (!songPlaying() && !practice) renderSong(); // a pauta inteira, sem nada aceso
+        const systems = staff.printSystems(PRINT_W);
+        if (!systems.length) return;
+        const title = parsed.title || song.name.replace(/\.txt$/i, "").replace(/_notas$/i, "").replace(/_/g, " ");
+        const bpm = Number(mu.tempo.value) || parsed.tempo;
+        const meta = [parsed.meter && `Compasso ${parsed.meter}`, bpm && `♩ = ${bpm}`, song.transp && `transposta ${song.transp > 0 ? "+" : "−"}${Math.abs(song.transp)} semitom(ns)`].filter(Boolean).join(" · ");
+        printScore.innerHTML = `<h1>${escapeHtml(title)}</h1>${meta ? `<p class="print-meta">${escapeHtml(meta)}</p>` : ""}` +
+            systems.map((sy) => `<div class="print-system" style="width:${((sy.width / PRINT_W) * 100).toFixed(2)}%">${sy.svg}</div>`).join("") +
+            `<p class="print-foot">Siga o Dino · DinoGames</p>`;
+        const oldTitle = document.title;
+        document.title = title; // nome sugerido para o arquivo PDF
+        const done = () => { document.title = oldTitle; printScore.innerHTML = ""; window.removeEventListener("afterprint", done); };
+        window.addEventListener("afterprint", done);
+        setStatus("Na janela de impressão, escolha “Salvar como PDF” em Destino. 📄", "turn");
+        setTimeout(() => window.print(), 50);
     });
 
     let typing = 0;
@@ -2919,7 +2977,16 @@
     ui.legend.addEventListener("toggle", () => { prefs.legend = ui.legend.open; storage.set(PREFS_KEY, prefs); });
     // Ícone do instrumento (desenho SVG de select-icons.js) do lado esquerdo do combobox.
     ui.timbre.innerHTML = Object.entries(SOUNDS).map(([id, o]) => `<option value="${id}"${o.icon ? ` data-icon="${o.icon}"` : ""}>${o.title}</option>`).join("");
+    // O mesmo Som também na barra do Executar música (os dois ficam iguais).
+    mu.timbre.innerHTML = ui.timbre.innerHTML;
+    mu.timbre.value = prefs.timbre;
+    mu.timbre.addEventListener("change", () => {
+        ui.timbre.value = mu.timbre.value;
+        ui.timbre.dispatchEvent(new Event("change"));
+    });
     bindSelect(ui.timbre, "timbre", async () => {
+        mu.timbre.value = prefs.timbre;
+        window.DinoSelectIcons?.refresh();
         const playing = songPlaying();
         // Música tocando: as notas do instrumento anterior somem rápido (sem somar com o
         // novo) e não toca a nota de amostra no meio da música.
@@ -3172,6 +3239,7 @@
             [[ui.staffOpt, "staff"], [ui.pautaOpt, "pauta"], [ui.tecladoOpt, "teclado"], [ui.names, "names"], [ui.keysOpt, "keys"],
                 [ui.meterOpt, "meter"], [ui.measuresOpt, "measures"], [ui.accidental, "accidental"], [ui.timbre, "timbre"], [mu.speed, "speed"], [ui.beamsOpt, "beams"]]
                 .forEach(([el, key]) => { if (el) el.value = prefs[key]; });
+            mu.timbre.value = prefs.timbre;
             sound.timbre = prefs.timbre;
             setPlay("livre");
             clearFree();

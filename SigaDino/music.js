@@ -468,8 +468,104 @@
     const OLD_NOTE = new RegExp(String.raw`(?<![\p{L}\d-])(-[12]|\d)?(D[óo]|R[ée]|Mi|F[áa]|Sol|L[áa]|Si|[A-G])(?=\s*(?:##|#|♯|bb|b|♭|♮|=)?\s*\[\s*n)`, "gu");
     const migrateOctaves = (text) => String(text || "").replace(OLD_NOTE, (m, oct, name) => `${(oct ? Number(oct) : 1) + 3}${name}`);
 
+    // Nome em português do tom maior e do menor com a armadura count (−7 … 7).
+    const MAJOR_PT = ["Dó♭", "Sol♭", "Ré♭", "Lá♭", "Mi♭", "Si♭", "Fá", "Dó", "Sol", "Ré", "Lá", "Mi", "Si", "Fá♯", "Dó♯"];
+    const MINOR_PT = ["Lá♭", "Mi♭", "Si♭", "Fá", "Dó", "Sol", "Ré", "Lá", "Mi", "Si", "Fá♯", "Dó♯", "Sol♯", "Ré♯", "Lá♯"];
+    const PT_NAMES = ["Dó", "Ré", "Mi", "Fá", "Sol", "Lá", "Si"];
+    const mod = (a, n) => ((a % n) + n) % n;
+    /** Letra da tônica do tom maior com a armadura count (0 = Dó, 4 = Sol…): anda uma quinta por acidente. */
+    const tonicLetter = (count) => mod(4 * count, 7);
+    /**
+     * Armadura meio tom acima (dir = 1) ou abaixo (−1): soma ou tira 7 quintas (= meio tom)
+     * e fica com a grafia de menos acidentes (Dó + ½ = Ré♭, não Dó♯).
+     */
+    const shiftKey = (count, dir) => {
+        const opts = (dir > 0 ? [count + 7, count - 5] : [count - 7, count + 5]).filter((c) => Math.abs(c) <= 7);
+        opts.sort((a, b) => Math.abs(a) - Math.abs(b) || (dir > 0 ? b - a : a - b));
+        return opts[0];
+    };
+    const keyAccOf = (count) => {
+        const acc = [0, 0, 0, 0, 0, 0, 0];
+        (count > 0 ? SHARP_ORDER : FLAT_ORDER).slice(0, Math.abs(count)).forEach((l) => (acc[l] = count > 0 ? 1 : -1));
+        return acc;
+    };
+
+    /**
+     * Transpõe o texto meio tom acima (dir = 1) ou abaixo (dir = −1): troca a armadura das
+     * linhas "Tom:"/"Armadura:" e reescreve cada nota no tom novo (só com o acidente que foge
+     * da armadura nova). Sem linha de tom e saindo de Dó maior, acrescenta "Tom: …".
+     * Pausas, figuras, comentários e o resto do texto ficam como estão.
+     * Devolve { text, key } (key = armadura nova do começo) ou { error }.
+     */
+    const transpose = (raw, dir) => {
+        dir = dir > 0 ? 1 : -1;
+        const text = raw.replace(/\/\/[^\n]*/g, (m) => " ".repeat(m.length)); // comentários não mudam
+        const keys = readKeys(text).map((k) => ({ ...k, next: shiftKey(k.count, dir) }));
+        const start = keys[0] || { ...NO_KEY, next: shiftKey(0, dir) };
+        const keyAt = (pos) => { let k = start; for (const x of keys) { if (x.pos > pos) break; k = x; } return k; };
+        const edits = []; // [de, até, texto novo]
+        // Linhas de tom: a armadura nova, no mesmo jeito de escrever (Tom: … maior/menor ou Armadura: 3#).
+        const KEY_LINE = /^([ \t]*)(armadura|tom|tonalidade)([ \t]*:)[^\n]*/gimu;
+        let m;
+        while ((m = KEY_LINE.exec(text))) {
+            const k = keys.find((x) => x.pos === m.index);
+            if (!k) continue;
+            const line = m[0].replace(/\s+$/, "");
+            const minor = /(?:menor|[A-Ga-g][#♯b♭]?m)(?![\p{L}])/iu.test(line.slice(line.indexOf(":") + 1));
+            const body = /^armadura$/i.test(m[2])
+                ? `${Math.abs(k.next)}${k.next > 0 ? "#" : k.next < 0 ? "b" : ""}`
+                : `${(minor ? MINOR_PT : MAJOR_PT)[k.next + 7]} ${minor ? "menor" : "maior"}`;
+            edits.push([m.index, m.index + line.length, `${m[1]}${m[2]}${m[3]} ${body}`]);
+        }
+        const NOTE = new RegExp(NOTE_RE, "giu");
+        let bad = "";
+        while ((m = NOTE.exec(text))) {
+            const k = keyAt(m.index);
+            const word = plain(m[2]);
+            const pt = word.length > 1;
+            const letter = pt ? NAMES[word] : LETTERS.indexOf(word.toUpperCase());
+            const octave = m[1] ? Number(m[1]) : 4;
+            const accText = m[3] || "";
+            const alter = accText === "♮" || accText === "=" ? 0 : !accText ? k.acc[letter]
+                : /^(#|♯)$/.test(accText) ? 1 : accText === "##" ? 2 : /^(b|♭)$/.test(accText) ? -1 : accText === "bb" ? -2 : 0;
+            const semi = (octave - 4) * 12 + NATURAL_SEMI[letter] + alter + dir;
+            const step = (octave - 4) * 7 + letter;
+            // A letra anda junto com a tônica (Dó→Ré♭: +1 letra; Dó→Dó♯: a mesma).
+            const dl = dir > 0 ? mod(tonicLetter(k.next) - tonicLetter(k.count), 7) : -mod(tonicLetter(k.count) - tonicLetter(k.next), 7);
+            const newAcc = keyAccOf(k.next);
+            // Grafia com no máximo 2 acidentes (a do tom primeiro; senão a vizinha).
+            let out = null;
+            for (const st of [step + dl, step + dl - dir, step + dl + dir]) {
+                const l = mod(st, 7), oct = 4 + Math.floor(st / 7);
+                const a = semi - ((oct - 4) * 12 + NATURAL_SEMI[l]);
+                if (Math.abs(a) <= 2) { out = { l, oct, a }; break; }
+            }
+            if (!out || out.oct < 0 || out.oct > 9) { bad = m[0].trim(); break; }
+            // Só o acidente que foge da armadura nova; o ♯/♭ que já vinha escrito continua escrito.
+            const keep = out.a !== newAcc[out.l] || (accText && out.a !== 0);
+            const acc = !keep ? "" : out.a === 0 ? "♮" : out.a > 0 ? "#".repeat(out.a) : "b".repeat(-out.a);
+            const oct = m[1] || out.oct !== 4 ? String(out.oct) : "";
+            const head = `${oct}${pt ? PT_NAMES[out.l] : LETTERS[out.l]}${acc}`;
+            edits.push([m.index, m.index + m[0].indexOf("["), head]);
+        }
+        if (bad) return { error: `a nota “${bad}” sairia do piano` };
+        edits.sort((a, b) => b[0] - a[0]);
+        let res = raw;
+        for (const [a, b, t] of edits) res = res.slice(0, a) + t + res.slice(b);
+        // Sem linha de tom: põe "Tom: …" depois da linha "Música:" (ou no começo do texto).
+        if (!keys.length && start.next !== 0) {
+            const title = /^[ \t]*m[úu]sica[ \t]*:[^\n]*\n?/im.exec(res);
+            const firstNote = new RegExp(NOTE_RE, "iu").exec(res.replace(/\/\/[^\n]*/g, (x) => " ".repeat(x.length)));
+            const at = title && (!firstNote || title.index < firstNote.index) ? title.index + title[0].length : 0;
+            const line = `Tom: ${MAJOR_PT[start.next + 7]} maior\n`;
+            res = res.slice(0, at) + (at && !res.slice(0, at).endsWith("\n") ? "\n" : "") + line + res.slice(at);
+        }
+        return { text: res, key: start.next };
+    };
+
     window.SigaDinoMusic = {
         parse,
+        transpose,
         migrateOctaves,
         UNIT,
         figureOf,

@@ -6,8 +6,8 @@
     <meta name="theme-color" content="#14121a">
     <title>Siga o Dino (e Piano Mágico)</title>
     <link rel="icon" type="image/svg+xml" href="../assets/dino.svg">
-    <link rel="stylesheet" href="../assets/combobox.css?v=1.118">
-    <link rel="stylesheet" href="style.css?v=1.118">
+    <link rel="stylesheet" href="../assets/combobox.css?v=1.119">
+    <link rel="stylesheet" href="style.css?v=1.119">
 </head>
 <body>
     <main class="app">
@@ -224,10 +224,16 @@
                         <button class="btn" id="btn-song-save" type="button" title="Salvar (Ctrl+S)">💾 Salvar</button>
                         <button class="btn" id="btn-song-saveas" type="button" title="Salvar como… (Ctrl+Shift+S)">Salvar como…</button>
                         <button class="btn" id="btn-song-clear" type="button" title="Apagar o texto do editor">🧽 Limpar</button>
+                        <button class="btn" id="btn-song-pdf" type="button" title="Partitura em PDF: abre a impressão — escolha “Salvar como PDF”">📄 PDF</button>
                         <label class="song-tempo" title="Andamento: semínimas por minuto">♩ =
                             <input id="song-tempo" type="number" min="30" max="240" step="1" value="160" aria-label="Andamento (semínimas por minuto)">
                         </label>
-                        <span class="song-examples" id="song-example" role="group" aria-label="Músicas de exemplo"></span>
+                        <span class="song-transp" role="group" aria-label="Transpor a música">
+                            <button class="btn" id="btn-transp-down" type="button" title="Descer meio tom (transpõe as notas e a armadura no texto)" aria-label="Descer meio tom">−½</button>
+                            <output id="song-transp" title="Quantos semitons a música foi transposta">Tom</output>
+                            <button class="btn" id="btn-transp-up" type="button" title="Subir meio tom (transpõe as notas e a armadura no texto)" aria-label="Subir meio tom">+½</button>
+                        </span>
+                        <span class="song-examples" id="song-example"></span>
                     </div>
                     <div class="music-tools music-practice" role="group" aria-label="Praticar a música">
                         <button class="btn" id="btn-song-practice" type="button" title="A música espera você tocar a tecla certa (com um trecho marcado no texto, ele se repete)">🎹 Praticar</button>
@@ -247,6 +253,9 @@
                                 <option value="1" data-icon="bulb">Tecla pisca</option>
                                 <option value="0" data-icon="eyeOff">Sem dica (só a pauta)</option>
                             </select>
+                        </label>
+                        <label class="mini-field"><span>Som</span>
+                            <select id="song-timbre" aria-label="Som (timbre) do instrumento que toca a música"></select>
                         </label>
                         <label class="mini-field"><span>Velocidade</span>
                             <select id="song-speed" aria-label="Velocidade da música ao tocar e praticar">
@@ -376,13 +385,16 @@
                                 <li><strong>Notas caindo</strong> (opção nas ⚙ Opções): acima do teclado, cada nota desce como uma barra na cor da tecla e chega nela na hora de tocar; o comprimento da barra é a duração. As da mão esquerda são mais escuras e, no Praticar, as da mão que toca sozinha ficam clarinhas.</li>
                                 <li><strong>Metrônomo</strong>: <strong>Só a contagem</strong> conta um compasso (1, 2, 3…) antes de a música começar; <strong>Contagem e tique</strong> segue marcando cada tempo durante a música (o 1º tempo do compasso é mais forte).</li>
                                 <li><strong>Teclado MIDI</strong> (opção nas ⚙ Opções): ligue um teclado musical pelo cabo USB (no celular Android, com um adaptador OTG) e escolha <strong>Ligado</strong>. As teclas dele tocam aqui, com a força de cada toque e soando até você soltar; o pedal de sustentação também funciona. Vale no Tocar livre, no Praticar e no Siga a sequência. Funciona no Chrome e no Edge (o iPhone não tem MIDI).</li>
+                                <li><strong>Som</strong>: o instrumento que toca a música (piano, órgão, violino, harpa…). É o mesmo <strong>Som</strong> das ⚙ Opções, aqui à mão: dá para trocar com a música tocando.</li>
+                                <li><strong>−½ e +½</strong> (transpor): descem ou sobem a música <strong>meio tom</strong>. O texto é reescrito no tom novo — a linha <code>Tom:</code> muda (Dó maior + ½ = Ré♭ maior; sem a linha, ela é acrescentada) e cada nota ganha só o acidente que foge da nova armadura. O número entre os botões mostra quantos semitons a música já andou desde que foi carregada; volte com o outro botão ou com <strong>Ctrl+Z</strong>. Bom para cantar junto ou tocar com outro instrumento.</li>
+                                <li><strong>📄 PDF</strong>: monta a partitura inteira em linhas, com a clave e a armadura em cada uma, e abre a janela de impressão — em <strong>Destino</strong>, escolha <strong>Salvar como PDF</strong> (no celular: Compartilhar → Imprimir → Salvar como PDF). Sai com as opções da pauta que estão valendo (nome nas notas, só a cor ou só preto; pauta dupla; números dos compassos).</li>
                                 <li><strong>Velocidade</strong> (100%, 75%, 50%, 25%): deixa a música mais lenta no ▶ Tocar e nas partes que tocam sozinhas no Praticar, sem mudar o ♩ = do texto.</li>
                                 <li><strong>Expressão</strong> (nas opções, em cima, ao lado de Som): <strong>Pedal e dinâmica</strong> (o padrão) toca como um pianista — a melodia da mão direita canta mais forte, a 2ª voz e a mão esquerda acompanham mais baixo, e nos instrumentos de toque (piano, violão, harpa, caixinha…) o <strong>pedal</strong> deixa as notas do compasso soando juntas até o compasso seguinte (as graves soam mais tempo). Precisa de <code>Compasso:</code> no texto; sem ele, cada nota soa até a tecla ser solta. Violino, violoncelo e flautas seguem a duração escrita. <strong>Simples</strong>: todas as notas com a mesma força, sem pedal. Vale no ▶ Tocar e dá para trocar com a música tocando.</li>
                                 <li><strong>Luz × som</strong>: acerta a luz da tecla e da nota com o som, porque cada celular (e o fone Bluetooth) demora um pouco para tocar. <strong>Automático</strong> usa o atraso que o aparelho informa. Se o som vier antes da luz, escolha <strong>Som … ms depois</strong>; se a luz vier antes do som, <strong>Luz … ms depois</strong>. Teste em Devagar (50%) e depois na velocidade normal: o ajuste vale para todas as velocidades.</li>
                                 <li>No editor valem <strong>Ctrl+Z</strong> (desfazer), <strong>Ctrl+Y</strong> (refazer), <strong>Ctrl+C</strong> (copiar), <strong>Ctrl+X</strong> (recortar), <strong>Ctrl+V</strong> ou <strong>Ctrl+P</strong> (colar) e <strong>Ctrl+S</strong> (salvar).</li>
                                 <li>Títulos, “Compasso 1:” e outros textos são ignorados (sem fórmula de compasso, só marcam o compasso); <code>//</code> começa um comentário.</li>
                                 <li>Ao tocar, as teclas do piano e as notas do pentagrama acendem. Use <strong>Abrir</strong>, <strong>Salvar</strong> e <strong>Salvar como…</strong> para guardar as suas músicas em arquivos .txt; o texto também fica guardado neste aparelho.</li>
-                                <li>A lista <strong>🎼 Músicas…</strong> carrega as músicas guardadas no jogo, numeradas da mais fácil (⭐) à mais difícil (⭐⭐⭐). Use-as para tocar, praticar (🎹 Praticar) ou de modelo para escrever as suas:<ol class="help-songs" id="help-songs"></ol></li>
+                                <li>A lista <strong>Música</strong> carrega as músicas guardadas no jogo (a escolhida fica mostrada nela), numeradas da mais fácil (⭐) à mais difícil (⭐⭐⭐). Use-as para tocar, praticar (🎹 Praticar) ou de modelo para escrever as suas:<ol class="help-songs" id="help-songs"></ol></li>
                             </ul>
                         </div>
                     </details>
@@ -451,14 +463,15 @@
 
     <div class="confetti" id="confetti" aria-hidden="true"></div>
 
-    <script src="../assets/combobox.js?v=1.118"></script>
-    <script src="sounds.js?v=1.118"></script>
-    <script src="modes.js?v=1.118"></script>
-    <script src="engine.js?v=1.118"></script>
-    <script src="staff.js?v=1.118"></script>
-    <script src="select-icons.js?v=1.118"></script>
-    <script src="musicas/lista.js?v=1.118"></script>
-    <script src="music.js?v=1.118"></script>
-    <script src="game.js?v=1.118"></script>
+    <div class="print-score" id="print-score"></div>
+    <script src="../assets/combobox.js?v=1.119"></script>
+    <script src="sounds.js?v=1.119"></script>
+    <script src="modes.js?v=1.119"></script>
+    <script src="engine.js?v=1.119"></script>
+    <script src="staff.js?v=1.119"></script>
+    <script src="select-icons.js?v=1.119"></script>
+    <script src="musicas/lista.js?v=1.119"></script>
+    <script src="music.js?v=1.119"></script>
+    <script src="game.js?v=1.119"></script>
 </body>
 </html>
