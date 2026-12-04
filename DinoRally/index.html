@@ -6,8 +6,8 @@
     <meta name="theme-color" content="#0b0d26">
     <title>Dino Rally</title>
     <link rel="icon" type="image/svg+xml" href="../assets/dino.svg">
-    <link rel="stylesheet" href="../assets/combobox.css?v=1.119">
-    <link rel="stylesheet" href="style.css?v=1.119">
+    <link rel="stylesheet" href="../assets/combobox.css?v=1.120">
+    <link rel="stylesheet" href="style.css?v=1.120">
 </head>
 <body>
     <main class="stage">
@@ -46,6 +46,16 @@
                     </select>
                 </label>
                 <label class="field">
+                    <span>Batidas até quebrar</span>
+                    <select id="damage" aria-label="Batidas até quebrar: o carro amassa a cada batida e, na última, quebra (fim de jogo)">
+                        <option value="0">Desligado</option>
+                        <option value="3">3 batidas</option>
+                        <option value="5">5 batidas</option>
+                        <option value="8">8 batidas</option>
+                        <option value="10">10 batidas</option>
+                    </select>
+                </label>
+                <label class="field">
                     <span>Minimapa</span>
                     <select id="minimap" aria-label="Minimapa">
                         <option value="1">Ligado</option>
@@ -76,7 +86,7 @@
         </div>
     </main>
 
-    <script src="../assets/combobox.js?v=1.119"></script>
-    <script src="rally.js?v=1.119"></script>
+    <script src="../assets/combobox.js?v=1.120"></script>
+    <script src="rally.js?v=1.120"></script>
 </body>
 </html>

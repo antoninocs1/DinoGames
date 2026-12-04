@@ -56,6 +56,10 @@ const LAPS_KEY = "dinogames-rally-laps";
 const CAR_KEY = "dinogames-rally-car";
 const MINIMAP_KEY = "dinogames-rally-minimap";
 const STEER_KEY = "dinogames-rally-steer";
+const DAMAGE_KEY = "dinogames-rally-damage";
+// Batidas até quebrar (opção do menu): 0 = desligado (o carro nunca quebra).
+const DAMAGE_LEVELS = [0, 3, 5, 8, 10];
+const WRECK_TIME = 2.8; // segundos do carro parando e soltando fumaça antes do fim
 // Sensibilidade da direção (botões, teclas e dedo): 1 = normal; menor = o carro vira mais devagar.
 const STEER_LEVELS = [0.5, 0.75, 1, 1.3, 1.6];
 let steerSens = 1;
@@ -392,6 +396,12 @@ const sound = {
     gameOver() {
         [392, 330, 262, 196].forEach((f, i) => this.tone(f, 0.45, 0.12, i * 0.2));
     },
+    wreck() {
+        // estouro do motor e o chiado do vapor saindo
+        this.noise(0.5, 300, 0.5, 1, "lowpass");
+        this.noise(1.6, 2500, 0.18, 0.6, "bandpass");
+        this.tone(70, 0.7, 0.12, 0, "sawtooth");
+    },
 
     toggle() {
         this.enabled = !this.enabled;
@@ -447,6 +457,10 @@ const state = {
     bgOffset: 0,
     shake: 0,
     crashTimer: 0,
+    hits: 0, // batidas que amassaram o carro (com a opção Batidas até quebrar)
+    dents: [], // amassados desenhados na carroceria: { x, y, r } (frações do carro)
+    wreck: 0, // > 0: o carro quebrou e está parando (segundos que faltam para o fim)
+    overReason: "", // "wreck" = fim porque o carro quebrou
     time: 0,
     steer: 0,
     cars: [],
@@ -535,6 +549,10 @@ const resetCommon = () => {
         km: 0,
         shake: 0,
         crashTimer: 0,
+        hits: 0,
+        dents: [],
+        wreck: 0,
+        overReason: "",
         steer: 0,
         particles: [],
         popups: [],
@@ -662,7 +680,8 @@ const update = (dt) => {
     const speedRatio = state.speed / MAX_SPEED;
     const dx = dt * 2 * speedRatio;
     const grip = 1 - 0.45 * pal.snowAmount; // neve: menos aderência
-    const crashed = state.crashTimer > 0;
+    const wrecked = state.wreck > 0;
+    const crashed = state.crashTimer > 0 || wrecked;
     state.crashTimer = Math.max(0, state.crashTimer - dt);
 
     // Direção (com leve inércia, mais forte na neve)
@@ -684,7 +703,8 @@ const update = (dt) => {
         state.nitro = Math.min(1, state.nitro + NITRO_IDLE * dt);
     }
 
-    if (crashed) state.speed += DECEL * dt;
+    if (wrecked) state.speed += BRAKE * 0.45 * dt; // quebrado: o carro vai parando
+    else if (crashed) state.speed += DECEL * dt;
     else if (state.nitroOn) state.speed += ACCEL * 1.8 * dt; // o nitro empurra mesmo sem acelerar
     else if (input.gas || pointer.gas) state.speed += ACCEL * dt;
     else if (braking()) state.speed += BRAKE * dt;
@@ -732,8 +752,18 @@ const update = (dt) => {
         });
     }
 
+    emitDamageSmoke(carScreen, dt);
+
     updateCars(dt);
     state.shake = Math.max(0, state.shake - dt * 30);
+
+    // Carro quebrado: depois de parar e soltar fumaça, fim de jogo.
+    if (wrecked) {
+        state.wreck = Math.max(0, state.wreck - dt);
+        if (state.wreck <= 0) { endGame("wreck"); return; }
+        if (state.mode !== "race") state.dayTime = Math.min(state.dayTime, DAY_LEN - 0.01); // o dia não termina enquanto quebra
+        return;
+    }
 
     if (state.mode === "race") {
         // Na corrida o dia passa devagar (só para mudar o cenário)
@@ -773,7 +803,7 @@ const update = (dt) => {
 };
 
 const activateNitro = () => {
-    if (state.phase !== "playing" || state.nitroOn || state.nitro < NITRO_MIN || state.crashTimer > 0) return;
+    if (state.phase !== "playing" || state.nitroOn || state.nitro < NITRO_MIN || state.crashTimer > 0 || state.wreck > 0) return;
     state.nitroOn = true;
     state.shake = Math.max(state.shake, 5);
     sound.nitro();
@@ -918,7 +948,7 @@ const updateCars = (dt) => {
         car.lastRel = rel;
 
         // Colisão
-        if (state.crashTimer <= 0 && rel > -SEG_LEN * 0.6 && rel < SEG_LEN * 0.9 &&
+        if (state.crashTimer <= 0 && state.wreck <= 0 && rel > -SEG_LEN * 0.6 && rel < SEG_LEN * 0.9 &&
             Math.abs(car.offset - state.playerX) < CAR_HALF * 1.8 && state.speed > car.speed) {
             crash(car);
         }
@@ -937,6 +967,7 @@ const crash = (car) => {
     state.dist += relZ(state.position - before);
     car.lastRel = relZ(car.z - (state.position + PLAYER_Z));
     sound.crash();
+    addDamage(state.playerX < car.offset ? 1 : -1);
     const p = playerScreen();
     for (let i = 0; i < 26; i++) {
         addParticle({
@@ -946,9 +977,60 @@ const crash = (car) => {
     }
 };
 
-const endGame = () => {
+/**
+ * Batidas até quebrar: cada batida amassa o lado que bateu. Na última, o carro quebra:
+ * vai parando, solta fumaça preta e é fim de jogo.
+ */
+const addDamage = (side) => {
+    if (!settings.damage) return;
+    state.hits++;
+    const x = side * rand(0.12, 0.42);
+    state.dents.push({ x, y: rand(-0.66, -0.3), r: rand(0.06, 0.1) });
+    const left = settings.damage - state.hits;
+    if (left <= 0) {
+        state.wreck = WRECK_TIME;
+        state.nitroOn = false;
+        state.shake = 20;
+        popup("CARRO QUEBRADO!", "#ff6b5a");
+        sound.wreck();
+    } else {
+        popup(left === 1 ? "MAIS UMA BATIDA E QUEBRA!" : `AMASSOU! ${state.hits}/${settings.damage}`, left === 1 ? "#ff6b5a" : "#ffb347");
+    }
+};
+/** Fração do carro já estragada (0 = novo, 1 = quebrado). */
+const damageRatio = () => (settings.damage ? Math.min(1, state.hits / settings.damage) : 0);
+
+/** Fumaça do capô: cinza com o carro muito amassado; preta (e faíscas de fogo) quando quebra. */
+const emitDamageSmoke = (p, dt) => {
+    const d = damageRatio();
+    if (d < 0.5 && !state.wreck) return;
+    const heavy = state.wreck > 0;
+    const rate = heavy ? 38 : d >= 0.75 ? 16 : 7; // nuvens por segundo
+    let n = rate * dt;
+    while (n > 0) {
+        if (n < 1 && Math.random() > n) break;
+        n--;
+        const gray = heavy ? rand(25, 55) : d >= 0.75 ? rand(80, 110) : rand(150, 180);
+        addParticle({
+            kind: "smoke", x: p.x + rand(-p.w * 0.25, p.w * 0.25), y: p.y - p.h * rand(0.85, 1),
+            vx: rand(-25, 25) - state.steer * 30, vy: rand(-110, -50), life: heavy ? rand(1, 1.8) : rand(0.6, 1.1),
+            size: heavy ? rand(7, 13) : rand(4, 8), color: [gray, gray, gray + 5],
+        });
+    }
+    if (heavy && Math.random() < 0.6) {
+        addParticle({
+            kind: "spark", x: p.x + rand(-p.w * 0.2, p.w * 0.2), y: p.y - p.h * 0.8, vx: rand(-40, 40), vy: rand(-160, -60),
+            life: rand(0.2, 0.45), size: rand(3, 6), color: [255, rand(90, 170), 30],
+        });
+    }
+};
+
+const endGame = (reason = "") => {
     state.phase = "over";
+    state.overReason = reason;
+    state.wreck = 0;
     sound.gameOver();
+    if (state.mode === "race") return;
     if (state.km > best.km || state.day > best.day) {
         best.km = Math.max(best.km, state.km);
         best.day = Math.max(best.day, state.day);
@@ -1304,7 +1386,7 @@ const drawSign = (x, y, w, dir, pal, alpha) => {
 };
 
 // Carro visto de trás. Na noite só as lanternas aparecem com força.
-const drawCar = (x, y, w, color, pal, { alpha = 1, player = false, tilt = 0, braking = false, number = 0 } = {}) => {
+const drawCar = (x, y, w, color, pal, { alpha = 1, player = false, tilt = 0, braking = false, number = 0, dents = null, damage = 0 } = {}) => {
     const h = w * 0.55;
     const light = player ? Math.max(pal.light, 0.55) : pal.light;
     const shade = darken(light);
@@ -1386,14 +1468,18 @@ const drawCar = (x, y, w, color, pal, { alpha = 1, player = false, tilt = 0, bra
         ctx.fillText(String(number), 0, by + bh * 0.54, bw * 0.92);
     }
 
-    // lanternas (acendem mais à noite e na frenagem)
+    // lanternas (acendem mais à noite e na frenagem); a do lado muito batido quebra
     const lampOn = light < 0.5 || braking;
-    ctx.fillStyle = lampOn ? "#ff3b30" : "#a3241d";
-    ctx.fillRect(-w * 0.46, -h * 0.56, w * 0.16, h * 0.1);
-    ctx.fillRect(w * 0.3, -h * 0.56, w * 0.16, h * 0.1);
+    const hitSide = (sx) => (dents || []).filter((d) => Math.sign(d.x) === sx).length;
+    const broken = (sx) => damage >= 0.6 && hitSide(sx) >= 2;
+    [-1, 1].forEach((sx) => {
+        ctx.fillStyle = broken(sx) ? "#3a1512" : lampOn ? "#ff3b30" : "#a3241d";
+        ctx.fillRect(sx < 0 ? -w * 0.46 : w * 0.3, -h * 0.56, w * 0.16, h * 0.1);
+    });
+    if (dents && dents.length) drawDamage(w, h, dents, damage, light);
     if (lampOn) {
         ctx.globalCompositeOperation = "lighter";
-        [-0.38, 0.38].forEach((lx) => {
+        [-0.38, 0.38].filter((lx) => !broken(Math.sign(lx))).forEach((lx) => {
             const g = ctx.createRadialGradient(lx * w, -h * 0.51, 0, lx * w, -h * 0.51, w * 0.3);
             g.addColorStop(0, `rgba(255, 60, 40, ${braking ? 0.7 : 0.5})`);
             g.addColorStop(1, "rgba(255, 60, 40, 0)");
@@ -1402,6 +1488,49 @@ const drawCar = (x, y, w, color, pal, { alpha = 1, player = false, tilt = 0, bra
         });
     }
     ctx.restore();
+};
+
+/** Amassados (sombra funda com a borda clara) e, muito batido, o vidro trincado e o para-choque solto. */
+const drawDamage = (w, h, dents, damage, light) => {
+    dents.forEach((d) => {
+        const cx = d.x * w, cy = d.y * h, r = d.r * w;
+        ctx.fillStyle = `rgba(0, 0, 0, ${0.28 + 0.12 * damage})`;
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, r, r * 0.6, d.x * 0.8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = `rgba(255, 255, 255, ${0.25 * light})`;
+        ctx.lineWidth = Math.max(0.6, w * 0.008);
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, r, r * 0.6, d.x * 0.8, Math.PI * 1.1, Math.PI * 1.9);
+        ctx.stroke();
+        // risco da tinta saindo do amassado
+        ctx.strokeStyle = `rgba(200, 200, 200, ${0.35 * light})`;
+        ctx.beginPath();
+        ctx.moveTo(cx - r * 0.2, cy);
+        ctx.lineTo(cx + Math.sign(d.x) * r * 1.6, cy + r * 0.3);
+        ctx.stroke();
+    });
+    if (damage >= 0.5) {
+        // vidro traseiro trincado
+        ctx.strokeStyle = "rgba(220, 230, 255, 0.55)";
+        ctx.lineWidth = Math.max(0.6, w * 0.006);
+        ctx.beginPath();
+        const gx = w * 0.06, gy = -h * 0.84;
+        [[-0.2, -0.93], [0.22, -0.9], [-0.27, -0.75], [0.18, -0.74], [0.02, -0.95]].forEach(([tx, ty]) => {
+            ctx.moveTo(gx, gy);
+            ctx.lineTo(tx * w, ty * h);
+        });
+        ctx.stroke();
+    }
+    if (damage >= 0.75) {
+        // para-choque solto, caído de um lado
+        ctx.strokeStyle = "rgba(30, 30, 34, 0.9)";
+        ctx.lineWidth = Math.max(1, h * 0.06);
+        ctx.beginPath();
+        ctx.moveTo(-w * 0.46, -h * 0.2);
+        ctx.lineTo(w * 0.46, -h * 0.1);
+        ctx.stroke();
+    }
 };
 
 // Bandeira quadriculada tremulando presa no topo de um poste
@@ -1916,6 +2045,21 @@ const drawHud = (pal) => {
         }
     }
 
+    // Batidas até quebrar: barra de estrago no pé do painel esquerdo (verde → vermelho)
+    if (settings.damage) {
+        const d = damageRatio();
+        const bw = pw - 24, bx0 = 22, by0 = 10 + 64 - 9;
+        ctx.fillStyle = "rgba(255, 255, 255, 0.15)";
+        ctx.fillRect(bx0, by0, bw, 4);
+        for (let k = 0; k < settings.damage; k++) {
+            const seg = bw / settings.damage;
+            if (k < state.hits) {
+                ctx.fillStyle = d >= 0.75 ? "#ff4d3d" : d >= 0.5 ? "#ffb347" : "#ffd36b";
+                ctx.fillRect(bx0 + k * seg + 0.5, by0, seg - 1, 4);
+            }
+        }
+    }
+
     // Painel direito: velocímetro digital e odômetro
     const rw = pw;
     panel(view.w - rw - 10, 10, rw, 64);
@@ -2036,8 +2180,12 @@ const render = () => {
     const tilt = -state.steer * 0.08 * (state.speed / MAX_SPEED);
     const wobble = state.crashTimer > 0 ? Math.sin(state.time * 50) * 0.12 : 0;
     const me = playerCar();
+    const dmg = damageRatio();
+    // Muito amassado: a carroceria fica torta para o lado que mais apanhou.
+    const lean = state.dents.reduce((sum, d) => sum + Math.sign(d.x), 0) * 0.012 * dmg;
     drawCar(p.x, p.y, p.w, me.rgb, pal, {
-        player: true, tilt: tilt + wobble, braking: braking() && state.speed > 0, number: me.number,
+        player: true, tilt: tilt + wobble + lean, braking: braking() && state.speed > 0, number: me.number,
+        dents: state.dents, damage: dmg,
     });
     if (state.nitroOn) drawNitroFlames(p);
 
@@ -2090,6 +2238,13 @@ const render = () => {
             `Você completou os ${MAX_DAYS} dias e percorreu ${state.km.toFixed(1)} km.`,
             `Recorde: ${best.km.toFixed(1)} km`,
         ], "#ffd36b", oy);
+    } else if (state.phase === "over" && state.overReason === "wreck") {
+        drawOverlay("CARRO QUEBRADO", [
+            `Foram ${state.hits} batidas: o motor não aguentou.`,
+            state.mode === "race" ? `Corrida ${state.level}: você percorreu ${state.km.toFixed(1)} km.`
+                : `Dia ${state.day} de ${MAX_DAYS} · você percorreu ${state.km.toFixed(1)} km.`,
+            "Dica: freie antes de chegar nos carros e ultrapasse pelos lados.",
+        ], "#ff6b5a", oy);
     } else if (state.phase === "over") {
         drawOverlay("FIM DA CORRIDA", [
             `Faltaram ${Math.max(0, state.quota - state.passed)} carros no dia ${state.day} de ${MAX_DAYS}.`,
@@ -2127,6 +2282,7 @@ const lapsSel = document.getElementById("laps");
 const carSel = document.getElementById("car");
 const minimapSel = document.getElementById("minimap");
 const steerSel = document.getElementById("steer");
+const damageSel = document.getElementById("damage");
 const btnStart = document.getElementById("btn-start");
 const btnRetry = document.getElementById("btn-retry");
 const settings = {
@@ -2134,6 +2290,7 @@ const settings = {
     laps: clamp(Number(storage.get(LAPS_KEY)) || 0, 0, 3),
     car: PLAYER_CARS.some((c) => c.id === storage.get(CAR_KEY)) ? storage.get(CAR_KEY) : PLAYER_CARS[0].id,
     minimap: storage.get(MINIMAP_KEY) !== "0",
+    damage: DAMAGE_LEVELS.includes(Number(storage.get(DAMAGE_KEY))) ? Number(storage.get(DAMAGE_KEY)) : 0,
 };
 function playerCar() {
     return PLAYER_CARS.find((c) => c.id === settings.car) || PLAYER_CARS[0];
@@ -2162,6 +2319,11 @@ carSel.addEventListener("change", () => {
         storage.set(STEER_KEY, String(steerSens));
     });
 }
+damageSel.value = String(settings.damage);
+damageSel.addEventListener("change", () => {
+    settings.damage = DAMAGE_LEVELS.includes(Number(damageSel.value)) ? Number(damageSel.value) : 0;
+    storage.set(DAMAGE_KEY, String(settings.damage));
+});
 minimapSel.addEventListener("change", () => {
     settings.minimap = minimapSel.value !== "0";
     storage.set(MINIMAP_KEY, settings.minimap ? "1" : "0");
@@ -2176,7 +2338,8 @@ modeSel.addEventListener("change", () => {
 // Depois de terminar uma corrida, o botão principal leva para a próxima (mais difícil)
 const nextIsHarder = () => state.phase === "finished" && settings.mode === "race";
 const primaryAction = () => {
-    if (settings.mode === "race") startRace(nextIsHarder() ? state.level + 1 : 1);
+    // Carro quebrado na corrida: tenta a mesma corrida de novo.
+    if (settings.mode === "race") startRace(nextIsHarder() ? state.level + 1 : state.overReason === "wreck" ? state.level : 1);
     else resetGame();
     canvas.focus();
 };

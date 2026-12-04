@@ -167,3 +167,5 @@ Compasso 30 (acorde final, com fermata):
 MD:  [p1/1]
 MD2: 3D[n1/1], 3F[n1/1], 3B[n1/1], 4D[n1/1];
 ME:  1B[n1/1], 2F[n1/1], 2B[n1/1];
+Fim
+

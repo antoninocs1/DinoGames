@@ -414,14 +414,14 @@
          * Som de um botão na opção escolhida. expr (músicas com Expressão: Pedal e
          * dinâmica): { vel: força da nota (1 = normal), pedal: segundos até o pedal levantar }.
          */
-        pad(freq, seconds, delay = 0, expr = null) {
-            const opt = SOUNDS[this.timbre] || SOUNDS.suave;
+        pad(freq, seconds, delay = 0, expr = null, timbre = this.timbre) {
+            const opt = SOUNDS[timbre] || SOUNDS[this.timbre] || SOUNDS.suave;
             // A mesma tecla batida de novo com o pedal: a nota anterior dela é abafada
             // (como no piano, o martelo para a corda antes de bater outra vez).
             if (expr?.pedal && this.ctx) [...this.live].forEach((item) => { if (item.key === freq) this.fade(item, 0.08); });
             if (opt.type === "sample") {
                 if (this.sample(opt, freq, seconds, delay, expr)) return;
-                this.load(this.timbre);
+                this.load(timbre);
                 return this.synth(SOUNDS.suave, freq, seconds, delay, expr); // enquanto o arquivo carrega
             }
             this.synth(opt, freq, seconds, delay, expr);
@@ -741,14 +741,16 @@
     const enabledModes = Object.entries(MODES).filter(([, m]) => m.enabled);
     ui.fieldMode.hidden = enabledModes.length < 2; // só aparece quando houver mais de um conjunto
 
-    const DEFAULTS = { v: 3, mode: "cores4", play: "memoria", accidental: "sustenido", timbre: "suave", level: "normal", strict: "0", goal: "20", staff: "1", pauta: "auto", teclado: "auto", names: "nome", legend: true, kbKey: 0, beams: "0", scroll: "auto", measures: "1", keys: "cor", meter: "", practiceHand: "ambas", practiceHint: "1", speed: "1", expr: "1", sync: "auto", metro: "0", cascade: "1", midi: "0" };
+    const DEFAULTS = { v: 4, mode: "cores4", play: "memoria", accidental: "sustenido", timbre: "suave", level: "normal", strict: "0", goal: "20", staff: "1", pauta: "auto", teclado: "auto", names: "nome", legend: true, kbKey: 0, beams: "0", scroll: "auto", measures: "1", keys: "cor", meter: "", practiceHand: "ambas", practiceHint: "1", speed: "1", expr: "1", sync: "auto", metro: "0", cascade: "0", midi: "0", timbreMe: "" };
     const saved = storage.get(PREFS_KEY) || {};
     // Versão 2: "Ouvir de novo" passou a ser o padrão (ajuda as crianças) e o modelo flor saiu.
     if ((saved.v || 0) < 2) delete saved.strict;
     // Versão 3: colcheias separadas (sem barra) passaram a ser o padrão.
     if ((saved.v || 0) < 3) delete saved.beams;
+    // Versão 4: Notas caindo passou a vir escondida (o teclado e a pauta ficam mais limpos).
+    if ((saved.v || 0) < 4) delete saved.cascade;
     delete saved.look; // o desenho agora vem do modo (campo "look" em modes.js)
-    const prefs = Object.assign({}, DEFAULTS, saved, { v: 3 });
+    const prefs = Object.assign({}, DEFAULTS, saved, { v: 4 });
     if (!MODES[prefs.mode]?.enabled) prefs.mode = enabledModes[0][0];
     /**
      * Modelo valendo agora: o piano (freeOnly) só existe no Tocar livre e no Executar
@@ -851,8 +853,6 @@
         padEls = [];
         ui.device.querySelectorAll(".pad").forEach((el) => { padEls[Number(el.dataset.i)] = el; });
         hub = { el: $("hub"), count: $("hub-count"), text: $("hub-text"), size: r * 0.48 };
-        ui.fieldAccidental.hidden = !mode.pads.some((p) => p.flat);
-        ui.fieldNames.hidden = !mode.pads.some((p) => p.letter);
         ui.legend.hidden = mode.look !== "teclado";
         ui.device.classList.toggle("piano-keys", pianoKeys());
         if (!keepStaff) setupStaff();
@@ -1200,19 +1200,9 @@
     /** Prepara o pentagrama e redesenha a sequência atual (troca de ♯/♭ no meio da partida). */
     const setupStaff = () => {
         const on = staffOn();
-        ui.fieldStaff.hidden = mode.look !== "teclado";
-        ui.fieldPauta.hidden = !on || !isFree(); // pauta dupla: no Tocar livre e no Executar música
-        ui.fieldTeclado.hidden = !isMusic();
-        ui.fieldExpr.hidden = !isMusic(); // pedal e dinâmica: só no ▶ Tocar da música
-        ui.fieldCascade.hidden = !(isMusic() && mode.look === "teclado");
+        syncFields(); // campos das opções que valem agora (tabela OPTIONS)
         fallShow();
-        ui.fieldBeams.hidden = !(isMusic() && on); // barras de colcheia: só na música
-        ui.fieldMeasures.hidden = !(isFree() && on); // número dos compassos no pé da pauta
-        ui.fieldScroll.hidden = !(isFree() && on); // rolagem da pauta: acompanha a música ou com barra
         staff.setManual(prefs.scroll === "barra");
-        ui.fieldKeys.hidden = mode.look !== "teclado";
-        // Compasso do Tocar livre: as figuras das notas tocadas se ajustam ao que cabe no compasso.
-        ui.fieldMeter.hidden = !(isFree() && !isMusic() && mode.pads.some((p) => p.letter));
         ui.staffBox.hidden = !on;
         document.body.classList.toggle("with-staff", on);
         document.body.classList.toggle("free-keys", isFree() && !isMusic() && mode.pads.some((p) => p.letter));
@@ -1301,7 +1291,7 @@
      * jogo), luz e som saem juntos pela opção "Luz × som" (a luz espera o som sair do
      * alto-falante, ou o som espera a luz); no toque do jogador a luz é na hora, debaixo do dedo.
      */
-    const light = (i, ms, freq = padFreq(i), sync = false, expr = null) => {
+    const light = (i, ms, freq = padFreq(i), sync = false, expr = null, timbre = undefined) => {
         const el = padEls[i];
         if (!el) return;
         // Tecla de um teclado MIDI: a nota real (mesmo fora do teclado da tela), na força
@@ -1315,9 +1305,12 @@
             t.freqUsed = freq;
         }
         const off = sync ? sound.syncMs() : 0;
-        sound.pad(freq, ms / 1000, Math.max(0, -off) / 1000, expr);
+        sound.pad(freq, ms / 1000, Math.max(0, -off) / 1000, expr, timbre);
+        // Brilho pela força da nota (Expressão e teclado MIDI): a melodia acende mais forte.
+        const glow = expr?.vel ? Math.max(0.45, Math.min(1.35, 0.25 + 0.85 * expr.vel)).toFixed(2) : "";
         const on = () => {
             if (songPlaying()) keepKeyVisible(i);
+            if (glow) el.style.setProperty("--vel", glow); else el.style.removeProperty("--vel");
             el.classList.add("lit");
             clearTimeout(el._off);
             el._off = setTimeout(() => el.classList.remove("lit"), ms);
@@ -1327,11 +1320,25 @@
         if (lag > 5) el._on = setTimeout(on, lag); else on();
     };
     /** Pentagrama no mesmo atraso do som (ver light). */
-    const staffLight = (slot, ms, done = false) => {
+    const staffLight = (slot, ms, done = false, vel = 0) => {
         const id = songRun; // parou ou pausou antes de acender: não acende na pauta nova
-        const go = () => { if (id === songRun) { staff.light(slot, ms); if (done) staff.done(slot); } };
+        const go = () => { if (id === songRun) { staff.light(slot, ms, vel); if (done) staff.done(slot); } };
         const lag = Math.max(0, sound.syncMs());
         if (lag > 5) setTimeout(go, lag); else go();
+    };
+
+    /** Onda de luz pelas teclas (da esquerda para a direita; back = de volta), sem som. */
+    const keyWave = async (back = false) => {
+        if (mode.look !== "teclado" || !padEls.length || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        const order = padEls.map((_, i) => i);
+        if (back) order.reverse();
+        const step = Math.min(22, 560 / order.length);
+        order.forEach((i, k) => setTimeout(() => {
+            padEls[i]?.querySelector(".face")?.animate(
+                [{ fill: "var(--lit)", filter: "drop-shadow(0 0 7px var(--glow))" }, { filter: "none" }],
+                { duration: 420, easing: "ease-out" });
+        }, k * step));
+        await sleep(order.length * step + 60);
     };
 
     const flashAll = async (times, ms, id) => {
@@ -1749,8 +1756,56 @@
         play: $("btn-song-play"), stop: $("btn-song-stop"),
         nav: $("practice-nav"), prev: $("btn-practice-prev"), next: $("btn-practice-next"), playHere: $("btn-song-here"), practice: $("btn-song-practice"),
         practiceHand: $("practice-hand"), practiceHint: $("practice-hint"), speed: $("song-speed"), metro: $("song-metro"), expr: $("song-expr"), sync: $("song-sync"), clear: $("btn-song-clear"), file: $("song-file"), info: $("song-info"),
-        pdf: $("btn-song-pdf"), transpDown: $("btn-transp-down"), transpUp: $("btn-transp-up"), transp: $("song-transp"), timbre: $("song-timbre"),
+        pdf: $("btn-song-pdf"), midi: $("btn-song-midi"), transpDown: $("btn-transp-down"), transpUp: $("btn-transp-up"), transp: $("song-transp"), timbre: $("song-timbre"), timbreMe: $("song-timbre-me"),
     };
+    /**
+     * Opções (os seletores das ⚙ Opções e da barra da música), num lugar só:
+     *   key     nome em prefs (o valor fica salvo)
+     *   el      o <select>
+     *   field   o campo em volta (label) que some quando a opção não vale; show diz quando aparece
+     *   change  o que refazer quando muda
+     * O Modelo (lista que muda com o jogo), o Som e o Teclado MIDI têm código próprio.
+     */
+    const letters = () => mode.pads.some((p) => p.letter);
+    const piano = () => mode.look === "teclado";
+    const OPTIONS = [
+        { key: "play", el: ui.play, change: () => { renderModeOptions(); mode = pickMode(); resetIdle(); build(); } },
+        { key: "accidental", el: ui.accidental, field: ui.fieldAccidental, show: () => mode.pads.some((p) => p.flat), change: () => build() },
+        { key: "names", el: ui.names, field: ui.fieldNames, show: letters, change: () => build() },
+        { key: "staff", el: ui.staffOpt, field: ui.fieldStaff, show: piano, change: () => build() },
+        { key: "pauta", el: ui.pautaOpt, field: ui.fieldPauta, show: () => staffOn() && isFree(), change: () => (isMusic() ? renderSong() : build()) },
+        { key: "teclado", el: ui.tecladoOpt, field: ui.fieldTeclado, show: isMusic, change: () => { stopSong(); mode = pickMode(); build(); } },
+        { key: "keys", el: ui.keysOpt, field: ui.fieldKeys, show: piano, change: () => build() },
+        { key: "beams", el: ui.beamsOpt, field: ui.fieldBeams, show: () => isMusic() && staffOn(), change: () => renderSong() },
+        { key: "measures", el: ui.measuresOpt, field: ui.fieldMeasures, show: () => isFree() && staffOn(), change: () => (isMusic() ? renderSong() : build()) },
+        { key: "scroll", el: ui.scrollOpt, field: ui.fieldScroll, show: () => isFree() && staffOn(), change: () => { staff.setManual(prefs.scroll === "barra"); staff.syncScroll(); } },
+        { key: "meter", el: ui.meterOpt, field: ui.fieldMeter, show: () => isFree() && !isMusic() && letters(), change: () => {
+            build();
+            setStatus(prefs.meter
+                ? `Compasso ${prefs.meter}: as figuras das notas se ajustam ao que cabe em cada compasso. 🎼`
+                : "Sem compasso: a figura segue só o ritmo de quem toca.", "turn");
+        } },
+        // Expressão e Notas caindo: lidas a cada instante (valem na hora, mesmo tocando).
+        { key: "expr", el: mu.expr, field: ui.fieldExpr, show: isMusic, change: () => {} },
+        { key: "cascade", el: ui.cascadeOpt, field: ui.fieldCascade, show: () => isMusic() && piano(), change: () => fallShow() },
+        { key: "level", el: ui.level, change: () => restartIfPlaying("Velocidade alterada. Toque em Jogar para começar.") },
+        { key: "strict", el: ui.strict, change: () => restartIfPlaying("Opção alterada. Toque em Jogar para começar.") },
+        { key: "goal", el: ui.goal, change: () => restartIfPlaying("Objetivo alterado. Toque em Jogar para começar.") },
+        // Barra da música. Praticando, a nova mão ou dica recomeça a prática; no ▶ Tocar vale na hora.
+        { key: "practiceHand", el: mu.practiceHand, change: () => { if (practice) practiceSong(); } },
+        { key: "practiceHint", el: mu.practiceHint, change: () => { if (practice) practiceSong(); } },
+        { key: "speed", el: mu.speed, change: () => { if (songPlaying()) setStatus("A nova Velocidade vale na próxima vez que tocar ou praticar.", "soft"); } },
+        { key: "metro", el: mu.metro, change: () => { if (songPlaying() && !practice) setStatus("A contagem muda na próxima vez que tocar; o tique muda já.", "soft"); } },
+        { key: "sync", el: mu.sync, change: () => { sound.sync = prefs.sync; } },
+        { key: "timbreMe", el: mu.timbreMe, change: () => {
+            sound.load(prefs.timbreMe || prefs.timbre);
+            if (!songPlaying()) sound.pad(freqOfSemi(-12), 0.35, 0, null, handTimbre("me")); // amostra do som da mão esquerda
+        } },
+    ];
+    /** Esconde os campos das opções que não valem no jogo e no modelo de agora. */
+    const syncFields = () => OPTIONS.forEach((o) => { if (o.field) o.field.hidden = !o.show(); });
+    /** Som de cada mão: a mão esquerda pode ter o seu (opção Som da ME); "" = o mesmo do Som. */
+    const handTimbre = (hand) => (String(hand || "").startsWith("me") && prefs.timbreMe) || prefs.timbre;
     const savedSong = storage.get(SONG_KEY);
     // Texto guardado na numeração antiga das oitavas (Dó central = C/1C): passa para 4C uma vez.
     if (savedSong?.text && savedSong.oct !== 4) { savedSong.text = MUSIC.migrateOctaves(savedSong.text); savedSong.oct = 4; storage.set(SONG_KEY, savedSong); }
@@ -1833,7 +1888,7 @@
     /** Texto e opções da última pauta desenhada (ver refreshSong). */
     let rendered = null;
     // Opções que só mudam o som ou o treino (não o desenho da pauta).
-    const SOUND_ONLY = new Set(["timbre", "speed", "expr", "sync", "practiceHand", "practiceHint", "legend", "kbKey", "metro", "cascade", "midi"]);
+    const SOUND_ONLY = new Set(["timbre", "timbreMe", "speed", "expr", "sync", "practiceHand", "practiceHint", "legend", "kbKey", "metro", "cascade", "midi"]);
     const renderKey = () => [mu.text.value, JSON.stringify(prefs, (k, v) => (SOUND_ONLY.has(k) ? undefined : v)), window.innerWidth].join("|");
     /**
      * Antes de tocar ou praticar: se a pauta já é desta música (mesmo texto, mesmas opções e
@@ -1907,7 +1962,7 @@
                 else list.forEach((n) => {
                     const index = padForSemi(n.semi);
                     // A nota ligada não repete o ♯/♭ (vale o da nota onde a ligadura começa).
-                    if (index >= 0) slot = staff.push({ index, step: n.step, acc: n.tied ? "" : n.acc }, ev.figure, 0, slot >= 0, opts);
+                    if (index >= 0) slot = staff.push({ index, step: n.step, acc: n.tied ? "" : n.acc, finger: n.tied ? 0 : n.finger }, ev.figure, 0, slot >= 0, opts);
                 });
                 if (slot < 0) continue;
                 got.push(slot);
@@ -2082,7 +2137,7 @@
      * do áudio (sem atraso do setTimeout). O 1º tempo de cada compasso é mais forte; com
      * anacruse, o compasso conta a partir do fim (o começo do compasso seguinte).
      */
-    const ticksIn = (ev, at, to, q, barAt) => {
+    const beatsIn = (ev, at, to, q, barAt) => {
         const U = MUSIC.UNIT;
         const { beat, bar, per } = beatsOf(ev);
         const beatU = beat * U, barLen = bar * U;
@@ -2091,12 +2146,24 @@
             const next = barAt.get(ev.measure + 1);
             bs = next != null ? next - barLen : barAt.get(ev.measure) ?? 0;
         }
-        const soundLag = Math.max(0, -sound.syncMs()) / 1000;
+        const list = [];
         for (let b = bs + Math.ceil((at - bs) / beatU - 1e-6) * beatU; b < to - 1; b += beatU) {
             while (b >= bs + barLen - 1) bs += barLen;
-            const accent = Math.round((b - bs) / beatU) % per === 0;
-            sound.tick(accent, (((b - at) / U) * 4 * q) / 1000 + soundLag);
+            list.push({ ms: ((b - at) / U) * 4 * q, accent: Math.round((b - bs) / beatU) % per === 0 });
         }
+        return list;
+    };
+    /**
+     * Cada tempo do compasso entre at e to: o tique do metrônomo (opção Contagem e tique) e
+     * a nota acesa no pentagrama pulsando (mais forte no 1º tempo), juntos com a luz.
+     */
+    const beatsAt = (ev, at, to, q, barAt, id) => {
+        const off = sound.syncMs();
+        const soundLag = Math.max(0, -off), lightLag = Math.max(0, off);
+        beatsIn(ev, at, to, q, barAt).forEach(({ ms, accent }) => {
+            if (prefs.metro === "1") sound.tick(accent, (ms + soundLag) / 1000);
+            setTimeout(() => { if (id === songRun) staff.pulse(accent); }, ms + lightLag);
+        });
     };
 
     /** Lê o editor, desenha a pauta e toca nota por nota (teclas e pentagrama acendem). */
@@ -2108,6 +2175,7 @@
         stopSong();
         sound.ensure();
         sound.load(prefs.timbre);
+        if (prefs.timbreMe) sound.load(prefs.timbreMe);
         const parsed = MUSIC.parse(mu.text.value);
         const { events, tempo } = parsed;
         if (tempo && tempo !== song.textTempo) { mu.tempo.value = tempo; song.textTempo = tempo; }
@@ -2156,7 +2224,8 @@
         await sound.ready();
         if (id !== songRun) return;
         keepAwake(true);
-        await sleep(120);
+        // A música inteira: uma onda de luz passa pelo teclado antes de começar.
+        if (!resume && !fromCursor) await keyWave(); else await sleep(120);
         if (id !== songRun) return;
         // ⏸ durante a contagem: pausa no começo do trecho (o Continuar conta de novo).
         songCur = { at: events[k0].at, nextAt: null, stopAt, part, wait: Infinity, t0: performance.now() };
@@ -2174,7 +2243,7 @@
             const wait = (nextAt - at) / U * 4 * quarterAt(events[k], quarter, parsed.tempo); // semibreve = 4 semínimas
             songCur = { at, nextAt: kEnd < k1 ? nextAt : null, stopAt, part, wait, t0: performance.now() };
             fallSet(T(at), T(at) + wait, wait, Math.max(0, sound.syncMs())); // as notas caindo chegam junto com a luz
-            if (prefs.metro === "1") ticksIn(events[k], at, nextAt, quarterAt(events[k], quarter, parsed.tempo), barAt);
+            beatsAt(events[k], at, nextAt, quarterAt(events[k], quarter, parsed.tempo), barAt, id);
             // Opção Mão (lida a cada instante: dá para trocar com a música tocando).
             const hands = songHands(parsed);
             const moment = events.slice(k, kEnd).filter((ev) => hears(ev, hands));
@@ -2205,9 +2274,10 @@
                         const pedalMs = up != null ? (up - at) / U * 4 * q + 60 : holdMs + 150;
                         expr = { vel: vel * inner, pedal: Math.max(pedalMs, holdMs) / 1000 };
                     }
-                    light(i, Math.max(60, holdMs - (ms - on)), freqOfSemi(n.semi), true, expr);
+                    light(i, Math.max(60, holdMs - (ms - on)), freqOfSemi(n.semi), true, expr, handTimbre(ev.hand));
                 });
-                (songSlots[events.indexOf(ev)] || []).forEach((slot) => staffLight(slot, on, true));
+                const vel = expressive ? ({ md: 1, md2: 0.72, me: 0.6, me2: 0.52 }[ev.hand || "md"] ?? 1) : 0;
+                (songSlots[events.indexOf(ev)] || []).forEach((slot) => staffLight(slot, on, true, vel));
             });
             const main = moment.find((ev) => ev.hand !== "me") || moment[0];
             if (main) {
@@ -2227,6 +2297,7 @@
         keepAwake(false);
         updatePlayButton();
         setCount("♪");
+        if (!part) keyWave(true); // fim da música: a onda volta pelo teclado
         setStatus(part === "trecho marcado"
             ? "Fim do trecho marcado. 🎵 Toque em ⏯ Do cursor para ouvir de novo."
             : "Fim da música! 🎉 Toque em ▶ Tocar para ouvir de novo.", "good");
@@ -2305,9 +2376,11 @@
 
     const practicePress = (i) => {
         const p = practice;
-        if (!p.need) { light(i, 300); return; } // a outra mão está tocando: só soa
+        // Praticando só a mão esquerda, as teclas soam no Som da ME.
+        const mine = prefs.practiceHand === "me" ? handTimbre("me") : undefined;
+        if (!p.need) { light(i, 300, padFreq(i), false, null, mine); return; } // a outra mão está tocando: só soa
         if (!p.need.has(i) || p.got.has(i)) {
-            light(i, 300);
+            light(i, 300, padFreq(i), false, null, mine);
             if (p.got.has(i)) return;
             p.misses++;
             p.wrongHere++;
@@ -2323,7 +2396,7 @@
             return;
         }
         p.got.add(i);
-        light(i, p.hold.get(i) || 420);
+        light(i, p.hold.get(i) || 420, padFreq(i), false, null, mine);
         sparkle(i);
         padEls[i]?.classList.remove("hint");
         if (p.got.size < p.need.size) return; // acorde: faltam teclas
@@ -2343,6 +2416,7 @@
         stopSong();
         sound.ensure();
         sound.load(prefs.timbre);
+        if (prefs.timbreMe) sound.load(prefs.timbreMe);
         const parsed = MUSIC.parse(mu.text.value);
         const { events, tempo } = parsed;
         if (tempo && tempo !== song.textTempo) { mu.tempo.value = tempo; song.textTempo = tempo; }
@@ -2465,7 +2539,7 @@
                     songSlots.forEach((slots, k) => (slots || []).forEach((slot) => staff.done(slot, k < songAt)));
                     continue;
                 }
-                m.others.forEach(({ i, ms, freq }) => { if (!need.has(i)) light(i, ms, freq, true); });
+                m.others.forEach(({ i, ms, freq, ev }) => { if (!need.has(i)) light(i, ms, freq, true, null, handTimbre(ev.hand)); });
                 slotsOf(evs).forEach((slot) => staffLight(slot, 260, true));
                 prevAt = at;
                 mi++;
@@ -2614,6 +2688,26 @@
     showName();
 
     // −½ / +½: transpõe o texto (armadura e notas) meio tom; Ctrl+Z desfaz.
+    // 🎹 MIDI: as notas viram um arquivo .mid (abre em qualquer programa de música, como
+    // MuseScore, GarageBand ou um teclado). Cada mão numa faixa, com o instrumento do Som.
+    const GM = { piano: 0, orgao: 19, violao: 24, harpa: 46, violino: 40, violoncelo: 42, flautaOrq: 73, guzheng: 107, guqin: 107,
+        flauta: 73, xilofone: 13, caixinha: 10, sininho: 9, suave: 88, classico: 80, inicial: 80, eletronico: 81 };
+    const downloadMidi = (text, name, bpm) => {
+        const parsed = MUSIC.parse(text);
+        if (!parsed.events.some((ev) => ev.kind === "note")) { setStatus("Não achei notas para pôr no arquivo MIDI.", "soft"); return; }
+        const data = MUSIC.toMidi(parsed, { bpm, programs: { md: GM[prefs.timbre] ?? 0, me: GM[handTimbre("me")] ?? 0 } });
+        const url = URL.createObjectURL(new Blob([data], { type: "audio/midi" }));
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `${(parsed.title || name || "musica").replace(/\.txt$/i, "").replace(/[\\/:*?"<>|]+/g, "-").trim() || "musica"}.mid`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+        setStatus(`Arquivo “${a.download}” baixado: abre no MuseScore, GarageBand ou outro programa de música. 🎹`, "good");
+    };
+    mu.midi.addEventListener("click", () => downloadMidi(mu.text.value, song.name, Number(mu.tempo.value) || 0));
+
     const transposeSong = (dir) => {
         if (!mu.text.value.trim()) { setStatus("Escolha uma música (ou escreva as notas) para transpor.", "soft"); return; }
         const res = MUSIC.transpose(mu.text.value, dir);
@@ -2629,9 +2723,8 @@
         mu.info.textContent = infoText(parsed);
         showName();
         rememberSong();
-        const KEYS = ["Dó♭", "Sol♭", "Ré♭", "Lá♭", "Mi♭", "Si♭", "Fá", "Dó", "Sol", "Ré", "Lá", "Mi", "Si", "Fá♯", "Dó♯"];
         const n = Math.abs(song.transp);
-        setStatus(`${dir > 0 ? "Subiu" : "Desceu"} meio tom: armadura de ${KEYS[parsed.key + 7]} maior` +
+        setStatus(`${dir > 0 ? "Subiu" : "Desceu"} meio tom: armadura de ${MUSIC.majorName(parsed.key)} maior` +
             ` (${n ? `${song.transp > 0 ? "+" : "−"}${n} ${n === 1 ? "semitom" : "semitons"}` : "o tom original"}).${playing ? " Toque em ▶ Tocar de novo." : ""} 🎼`, "turn");
     };
     mu.transpDown.addEventListener("click", () => transposeSong(-1));
@@ -2730,7 +2823,7 @@
     // =================================================================
     const tr = {
         box: $("free-notes"), text: $("free-text"), save: $("btn-free-save"),
-        clear: $("btn-free-clear"), send: $("btn-free-send"),
+        clear: $("btn-free-clear"), send: $("btn-free-send"), midi: $("btn-free-midi"),
     };
     const FREE_KEY = "dinogames-sigadino-free-notes";
     const FRAC_CODE = { breve: "2", semibreve: "1", minima: "1/2", seminima: "1/4", colcheia: "1/8", semicolcheia: "1/16" };
@@ -2753,11 +2846,12 @@
     };
     const renderFree = () => {
         const empty = !tr.text.value.trim();
-        tr.save.disabled = tr.clear.disabled = tr.send.disabled = empty;
+        tr.save.disabled = tr.clear.disabled = tr.send.disabled = tr.midi.disabled = empty;
         storage.set(FREE_KEY, { text: tr.text.value, oct: 4 });
         renderUndo();
     };
     tr.text.addEventListener("input", renderFree);
+    tr.midi.addEventListener("click", () => downloadMidi(freeHeader() + tr.text.value, "minha-musica", 0));
     /**
      * Acrescenta a nota tocada (ou junta no acorde). Com compasso, cada compasso numa linha;
      * sem compasso, pausa longa ou 8 notas na linha = linha nova.
@@ -2938,15 +3032,11 @@
         storage.set(PREFS_KEY, prefs);
         mode = pickMode(); resetIdle(); build();
     });
-    bindSelect(ui.play, "play", () => { renderModeOptions(); mode = pickMode(); resetIdle(); build(); });
-    bindSelect(ui.accidental, "accidental", () => build()); // só troca os nomes
-    bindSelect(ui.staffOpt, "staff", () => build());
-    bindSelect(ui.pautaOpt, "pauta", () => (isMusic() ? renderSong() : build())); // clave de Sol, pauta dupla ou automática
-    bindSelect(ui.tecladoOpt, "teclado", () => { stopSong(); mode = pickMode(); build(); }); // oitavas do teclado
-    bindSelect(ui.names, "names", () => build()); // nome (Dó) ou letra (C)
-    bindSelect(ui.keysOpt, "keys", () => build()); // teclas coloridas ou preto e branco
-    bindSelect(ui.beamsOpt, "beams", () => renderSong()); // colcheias com barra ou separadas
-    bindSelect(ui.measuresOpt, "measures", () => (isMusic() ? renderSong() : build())); // número dos compassos
+    // Som da mão esquerda: "o mesmo" ou um dos sons (lista igual à do Som).
+    mu.timbreMe.innerHTML = `<option value="" data-icon="hands">Igual ao Som</option>` +
+        Object.entries(SOUNDS).map(([id, o]) => `<option value="${id}"${o.icon ? ` data-icon="${o.icon}"` : ""}>${o.title}</option>`).join("");
+    OPTIONS.forEach((o) => bindSelect(o.el, o.key, o.change));
+    sound.sync = prefs.sync;
     // Barra de rolagem da partitura (a clave, a armadura e o compasso ficam parados).
     staff.onScroll((pos, max) => {
         ui.staffScroll.hidden = max < 1 || prefs.scroll !== "barra";
@@ -2954,21 +3044,6 @@
         ui.staffScroll.value = String(pos);
     });
     ui.staffScroll.addEventListener("input", () => staff.setShift(Number(ui.staffScroll.value)));
-    bindSelect(ui.scrollOpt, "scroll", () => { staff.setManual(prefs.scroll === "barra"); staff.syncScroll(); });
-    // Praticar (Executar música): mão, dica e velocidade
-    // Praticando: recomeça com a nova mão. No ▶ Tocar é lida a cada instante (vale na hora).
-    bindSelect(mu.practiceHand, "practiceHand", () => { if (practice) practiceSong(); });
-    bindSelect(mu.practiceHint, "practiceHint", () => { if (practice) practiceSong(); });
-    bindSelect(mu.sync, "sync", () => { sound.sync = prefs.sync; });
-    sound.sync = prefs.sync;
-    bindSelect(mu.expr, "expr", () => {}); // lida a cada instante: vale na hora, mesmo tocando
-    bindSelect(mu.speed, "speed", () => { if (songPlaying()) setStatus("A nova Velocidade vale na próxima vez que tocar ou praticar.", "soft"); });
-    bindSelect(ui.meterOpt, "meter", () => { // compasso do Tocar livre
-        build();
-        setStatus(prefs.meter
-            ? `Compasso ${prefs.meter}: as figuras das notas se ajustam ao que cabe em cada compasso. 🎼`
-            : "Sem compasso: a figura segue só o ritmo de quem toca.", "turn");
-    });
 
     // Legenda: Nota - Letra - Cor (aberta ou fechada fica salva).
     ui.legendRows.innerHTML = (window.SIGA_DINO_LEGEND || []).map((p) =>
@@ -3002,9 +3077,6 @@
     window.addEventListener("pointerdown", () => sound.load(prefs.timbre), { once: true });
     window.addEventListener("keydown", () => sound.load(prefs.timbre), { once: true });
     ui.btnReplay.addEventListener("click", replay);
-    bindSelect(ui.level, "level", () => restartIfPlaying("Velocidade alterada. Toque em Jogar para começar."));
-    bindSelect(ui.strict, "strict", () => restartIfPlaying("Opção alterada. Toque em Jogar para começar."));
-    bindSelect(ui.goal, "goal", () => restartIfPlaying("Objetivo alterado. Toque em Jogar para começar."));
 
     // Teclado: as teclas de cada botão vêm de modes.js.
     window.addEventListener("keydown", (event) => {
@@ -3145,8 +3217,6 @@
         else { midiStop(); setStatus("Teclado MIDI desligado.", "soft"); }
     });
     if (prefs.midi === "1") midiStart(false); // já foi permitido antes: liga sem perguntar
-    bindSelect(ui.cascadeOpt, "cascade", () => fallShow());
-    bindSelect(mu.metro, "metro", () => { if (songPlaying() && !practice) setStatus("A contagem muda na próxima vez que tocar; o tique muda já.", "soft"); });
 
     window.addEventListener("message", (e) => {
         if (e.data?.type !== "dinogames-sair") return;
@@ -3236,10 +3306,8 @@
             updateSoundButton();
             // Opções da demonstração: teclado de 7 notas, pentagrama colorido, som de piano, colcheias com barra.
             Object.assign(prefs, { beams: "1", mode: "teclado7", staff: "1", pauta: "auto", teclado: "auto", names: "nome", keys: "cor", meter: "4/4", measures: "1", accidental: "sustenido", timbre: "piano", speed: "1" });
-            [[ui.staffOpt, "staff"], [ui.pautaOpt, "pauta"], [ui.tecladoOpt, "teclado"], [ui.names, "names"], [ui.keysOpt, "keys"],
-                [ui.meterOpt, "meter"], [ui.measuresOpt, "measures"], [ui.accidental, "accidental"], [ui.timbre, "timbre"], [mu.speed, "speed"], [ui.beamsOpt, "beams"]]
-                .forEach(([el, key]) => { if (el) el.value = prefs[key]; });
-            mu.timbre.value = prefs.timbre;
+            OPTIONS.forEach((o) => (o.el.value = prefs[o.key]));
+            ui.timbre.value = mu.timbre.value = prefs.timbre;
             sound.timbre = prefs.timbre;
             setPlay("livre");
             clearFree();

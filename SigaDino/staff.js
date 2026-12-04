@@ -410,8 +410,18 @@
             });
             const mono = plain ? " mono" : "";
             // Ponto mais alto do desenho (cabeça de cima ou ponta da haste para cima).
-            const stemTop = fig.stem && up ? cl.y(high) - (STEM + Math.max(0, (fig.flags || 0) - 2) * 6.5) : Infinity;
-            const top = Math.min(cl.y(high) - size.ry - 2, stemTop);
+            const stemLen = STEM + Math.max(0, (fig.flags || 0) - 2) * 6.5;
+            const stemTop = fig.stem && up ? cl.y(high) - stemLen : Infinity;
+            let top = Math.min(cl.y(high) - size.ry - 2, stemTop);
+            // Dedilhado (1 a 5): em cima das notas (na pauta dupla, a da clave de Fá fica no espaço
+            // entre as pautas); no acorde, empilhado na ordem das notas (o de cima é o da mais aguda).
+            const fingers = items.filter((it) => it.finger).sort((a, b) => b.step - a.step);
+            if (fingers.length) {
+                const FS = 9.5;
+                const y0 = top - 3 - (fingers.length - 1) * FS;
+                fingers.forEach((it, j) => parts.push(`<text class="finger" x="${f(x)}" y="${f(y0 + j * FS)}">${it.finger}</text>`));
+                top = y0 - FS;
+            }
             return {
                 top,
                 stemInfo,
@@ -1022,14 +1032,24 @@
                     `<rect x="${f(bx + 3)}" y="0" width="3.6" height="${yEnd}" fill="${INK}"/></g>`);
                 endBar = layer.lastElementChild;
             },
-            /** Acende a nota na posição i por ms. */
-            light(i, ms) {
+            /** Acende a nota na posição i por ms; vel (Expressão) = força da nota, brilho maior ou menor. */
+            light(i, ms, vel = 0) {
                 const n = notes[i - first];
                 if (!n) return;
                 scrollTo(i);
+                if (vel) n.el.style.setProperty("--vel", Math.max(0.5, Math.min(1.3, 0.2 + vel)).toFixed(2));
+                else n.el.style.removeProperty("--vel");
                 n.el.classList.add("lit");
                 clearTimeout(n.off);
                 n.off = setTimeout(() => n.el.classList.remove("lit"), ms);
+            },
+            /** Tempo do compasso: as notas acesas pulsam (accent = 1º tempo, mais forte). */
+            pulse(accent = false) {
+                if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+                const big = accent ? 1.5 : 1.36;
+                layer.querySelectorAll(".note.lit .head").forEach((h) => h.animate(
+                    [{ transform: "scale(1.22)" }, { transform: `scale(${big})`, offset: 0.3 }, { transform: "scale(1.22)" }],
+                    { duration: 240, easing: "ease-out" }));
             },
             /** Praticar: marca (ou desmarca) a nota i como a próxima a tocar e rola até ela. */
             mark(i, on = true) {

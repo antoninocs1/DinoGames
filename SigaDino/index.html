@@ -6,8 +6,8 @@
     <meta name="theme-color" content="#14121a">
     <title>Siga o Dino (e Piano Mágico)</title>
     <link rel="icon" type="image/svg+xml" href="../assets/dino.svg">
-    <link rel="stylesheet" href="../assets/combobox.css?v=1.119">
-    <link rel="stylesheet" href="style.css?v=1.119">
+    <link rel="stylesheet" href="../assets/combobox.css?v=1.120">
+    <link rel="stylesheet" href="style.css?v=1.120">
 </head>
 <body>
     <main class="app">
@@ -50,8 +50,8 @@
                 <label class="field" id="field-cascade" hidden>
                     <span>Notas caindo</span>
                     <select id="cascade-opt" aria-label="Notas caindo até as teclas enquanto a música toca">
-                        <option value="1" data-icon="cascade">Mostrar</option>
                         <option value="0" data-icon="eyeOff">Esconder</option>
+                        <option value="1" data-icon="cascade">Mostrar</option>
                     </select>
                 </label>
                 <label class="field" id="field-midi">
@@ -207,6 +207,7 @@
                     <div class="music-tools">
                         <button class="btn" id="btn-free-save" type="button" title="Salvar as notas num arquivo .txt">💾 Salvar</button>
                         <button class="btn" id="btn-free-clear" type="button" title="Apagar as notas da caixinha e do pentagrama">🧽 Limpar</button>
+                        <button class="btn" id="btn-free-midi" type="button" title="Baixar as notas tocadas como arquivo MIDI (.mid)">🎹 MIDI</button>
                         <button class="btn" id="btn-free-send" type="button" title="Abrir estas notas no Executar música para tocar e editar">▶ Levar para Executar música</button>
                     </div>
                 </section>
@@ -225,6 +226,7 @@
                         <button class="btn" id="btn-song-saveas" type="button" title="Salvar como… (Ctrl+Shift+S)">Salvar como…</button>
                         <button class="btn" id="btn-song-clear" type="button" title="Apagar o texto do editor">🧽 Limpar</button>
                         <button class="btn" id="btn-song-pdf" type="button" title="Partitura em PDF: abre a impressão — escolha “Salvar como PDF”">📄 PDF</button>
+                        <button class="btn" id="btn-song-midi" type="button" title="Baixar a música como arquivo MIDI (.mid), cada mão numa faixa">🎹 MIDI</button>
                         <label class="song-tempo" title="Andamento: semínimas por minuto">♩ =
                             <input id="song-tempo" type="number" min="30" max="240" step="1" value="160" aria-label="Andamento (semínimas por minuto)">
                         </label>
@@ -256,6 +258,9 @@
                         </label>
                         <label class="mini-field"><span>Som</span>
                             <select id="song-timbre" aria-label="Som (timbre) do instrumento que toca a música"></select>
+                        </label>
+                        <label class="mini-field"><span>Som da ME</span>
+                            <select id="song-timbre-me" aria-label="Som da mão esquerda (ME): o mesmo do Som ou outro instrumento"></select>
                         </label>
                         <label class="mini-field"><span>Velocidade</span>
                             <select id="song-speed" aria-label="Velocidade da música ao tocar e praticar">
@@ -344,6 +349,7 @@
                                 <li><strong>Ponto duplo</strong> (vale 1 vez e ¾): <code>E[n1/2..]</code> = mínima com ponto duplo (3½ tempos no 4/4).</li>
                                 <li><strong>Ligadura</strong> (<code>~</code> depois da nota): <code>F[n1/2.]~ F[n1/4];</code> — a segunda nota, de mesma altura, <strong>não é tocada de novo</strong>: só continua soando (aqui, mínima pontuada + semínima). Serve para a nota <strong>passar da barra de compasso</strong>, como na partitura. Em acordes, o <code>~</code> vai depois do acorde e liga as notas iguais: <code>F[n1/2], Ab[n1/2]~ F[n1/4], Ab[n1/4];</code>. A nota ligada não repete o ♯/♭ no pentagrama.</li>
                                 <li><strong>Quiálteras</strong> (notas entre chaves <code>{ }</code>): <code>{3 C[n1/8]; D[n1/8]; E[n1/8];}</code> = <strong>tercina</strong>, 3 colcheias no tempo de 2. <code>{2 F[n1/8]; Ab[n1/8];}</code> = <strong>duína</strong>, 2 colcheias no tempo de 3 (comum no 6/8 e no 9/8). Para outras, escreva <code>{n:m …}</code> = n notas no tempo de m da mesma figura, por exemplo <code>{5:4 C[n1/16]; D[n1/16]; E[n1/16]; F[n1/16]; G[n1/16];}</code>. O pentagrama mostra o colchete com o número em cima das notas.</li>
+                                <li><strong>Dedilhado</strong>: <code>@</code> e o número do dedo logo depois da nota — <code>4E[n1/4]@3;</code> (1 = polegar, 2 = indicador, 3 = médio, 4 = anelar, 5 = mindinho). No acorde, cada nota tem o seu: <code>4C[n1]@1, 4E[n1]@3, 4G[n1]@5;</code>. O número aparece em cima da nota, nas duas claves (e no 📄 PDF).</li>
                                 <li><strong>Nome da música</strong>: escreva uma linha <code>Música: Nome da música</code> — o nome aparece em cima do pentagrama.</li>
                                 <li><strong>Andamento</strong>: escreva <code>semínima = 160</code> no texto (ou mude no ♩ =): 160 semínimas por minuto. <strong>Mudar o andamento no meio da música</strong>: escreva outra linha <code>Andamento: semínima = 100</code> antes do compasso onde ele muda (vale dali em diante, nas duas mãos); <code>Andamento: a tempo</code> volta ao andamento do começo. O pentagrama mostra o novo andamento (♩ = 100) em cima da nota. Se você mudar o ♩ = ou a Velocidade, as mudanças acompanham na mesma proporção. Vale dizer outra figura: <code>mínima = 80</code>, <code>colcheia = 200</code>, <code>semínima. = 60</code> (pontuada). Só o número (<code>Andamento: 120</code>) conta os tempos do compasso: no 2/2, 120 mínimas por minuto.</li>
                                 <li><strong>Fórmula de compasso</strong>: uma linha <code>Compasso: x1/x2</code> (com dois-pontos), logo no começo, mostra a fórmula depois da clave. <strong>x1</strong> = quantos tempos tem o compasso; <strong>x2</strong> = a figura que vale <strong>um tempo</strong> (1 semibreve, 2 mínima, 4 semínima, 8 colcheia, 16 semicolcheia).</li>
@@ -386,6 +392,9 @@
                                 <li><strong>Metrônomo</strong>: <strong>Só a contagem</strong> conta um compasso (1, 2, 3…) antes de a música começar; <strong>Contagem e tique</strong> segue marcando cada tempo durante a música (o 1º tempo do compasso é mais forte).</li>
                                 <li><strong>Teclado MIDI</strong> (opção nas ⚙ Opções): ligue um teclado musical pelo cabo USB (no celular Android, com um adaptador OTG) e escolha <strong>Ligado</strong>. As teclas dele tocam aqui, com a força de cada toque e soando até você soltar; o pedal de sustentação também funciona. Vale no Tocar livre, no Praticar e no Siga a sequência. Funciona no Chrome e no Edge (o iPhone não tem MIDI).</li>
                                 <li><strong>Som</strong>: o instrumento que toca a música (piano, órgão, violino, harpa…). É o mesmo <strong>Som</strong> das ⚙ Opções, aqui à mão: dá para trocar com a música tocando.</li>
+                                <li><strong>Som da ME</strong>: um instrumento só para a <strong>mão esquerda</strong> (por exemplo, violino na direita e piano na esquerda). <strong>Igual ao Som</strong> usa o mesmo nas duas mãos. Vale no ▶ Tocar e no 🎹 Praticar (praticando só a ME, as suas teclas soam nele).</li>
+                                <li><strong>🎹 MIDI</strong>: baixa a música como arquivo <strong>.mid</strong>, com cada mão numa faixa, o andamento, o compasso, a armadura e o instrumento do Som (e do Som da ME). Abre no MuseScore, GarageBand, num teclado musical… No <strong>Tocar livre</strong>, o 🎹 MIDI das Notas tocadas guarda o que você tocou.</li>
+                                <li><strong>Efeitos</strong>: com a <strong>Expressão</strong> ligada, as notas mais fortes (a melodia) acendem com mais brilho que o acompanhamento; tocando a música inteira, uma onda de luz passa pelo teclado no começo e volta no fim; e a nota acesa no pentagrama pulsa a cada tempo do compasso (mais forte no 1º tempo).</li>
                                 <li><strong>−½ e +½</strong> (transpor): descem ou sobem a música <strong>meio tom</strong>. O texto é reescrito no tom novo — a linha <code>Tom:</code> muda (Dó maior + ½ = Ré♭ maior; sem a linha, ela é acrescentada) e cada nota ganha só o acidente que foge da nova armadura. O número entre os botões mostra quantos semitons a música já andou desde que foi carregada; volte com o outro botão ou com <strong>Ctrl+Z</strong>. Bom para cantar junto ou tocar com outro instrumento.</li>
                                 <li><strong>📄 PDF</strong>: monta a partitura inteira em linhas, com a clave e a armadura em cada uma, e abre a janela de impressão — em <strong>Destino</strong>, escolha <strong>Salvar como PDF</strong> (no celular: Compartilhar → Imprimir → Salvar como PDF). Sai com as opções da pauta que estão valendo (nome nas notas, só a cor ou só preto; pauta dupla; números dos compassos).</li>
                                 <li><strong>Velocidade</strong> (100%, 75%, 50%, 25%): deixa a música mais lenta no ▶ Tocar e nas partes que tocam sozinhas no Praticar, sem mudar o ♩ = do texto.</li>
@@ -464,14 +473,14 @@
     <div class="confetti" id="confetti" aria-hidden="true"></div>
 
     <div class="print-score" id="print-score"></div>
-    <script src="../assets/combobox.js?v=1.119"></script>
-    <script src="sounds.js?v=1.119"></script>
-    <script src="modes.js?v=1.119"></script>
-    <script src="engine.js?v=1.119"></script>
-    <script src="staff.js?v=1.119"></script>
-    <script src="select-icons.js?v=1.119"></script>
-    <script src="musicas/lista.js?v=1.119"></script>
-    <script src="music.js?v=1.119"></script>
-    <script src="game.js?v=1.119"></script>
+    <script src="../assets/combobox.js?v=1.120"></script>
+    <script src="sounds.js?v=1.120"></script>
+    <script src="modes.js?v=1.120"></script>
+    <script src="engine.js?v=1.120"></script>
+    <script src="staff.js?v=1.120"></script>
+    <script src="select-icons.js?v=1.120"></script>
+    <script src="musicas/lista.js?v=1.120"></script>
+    <script src="music.js?v=1.120"></script>
+    <script src="game.js?v=1.120"></script>
 </body>
 </html>

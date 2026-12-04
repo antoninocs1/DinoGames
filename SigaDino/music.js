@@ -11,6 +11,7 @@
      [s1/4];           espera em silêncio, sem desenhar a pausa (a 2ª voz esperando)
      C[n1], E[n1], G[n1];   separadas por vírgula = acorde (tocam juntas)
      E[n1/4.];         ponto de aumento (vale 1 vez e meia)
+     E[n1/4]@3;        dedilhado: o dedo (1 = polegar … 5 = mindinho), desenhado na pauta
      E[n1/4..];        ponto duplo (vale 1 vez e três quartos)
      F[n1/2.]~ F[n1/4];   ligadura (~ depois da nota ou do acorde): a nota seguinte de
                        mesma altura não é tocada de novo, só continua soando
@@ -149,7 +150,11 @@
         }
         TOKEN.lastIndex = 0;
         while ((m = TOKEN.exec(text))) {
-            const from = m.index, to = from + m[0].length;
+            const from = m.index;
+            let to = from + m[0].length;
+            // Dedilhado: "@1" … "@5" logo depois da nota (1 = polegar … 5 = mindinho).
+            const fing = m[2] !== undefined ? /^\s*@\s*([1-5])(?!\d)/.exec(text.slice(to, to + 8)) : null;
+            if (fing) to += fing[0].length;
             used.push([from, to]);
             const hand = handAt(from);
             events = lists[hand];
@@ -193,6 +198,7 @@
                 // No pentagrama: só o acidente que foge da armadura (♮ quando volta ao natural).
                 acc: acc === inKey ? "" : acc === 0 ? "♮" : sign(acc),
                 alter: acc, inKey,
+                finger: fing ? Number(fing[1]) : 0,
                 label: `${octave}${LETTERS[letter]}${sign(acc)}`,
             };
             const prev = events[events.length - 1];
@@ -563,9 +569,69 @@
         return { text: res, key: start.next };
     };
 
+    /**
+     * Arquivo MIDI (formato 1) do texto lido por parse: uma faixa de andamento e uma por mão
+     * (MD no canal 1, ME no canal 2), com fórmula de compasso, armadura, andamentos e o
+     * instrumento (programa General MIDI) de cada mão. Ligaduras viram uma nota só.
+     * opts: { bpm (semínimas por minuto do jogo), programs: { md, me }, title }.
+     */
+    const toMidi = (parsed, { bpm = 0, programs = {}, title = "" } = {}) => {
+        const PPQ = 480, WHOLE = PPQ * 4;
+        const tick = (u) => Math.round((u / UNIT) * WHOLE);
+        const vlq = (n) => { const out = [n & 0x7f]; while ((n >>= 7)) out.unshift((n & 0x7f) | 0x80); return out; };
+        const text = (str) => [...new TextEncoder().encode(str)];
+        const track = (events) => {
+            events.sort((a, b) => a.t - b.t || a.o - b.o);
+            const bytes = [];
+            let last = 0;
+            events.forEach((e) => { bytes.push(...vlq(e.t - last), ...e.d); last = e.t; });
+            bytes.push(0, 0xff, 0x2f, 0); // fim da faixa
+            return [0x4d, 0x54, 0x72, 0x6b, ...[24, 16, 8, 0].map((s) => (bytes.length >> s) & 0xff), ...bytes];
+        };
+        const first = parsed.tempo || bpm || 120;
+        const base = bpm || first;
+        const usPerQ = (q) => Math.round(60000000 / Math.max(20, q));
+        const tempoEv = (t, q) => { const us = usPerQ(q); return { t, o: 0, d: [0xff, 0x51, 3, (us >> 16) & 0xff, (us >> 8) & 0xff, us & 0xff] }; };
+        // Faixa 0: nome, compasso, armadura e andamentos (as mudanças no meio da música também).
+        const head = [{ t: 0, o: 0, d: [0xff, 0x03, ...vlq(text(title || parsed.title || "Siga o Dino").length), ...text(title || parsed.title || "Siga o Dino")] }];
+        const meter = parsed.meter === "C" ? "4/4" : parsed.meter === "¢" ? "2/2" : parsed.meter;
+        const mt = /^(\d+)\/(\d+)$/.exec(meter || "");
+        if (mt) head.push({ t: 0, o: 0, d: [0xff, 0x58, 4, Number(mt[1]), Math.round(Math.log2(Number(mt[2]))), 24, 8] });
+        head.push({ t: 0, o: 0, d: [0xff, 0x59, 2, parsed.key & 0xff, 0] });
+        head.push(tempoEv(0, base));
+        let curT = null;
+        parsed.events.forEach((ev) => {
+            if (!ev.tempo || ev.tempo === curT) return;
+            if (curT !== null) head.push(tempoEv(tick(ev.at), base * (ev.tempo / first)));
+            curT = ev.tempo;
+        });
+        // Uma faixa por mão.
+        const VEL = { md: 96, md2: 80, me: 74, me2: 64 };
+        const tracks = [["md", 0, "Mão direita"], ["me", 1, "Mão esquerda"]].map(([hand, ch, name]) => {
+            const list = parsed.events.filter((ev) => ev.kind === "note" && (ev.hand || "md").startsWith(hand));
+            if (!list.length) return null;
+            const evs = [{ t: 0, o: 0, d: [0xff, 0x03, ...vlq(text(name).length), ...text(name)] },
+                { t: 0, o: 0, d: [0xc0 | ch, (programs[hand] ?? 0) & 0x7f] }];
+            list.forEach((ev) => ev.notes.forEach((n) => {
+                if (n.tied) return; // continua a nota anterior
+                const key = Math.max(0, Math.min(127, 60 + n.semi));
+                const t0 = tick(ev.at), t1 = Math.max(t0 + 1, t0 + Math.round((n.hold || ev.frac) * WHOLE));
+                evs.push({ t: t0, o: 2, d: [0x90 | ch, key, VEL[ev.hand || "md"] ?? 90] });
+                evs.push({ t: t1, o: 1, d: [0x80 | ch, key, 64] }); // no mesmo instante, solta antes de bater de novo
+            }));
+            return track(evs);
+        }).filter(Boolean);
+        const all = [track(head), ...tracks];
+        const header = [0x4d, 0x54, 0x68, 0x64, 0, 0, 0, 6, 0, 1, 0, all.length, (PPQ >> 8) & 0xff, PPQ & 0xff];
+        return new Uint8Array([...header, ...all.flat()]);
+    };
+
     window.SigaDinoMusic = {
+        toMidi,
         parse,
         transpose,
+        /** Nome do tom maior pela armadura (−5 → "Ré♭"). */
+        majorName: (count) => MAJOR_PT[count + 7],
         migrateOctaves,
         UNIT,
         figureOf,
