@@ -1805,6 +1805,10 @@ kbd {
     justify-content: center;
     gap: 12px;
     margin: 18px 0 6px;
+    padding: 14px 16px 10px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--bg-elev);
 }
 
 .tut-epigrafe img {
@@ -1889,4 +1893,22 @@ kbd {
     margin-left: 4px;
     font-size: 0.8rem;
     opacity: 0.6;
+}
+
+/* Tabelas largas (notas no braço do violão): rolam para o lado no celular */
+.tut-scroll {
+    overflow-x: auto;
+    margin: 8px 0 14px;
+}
+
+.tut-scroll .tut-table {
+    margin: 0;
+}
+
+.tut-braco th,
+.tut-braco td {
+    padding: 4px 6px;
+    font-size: 0.8rem;
+    text-align: center;
+    white-space: nowrap;
 }
