@@ -7,6 +7,7 @@ self.SIGA_DINO_MUSICAS = [
     { id: "ode", title: "⭐ Ode à Alegria — Beethoven (fácil)", file: "Ode_a_Alegria_notas.txt" },
     { id: "brilha", title: "⭐ Brilha, brilha, estrelinha (muito fácil)", file: "Brilha_brilha_estrelinha_notas.txt" },
     { id: "irmao", title: "⭐ Irmão João — cânone (fácil)", file: "Irmao_Joao_notas.txt" },
+    { id: "alecrim", title: "⭐ Alecrim — cantiga tradicional (muito fácil)", file: "Alecrim_notas.txt" },
     { id: "parabens", title: "⭐ Parabéns a você (fácil)", file: "Parabens_a_voce_notas.txt" },
     { id: "jingle", title: "⭐ Jingle Bell — arranjo de Olgany Devay (fácil)", file: "Jingle_Bell_notas.txt" },
     { id: "valsa3", title: "⭐ Exercício 3 – Valsa — arranjo de Olgany (fácil)", file: "Exercicio_3_Valsa_notas.txt" },

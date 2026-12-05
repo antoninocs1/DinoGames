@@ -1,0 +1,72 @@
+Música: Alecrim – cantiga tradicional (Portugal e Brasil)
+Nível: muito fácil (a mão esquerda toca uma nota por compasso)
+Compasso: 2/4
+Andamento: semínima = 88
+
+Dica: conte "um-e-dois-e" para encaixar as colcheias. A melodia vai do Ré ao
+Dó agudo: dá para tocar também na flauta doce (veja o Tutorial de Música).
+
+Compasso 1 (Alecrim, alecrim dourado):
+MD:  4G[n1/4.]; 4F[n1/8];
+ME:  3C[n1/2];
+
+Compasso 2:
+MD:  4E[n1/4]; 4E[n1/8]; 4D[n1/8];
+ME:  3C[n1/2];
+
+Compasso 3:
+MD:  4E[n1/4]; 4G[n1/4];
+ME:  3C[n1/2];
+
+Compasso 4 (que nasceu no campo):
+MD:  4F[n1/8]; 4F[n1/8]; 4F[n1/8]; 4E[n1/8];
+ME:  2G[n1/2];
+
+Compasso 5:
+MD:  4F[n1/4]; 4G[n1/4];
+ME:  2G[n1/2];
+
+Compasso 6 (sem ser semeado):
+MD:  4F[n1/8]; 4F[n1/8]; 4F[n1/8]; 4E[n1/8];
+ME:  2G[n1/2];
+
+Compasso 7:
+MD:  4F[n1/4]; 4G[n1/4];
+ME:  2G[n1/2];
+
+Compasso 8:
+MD:  4E[n1/4]; 4E[n1/4];
+ME:  3C[n1/2];
+
+Compasso 9 (parte B (começa com uma pausa de colcheia)):
+MD:  [p1/8]; 5C[n1/8]; 5C[n1/8]; 5C[n1/8];
+ME:  3C[n1/2];
+
+Compasso 10:
+MD:  4A[n1/4]; 4A[n1/8]; 4A[n1/8];
+ME:  2F[n1/2];
+
+Compasso 11:
+MD:  4B[n1/4]; 4A[n1/4];
+ME:  2G[n1/2];
+
+Compasso 12:
+MD:  4G[n1/4]; 4G[n1/8]; 4G[n1/8];
+ME:  3C[n1/2];
+
+Compasso 13:
+MD:  4A[n1/4]; 4G[n1/4];
+ME:  2F[n1/2];
+
+Compasso 14:
+MD:  4F[n1/8]; 4F[n1/8]; 4F[n1/8]; 4A[n1/8];
+ME:  2F[n1/2];
+
+Compasso 15:
+MD:  4G[n1/4]; 4F[n1/4];
+ME:  2G[n1/2];
+
+Compasso 16:
+MD:  4E[n1/2];
+ME:  3C[n1/2];
+:Fim
