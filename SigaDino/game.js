@@ -191,9 +191,12 @@
             if (this.verb) return this.verb;
             const ctx = this.ctx;
             // No celular, eco mais curto: o eco longo é a parte mais pesada do som.
-            const len = Math.round(ctx.sampleRate * (this.phone ? 1.8 : 2.8));
-            const ir = ctx.createBuffer(2, len, ctx.sampleRate);
-            for (let ch = 0; ch < 2; ch++) {
+            // E mono: o eco estéreo faz o dobro de contas, e somado ao Piano com pedal o
+            // celular engasgava (chiados leves no Le Cygne).
+            const len = Math.round(ctx.sampleRate * (this.phone ? 1.5 : 2.8));
+            const chans = this.phone ? 1 : 2;
+            const ir = ctx.createBuffer(chans, len, ctx.sampleRate);
+            for (let ch = 0; ch < chans; ch++) {
                 const d = ir.getChannelData(ch);
                 for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6);
             }
@@ -209,14 +212,14 @@
          * release sem decay: segundos para apagar depois que a luz apaga
          * reverb  quanto do som vai para o eco (0 a 1)
          */
-        tone(freq, seconds, { wave = "sine", gain = 0.12, delay = 0, attack = 0.03, decay = false, raw = false, ring = 0, release = 0.06, reverb = 0, damp = 0, key = 0, bus = null } = {}) {
+        tone(freq, seconds, { wave = "sine", gain = 0.12, delay = 0, attack = 0.03, decay = false, raw = false, ring = 0, release = 0.06, reverb = 0, damp = 0, key = 0, bus = null, periodic = null } = {}) {
             const ctx = this.ensure();
             if (!ctx || !this.enabled) return null;
             const t = ctx.currentTime + delay + this.LEAD;
             const end = t + Math.max(0.12, seconds);
             const osc = ctx.createOscillator();
             const g = ctx.createGain();
-            osc.type = wave;
+            if (periodic) osc.setPeriodicWave(periodic); else osc.type = wave;
             osc.frequency.setValueAtTime(freq, t);
             g.gain.setValueAtTime(0.0001, t);
             g.gain.exponentialRampToValueAtTime(gain, t + attack);
@@ -229,8 +232,9 @@
                 g.gain.exponentialRampToValueAtTime(0.0001, end + release);
                 stopAt = end + release;
             }
-            // Abafador (pedal levantado): a nota que ainda soa some em ~0,15 s.
-            const env = damp ? this.damper(g, t + damp) : g;
+            // Abafador (pedal levantado): a nota que ainda soa some em ~0,15 s. No harmônico
+            // de uma nota (bus) o abafador é o da nota inteira (ver synth).
+            const env = damp && !bus ? this.damper(g, t + damp) : g;
             if (damp) stopAt = Math.min(stopAt, t + damp + 0.4);
             osc.connect(g);
             osc.start(t);
@@ -447,22 +451,49 @@
             if (!ctx || !this.enabled) return;
             // Um fader (e um envio para o eco) para a nota toda: os harmônicos são uma voz só.
             const bus = ctx.createGain();
-            bus.connect(tb.raw ? this.rawOut : this.out);
+            // Abafador da nota inteira: um só para todos os harmônicos (antes, um por harmônico).
+            const outNode = damp ? this.damper(bus, ctx.currentTime + delay + this.LEAD + damp) : bus;
+            outNode.connect(tb.raw ? this.rawOut : this.out);
             if (tb.reverb && !tb.raw) {
                 const send = ctx.createGain();
                 send.gain.value = tb.reverb;
-                bus.connect(send).connect(this.reverbIn());
+                outNode.connect(send).connect(this.reverbIn());
             }
             // Harmônicos acima de 6 kHz quase não passam do filtro que arredonda os agudos:
             // não são gerados (menos trabalho para o aparelho nos trechos cheios).
             const parts = tb.partials.filter(([mult], i) => i === 0 || freq * mult < 6000);
-            const made = parts.map(([mult, vol, wave = tb.wave]) =>
+            // Nota mais suave = também menos brilho (harmônicos agudos mais baixos).
+            const bright = (mult) => (mult >= 3 ? Math.sqrt(vel) : 1);
+            // Cada voz: [múltiplo, volume, onda, divisor do tempo de soar, PeriodicWave].
+            let voices = parts.map(([mult, vol, wave = tb.wave]) => [mult, vol * bright(mult), wave, Math.sqrt(mult), null]);
+            const rest = voices.slice(1);
+            if (this.phone && tb.decay && rest.length > 1 && rest.every(([m]) => Number.isInteger(m))) {
+                // Celular: os harmônicos (do 2º em diante) saem de um oscilador só, com a onda
+                // já somada — 2 osciladores por nota em vez de 6. Com o pedal preso o compasso
+                // inteiro (Le Cygne, Clair de Lune) eram dezenas de osciladores soando sempre;
+                // o aparelho não dava conta e saíam chiados leves ao longo da música.
+                const key = rest.map(([m, v]) => `${m}:${v.toFixed(3)}`).join(",");
+                this.waves ||= new Map();
+                let pw = this.waves.get(key);
+                if (!pw) {
+                    const n = Math.max(...rest.map(([m]) => m)) + 1;
+                    const real = new Float32Array(n), imag = new Float32Array(n);
+                    rest.forEach(([m, v]) => { imag[m] = v; });
+                    pw = ctx.createPeriodicWave(real, imag, { disableNormalization: true });
+                    this.waves.set(key, pw);
+                }
+                // Soa pelo tempo médio dos harmônicos (pesado pelo volume: quase o do 2º).
+                const w = rest.reduce((a, [, v]) => a + v, 0);
+                const div = rest.reduce((a, [m, v]) => a + Math.sqrt(m) * v, 0) / w;
+                voices = [voices[0], [1, 1, tb.wave, div, pw]];
+            }
+            const base = 0.13 * (tb.gain ?? 1) * vel;
+            const made = voices.map(([mult, vol, wave, div, periodic]) =>
                 this.tone(freq * mult, seconds, {
-                    // Nota mais suave = também menos brilho (harmônicos agudos mais baixos).
-                    wave, delay, gain: 0.13 * vol * (tb.gain ?? 1) * vel * (mult >= 3 ? Math.sqrt(vel) : 1),
+                    wave, periodic, delay, gain: base * vol,
                     attack: tb.attack, decay: tb.decay, raw: tb.raw,
                     // Harmônicos agudos somem antes (como numa corda de piano).
-                    ring: tb.ring ? (tb.ring * long) / Math.sqrt(mult) : 0,
+                    ring: tb.ring ? (tb.ring * long) / div : 0,
                     release: tb.release, damp, key: freq, bus,
                 })).filter(Boolean);
             if (!made.length) return;
@@ -1236,6 +1267,7 @@
         staff.setMode(mode, noteName, prefs.accidental === "bemol", STAFF_LOOKS[prefs.staff] || "nome",
             { lead: isMusic(), deep: isMusic(), grand: isMusic() ? wantGrand(MUSIC.parse(mu.text.value)) : freeGrand() });
         if (isMusic()) { setFigure("seminima"); renderSong(); return; }
+        staff.setLowClef(prefs.pauta === "dupla-sol" ? "sol8" : "fa"); // Tocar livre: mão esquerda grave
         freeFill = 0;
         freeBar = false;
         if (isFree()) staff.setMeter(prefs.meter); // "3/4" depois da clave
@@ -1636,7 +1668,7 @@
         return { figure, dots, q: v };
     };
     /** Pauta dupla no Tocar livre: só quando escolhida na opção Pauta ("Sol e Fá"). */
-    const freeGrand = () => isFree() && !isMusic() && prefs.pauta === "dupla";
+    const freeGrand = () => isFree() && !isMusic() && prefs.pauta.startsWith("dupla");
     /**
      * Notas do Tocar livre desenhadas no pentagrama, na ordem: o ⟵ apaga a última (nota ou
      * acorde) sem mexer nas outras. Se o pentagrama foi limpo ou redesenhado por outro
@@ -1893,7 +1925,22 @@
     };
 
     /** Pauta dupla (clave de Sol + Fá): escolhida, ou automática quando o texto tem a mão esquerda. */
-    const wantGrand = (info) => prefs.pauta === "dupla" || (prefs.pauta !== "sol" && (info.hands === 2 || lowStep(info) <= GRAND_STEP));
+    const wantGrand = (info) => prefs.pauta.startsWith("dupla") || (prefs.pauta !== "sol" && (info.hands === 2 || lowStep(info) <= GRAND_STEP));
+    /**
+     * Clave da pauta de baixo: Fá (piano) ou Sol, para quem ainda não aprendeu a de Fá
+     * (Pauta "Sol e Sol" ou a linha "Clave da mão esquerda: Sol" da música, na Automática).
+     * Na clave de Sol, mão esquerda grave (abaixo do Sol de baixo) vai para a "Sol 8":
+     * escrita uma oitava acima de como soa, com o 8 embaixo da clave.
+     */
+    const lowClefFor = (info) => {
+        if (prefs.pauta === "dupla") return "fa";
+        if (prefs.pauta === "dupla-sol") {
+            if (info.lowClef === "sol2" || info.lowClef === "sol8") return info.lowClef;
+            const me = info.events.flatMap((ev) => (ev.kind === "note" && String(ev.hand || "").startsWith("me") ? ev.notes.map((n) => n.step) : []));
+            return Math.min(Infinity, ...me) >= -4 ? "sol2" : "sol8";
+        }
+        return info.lowClef || "fa";
+    };
     /** Nota mais grave da música (step: 0 = Dó central, −1 = Si de baixo…). */
     const lowStep = (info) => Math.min(Infinity, ...info.events.flatMap((ev) => (ev.kind === "note" ? ev.notes.map((n) => n.step) : [])));
     // Abaixo do Fá de baixo (Mi, step −5: 3 linhas suplementares na clave de Sol) vale a pauta dupla.
@@ -1933,6 +1980,7 @@
         if (!isMusic()) return;
         rendered = null;
         const info = MUSIC.parse(mu.text.value);
+        staff.setLowClef(lowClefFor(info));
         staff.setGrand(wantGrand(info)); // ME: no texto → clave de Fá embaixo (na opção Automática)
         staff.setTitle(info.title); // linha "Música: …" do texto
         staff.setKey(info.key);     // "Tom: Ré♭ maior" → armadura depois da clave

@@ -517,28 +517,45 @@
     //   casas: da 6ª corda (Mi grave) à 1ª; x = não toca, 0 = solta. data-pestana = casa da pestana.
     // ---------------------------------------------------------------
     const OPEN = [40, 45, 50, 55, 59, 64]; // Mi Lá Ré Sol Si Mi
+    //   casas com vírgulas ("x,4,6,6,6,4") para casas acima da 9ª; dedos: P = polegar.
+    //   Acordes que passam da 4ª casa mostram a casa inicial ao lado (4ª). A pestana sai
+    //   sozinha: o dedo 1 na mesma casa em duas ou mais cordas (ou data-pestana).
     function renderChord(el) {
-        const casas = el.dataset.casas.split("");
+        const casas = el.dataset.casas.includes(",") ? el.dataset.casas.split(",") : el.dataset.casas.split("");
         const dedos = (el.dataset.dedos || "").split("");
-        const pest = Number(el.dataset.pestana || 0);
-        const W = 84, X0 = 14, DX = 12, Y0 = 36, DY = 16;
-        let s = `<text class="ac-nome" x="${X0 + 2.5 * DX}" y="11">${el.dataset.nome}</text>`;
-        s += `<rect x="${X0}" y="${Y0 - 3}" width="${5 * DX}" height="3" class="ac-pestana-topo"/>`;
-        for (let i = 0; i < 6; i++) s += `<line x1="${X0 + i * DX}" x2="${X0 + i * DX}" y1="${Y0}" y2="${Y0 + 4 * DY}" class="ac-corda"/>`;
-        for (let k = 0; k <= 4; k++) s += `<line x1="${X0}" x2="${X0 + 5 * DX}" y1="${Y0 + k * DY}" y2="${Y0 + k * DY}" class="ac-traste"/>`;
-        if (pest) s += `<rect x="${X0 - 4}" y="${Y0 + (pest - 0.5) * DY - 4}" width="${5 * DX + 8}" height="8" rx="4" class="ac-barra"/>`;
+        const frets = casas.filter((c) => /^\d+$/.test(c) && c !== "0").map(Number);
+        const top = frets.length ? Math.max(...frets) : 0;
+        const base = top > 4 ? Math.min(...frets) : 1;     // casa da 1ª linha do desenho
+        const rows = Math.max(4, top - base + 1);
+        // Pestana: casa onde o dedo 1 aperta 2 ou mais cordas; vai da 1ª à última delas.
+        const ones = casas.map((c, i) => (dedos[i] === "1" ? Number(c) : 0));
+        const pest = Number(el.dataset.pestana || 0) || ones.find((f, i) => f && ones.indexOf(f) !== i && ones.indexOf(f) < i) || 0;
+        const span = pest ? ones.map((f, i) => (f === pest ? i : -1)).filter((i) => i >= 0) : [];
+        const W = 84, X0 = 16, DX = 12, Y0 = 36, DY = 16;
+        const nome = el.dataset.nome.replace(/b(?=5|\))/g, "♭");
+        let s = `<text class="ac-nome" x="${X0 + 2.5 * DX}" y="11">${nome}</text>`;
+        if (base === 1) s += `<rect x="${X0}" y="${Y0 - 3}" width="${5 * DX}" height="3" class="ac-pestana-topo"/>`;
+        else s += `<text class="ac-casa" x="${X0 - 5}" y="${Y0 + 0.5 * DY + 3}">${base}ª</text>`;
+        for (let i = 0; i < 6; i++) s += `<line x1="${X0 + i * DX}" x2="${X0 + i * DX}" y1="${Y0}" y2="${Y0 + rows * DY}" class="ac-corda"/>`;
+        for (let k = 0; k <= rows; k++) s += `<line x1="${X0}" x2="${X0 + 5 * DX}" y1="${Y0 + k * DY}" y2="${Y0 + k * DY}" class="ac-traste"/>`;
+        if (span.length) {
+            const a = el.dataset.pestana ? 0 : Math.min(...span), b = el.dataset.pestana ? 5 : Math.max(...span);
+            s += `<rect x="${X0 + a * DX - 5}" y="${Y0 + (pest - base + 0.5) * DY - 4}" width="${(b - a) * DX + 10}" height="8" rx="4" class="ac-barra"/>`;
+        }
         casas.forEach((c, i) => {
             const x = X0 + i * DX;
             if (c === "x") s += `<text class="ac-x" x="${x}" y="${Y0 - 7}">×</text>`;
             else if (c === "0") s += `<circle cx="${x}" cy="${Y0 - 10}" r="3.4" class="ac-solta"/>`;
             else if (!(pest && Number(c) === pest && dedos[i] === "1")) {
-                const y = Y0 + (Number(c) - 0.5) * DY;
+                const y = Y0 + (Number(c) - base + 0.5) * DY;
                 s += `<circle cx="${x}" cy="${y}" r="5.6" class="ac-dedo"/>`;
-                if (dedos[i] && /\d/.test(dedos[i])) s += `<text class="ac-num" x="${x}" y="${y + 3.4}">${dedos[i]}</text>`;
+                if (dedos[i] && /[1-4P]/.test(dedos[i])) s += `<text class="ac-num" x="${x}" y="${y + 3.4}">${dedos[i]}</text>`;
             }
         });
-        el.innerHTML = `<svg viewBox="0 0 ${W} ${Y0 + 4 * DY + 6}" width="${W}" height="${Y0 + 4 * DY + 6}" role="img" aria-label="Acorde ${el.dataset.nome} no violão">${s}</svg>`;
-        el.title = `Tocar ${el.dataset.nome}`;
+        const H = Y0 + rows * DY + 6;
+        el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Acorde ${nome} no violão">${s}</svg>`
+            + (el.dataset.outro ? `<small>${el.dataset.outro}</small>` : "");
+        el.title = `Tocar ${nome}${el.dataset.outro ? ` (${el.dataset.outro})` : ""}`;
         el.addEventListener("click", () => {
             soon((ac, t) => {
                 let k = 0;
@@ -574,10 +591,47 @@
     // ---------------------------------------------------------------
     // Início: desenha quando a página do tutorial aparece pela 1ª vez
     // ---------------------------------------------------------------
+    // ---------------------------------------------------------------
+    // Dicionário de acordes (hub/acordes-violao.js): um grupo por tipo, com busca pelo nome.
+    // ---------------------------------------------------------------
+    const esc = (t) => t.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+    // Para a busca: ♯ = #, ♭ = b, ° = º, "dim" = º; a 1ª letra (a nota) em maiúscula.
+    const norm = (t) => t.trim().replace(/♯/g, "#").replace(/♭/g, "b").replace(/°|dim/gi, "º").replace(/\s+/g, "")
+        .replace(/^[a-g]/, (c) => c.toUpperCase());
+    function renderDictionary(box) {
+        const groups = window.DINO_ACORDES || [];
+        box.innerHTML = `<label class="dic-busca">Procurar acorde <input type="search" placeholder="ex.: F#m, B♭7, D/F#" autocomplete="off" spellcheck="false"></label>
+            <p class="dic-vazio" hidden>Nenhum acorde com esse nome. Tente só a nota (ex.: F#) para ver todos os dela.</p>`
+            + groups.map((g) => `<details class="dic-grupo"><summary>${esc(g.titulo)} <span>${g.acordes.length}</span></summary>
+                <p>${esc(g.nota)}</p><div class="mus-acordes">${g.acordes.map(([nome, casas, dedos, outro]) =>
+                    `<span class="mus-acorde" data-nome="${esc(nome)}" data-casas="${casas}" data-dedos="${dedos}"${outro ? ` data-outro="${esc(outro)}"` : ""}></span>`).join("")}</div></details>`).join("");
+        box.querySelectorAll(".mus-acorde").forEach(renderChord);
+        const input = box.querySelector("input");
+        input.addEventListener("input", () => {
+            const q = norm(input.value);
+            let any = false;
+            box.querySelectorAll(".dic-grupo").forEach((det) => {
+                let n = 0;
+                det.querySelectorAll(".mus-acorde").forEach((el) => {
+                    const names = [el.dataset.nome, el.dataset.outro || ""].map(norm);
+                    // "C" acha C, Cm, C7… mas não C#; "C#" acha C#, C#m…
+                    const ok = !q || names.some((nm) => nm.startsWith(q) && !(/^[A-G]$/.test(q) && /[#b]/.test(nm[1] || "")));
+                    el.hidden = !ok;
+                    if (ok) n++;
+                });
+                det.hidden = n === 0;
+                det.open = !!q && n > 0;
+                any ||= n > 0;
+            });
+            box.querySelector(".dic-vazio").hidden = any;
+        });
+    }
+
     let ready = false;
     function build() {
         if (ready) return;
         ready = true;
+        document.querySelectorAll(".mus-dicionario").forEach(renderDictionary);
         document.querySelectorAll("figure.mus-ex").forEach(renderStaff);
         document.querySelectorAll("figure.mus-teclado").forEach(renderKeyboard);
         document.querySelectorAll(".mus-acorde").forEach(renderChord);

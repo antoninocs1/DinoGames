@@ -139,7 +139,12 @@
      */
     const CLEFS = {
         sol: { y: yOf, bottom: 2, top: 10, mid: 6, base: 0 },
-        fa: { y: (step) => BASS_BOTTOM - (step + 10) * (SP / 2), bottom: -10, top: -2, mid: -6, base: BASS_TOP },
+        fa: { y: (step) => BASS_BOTTOM - (step + 10) * (SP / 2), bottom: -10, top: -2, mid: -6, base: BASS_TOP, keyShift: 14 },
+        // Pauta de baixo na clave de Sol (para quem ainda não aprendeu a de Fá): "sol2" nas
+        // alturas de verdade; "sol8" com o 8 embaixo da clave (soa uma oitava abaixo do escrito:
+        // as notas graves da mão esquerda ficam dentro da pauta).
+        sol2: { y: (step) => BASS_BOTTOM - (step - 2) * (SP / 2), bottom: 2, top: 10, mid: 6, base: BASS_TOP, keyShift: 0 },
+        sol8: { y: (step) => BASS_BOTTOM - (step + 5) * (SP / 2), bottom: -5, top: 3, mid: -1, base: BASS_TOP, keyShift: 7 },
     };
 
     const lum = (hex) => {
@@ -164,6 +169,10 @@
         <path d="M9.6 12.4C8.4 5.2 13 1 18.6 1C25.6 1 29.4 6.4 29.4 13.4C29.4 25.4 20 34.6 6 41.6"/>
         <circle cx="9.8" cy="12" r="3.8"/><circle cx="35" cy="6.6" r="1.9"/><circle cx="35" cy="17.4" r="1.9"/>
     </g>`;
+
+    /** Desenho da clave da pauta de baixo (Fá, Sol ou Sol com o 8 embaixo). */
+    const lowClefSvg = (name) => (name === "fa" ? BASS_CLEF
+        : `<g transform="translate(0 ${BASS_TOP})">${CLEF}${name === "sol8" ? `<text class="clef-8" x="21" y="74" text-anchor="middle">8</text>` : ""}</g>`);
 
     /**
      * Cria o pentagrama dentro de um <svg>.
@@ -191,6 +200,7 @@
         let meter = "";          // fórmula de compasso desenhada depois da clave ("4/4")
         let keyCount = 0;        // armadura: sustenidos (+) ou bemóis (−) depois da clave
         let grand = false;       // pauta dupla (clave de Sol + clave de Fá)
+        let lowName = "fa";      // clave da pauta de baixo: "fa", "sol2" ou "sol8" (ver CLEFS)
         let deep = false;        // espaço para notas abaixo do Dó central (só a clave de Sol)
         let col = null;          // coluna atual: { at, x, right, extraRight, count, barEl }
         let prevCol = null;      // coluna anterior (a barra de compasso fica entre as duas)
@@ -212,7 +222,7 @@
                 <g class="staff-lines">${[0, 1, 2, 3, 4].map((i) =>
                     `<line x1="2" x2="${W_NORMAL - 2}" y1="${BASS_BOTTOM - i * SP}" y2="${BASS_BOTTOM - i * SP}"/>`).join("")}</g>
                 <line class="system" x1="2" x2="2" y1="0" y2="${BASS_BOTTOM}"/>
-                ${BASS_CLEF}
+                <g class="low-clef">${BASS_CLEF}</g>
             </g>
             <g class="keysig"></g>
             <g class="meter"></g>
@@ -472,7 +482,7 @@
         /** Armadura depois da clave (nas duas pautas da pauta dupla). */
         const drawKey = (count) => {
             keyShown = count;
-            keyEl.innerHTML = count ? keySigSvg(count, 40, CLEFS.sol, 0) + (grand ? keySigSvg(count, 40, CLEFS.fa, 14) : "") : "";
+            keyEl.innerHTML = count ? keySigSvg(count, 40, CLEFS.sol, 0) + (grand ? keySigSvg(count, 40, CLEFS[lowName], CLEFS[lowName].keyShift) : "") : "";
         };
         /** Rola as notas para a nota "focus" (índice) ficar à vista. */
         const scrollTo = (focus) => {
@@ -645,6 +655,16 @@
                 this._header(); // armadura e fórmula também na pauta de baixo
             },
             get grand() { return grand; },
+            /** Clave da pauta de baixo: "fa" (normal), "sol2" (clave de Sol) ou "sol8" (Sol com 8 embaixo). */
+            setLowClef(name) {
+                name = CLEFS[name] && name !== "sol" ? name : "fa";
+                if (name === lowName) return;
+                lowName = name;
+                svg.querySelector(".low-clef").innerHTML = lowClefSvg(name);
+                view = this._fit({ top: view.top, bottom: view.bottom }, true);
+                applyView();
+                this._header();
+            },
             /**
              * Faixa das notas (step: 0 = Dó central) que precisa caber no desenho: as notas
              * com muitas linhas suplementares (piano, mão esquerda grave) aparecem inteiras.
@@ -665,7 +685,7 @@
                 const MARGIN = 26; // haste e bandeirolas
                 // Agudas: na clave de Sol. Graves: na de Fá (pauta dupla) ou na de Sol.
                 const top = Math.min(base.top, CLEFS.sol.y(range.hi) - MARGIN);
-                const low = grand ? CLEFS.fa.y(Math.min(range.lo, -10)) : CLEFS.sol.y(range.lo);
+                const low = grand ? CLEFS[lowName].y(Math.min(range.lo, CLEFS[lowName].bottom)) : CLEFS.sol.y(range.lo);
                 const bottom = Math.max(base.bottom, low + MARGIN);
                 return { top: Math.floor(top), bottom: Math.ceil(bottom) };
             },
@@ -752,7 +772,7 @@
                 return this._place(drawn, x, { pads, figure, dotted, bar, over, clef, stem, stemInfo: drawn.stemInfo }, grow, ms, opts.scroll !== false);
             },
             /** Clave da mão: na pauta dupla a mão esquerda ("me") vai para a clave de Fá. */
-            _clefOf(hand) { return grand && String(hand || "").startsWith("me") ? "fa" : "sol"; },
+            _clefOf(hand) { return grand && String(hand || "").startsWith("me") ? lowName : "sol"; },
             /**
              * x da nota. Mesmo instante (at) da coluna atual = mesma vertical; senão, uma
              * coluna nova logo depois da anterior, com folga se uma das duas for larga
@@ -791,7 +811,7 @@
                 const end = start + Math.max(1, n) * KEY_DX + 2;
                 const html = `<g class="note keychange"><line class="bar" x1="${f(left)}" x2="${f(left)}" y1="0" y2="${yEnd}"/>` +
                     `<line class="bar" x1="${f(left + 3)}" x2="${f(left + 3)}" y1="0" y2="${yEnd}"/>` +
-                    keySigSvg(count, start, CLEFS.sol, 0) + (grand ? keySigSvg(count, start, CLEFS.fa, 14) : "") + `</g>`;
+                    keySigSvg(count, start, CLEFS.sol, 0) + (grand ? keySigSvg(count, start, CLEFS[lowName], CLEFS[lowName].keyShift) : "") + `</g>`;
                 layer.insertAdjacentHTML("beforeend", html);
                 const el = layer.lastElementChild;
                 el.classList.add("done");
@@ -1106,11 +1126,11 @@
                     const right = b + tx + 1.5;
                     const num = head ? null : nums.find((m) => Math.abs(m.x - (a - 1.5)) < 1.5);
                     const lines = (base) => [0, 1, 2, 3, 4].map((k) => `<line x1="2" x2="${f(right)}" y1="${base - k * SP}" y2="${base - k * SP}"/>`).join("");
-                    const keys = key ? keySigSvg(key, 40, CLEFS.sol, 0) + (grand ? keySigSvg(key, 40, CLEFS.fa, 14) : "") : "";
+                    const keys = key ? keySigSvg(key, 40, CLEFS.sol, 0) + (grand ? keySigSvg(key, 40, CLEFS[lowName], CLEFS[lowName].keyShift) : "") : "";
                     const svgText = `<svg class="staff print-staff${look === "preto" ? " mono" : ""}" xmlns="http://www.w3.org/2000/svg" viewBox="0 ${top} ${f(right + 1)} ${height}">
                         <defs><clipPath id="print-clip-${i}"><rect x="${f(left)}" y="-400" width="${f(right - left + 1)}" height="1000"/></clipPath></defs>
                         <g class="staff-lines">${lines(BOTTOM)}</g>${CLEF}
-                        ${grand ? `<g class="bass-staff"><g class="staff-lines">${lines(BASS_BOTTOM)}</g><line class="system" x1="2" x2="2" y1="0" y2="${BASS_BOTTOM}"/>${BASS_CLEF}</g>` : ""}
+                        ${grand ? `<g class="bass-staff"><g class="staff-lines">${lines(BASS_BOTTOM)}</g><line class="system" x1="2" x2="2" y1="0" y2="${BASS_BOTTOM}"/>${lowClefSvg(lowName)}</g>` : ""}
                         <g class="keysig">${keys}</g>
                         ${head && meter ? `<g class="meter">${meterSvg(meter, meterCx)}</g>` : ""}
                         <g clip-path="url(#print-clip-${i})"><g class="staff-notes" transform="translate(${f(tx)} 0)">${inner}</g></g>

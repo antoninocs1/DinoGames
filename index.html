@@ -24,7 +24,7 @@
             document.documentElement.setAttribute("data-theme", theme);
         })();
     </script>
-    <link rel="stylesheet" href="hub/hub.css?v=1.126">
+    <link rel="stylesheet" href="hub/hub.css?v=1.127">
 </head>
 <body>
     <div class="app">
@@ -192,6 +192,15 @@
                     <h2>Tutorial de Música do DinoGames</h2>
                     <p class="lead">Aprenda a ler partitura e a escrever músicas no <a href="#siga-o-dino">Siga o Dino</a>. Cada capítulo traz o <strong>conceito</strong>, a <strong>explicação</strong>, um <strong>exemplo para ver e ouvir</strong> (toque em ▶ Ouvir: as notas acendem enquanto tocam) e <strong>como escrever no Siga o Dino</strong>. No fim há exercícios resolvidos.</p>
 
+                    <figure class="tut-epigrafe">
+                        <img src="assets/tutorial/passaro-amarelo.png" alt="" width="124" height="116">
+                        <blockquote>
+                            <p>“Se Deus não amasse a música, e os cânticos de toda a natureza, os pássaros nasceriam mudos e um grande silêncio sepultaria o homem no abismo da solidão.”</p>
+                            <figcaption>(Cabete)</figcaption>
+                        </blockquote>
+                        <img src="assets/tutorial/passaro-lilas.png" alt="" width="155" height="124">
+                    </figure>
+
                     <nav class="tut-toc" aria-label="Capítulos">
                         <a href="#tutorial" data-ir="tut-som">1. Música e som</a>
                         <a href="#tutorial" data-ir="tut-notas">2. As sete notas</a>
@@ -212,6 +221,7 @@
                         <a href="#tutorial" data-ir="tut-codigo">17. Escrever uma música no Siga o Dino</a>
                         <a href="#tutorial" data-ir="tut-estudar">18. Como estudar com o Siga o Dino</a>
                         <a href="#tutorial" data-ir="tut-exercicios">Exercícios resolvidos</a>
+                        <a href="#tutorial" data-ir="tut-dicionario">Dicionário de acordes de violão</a>
                     </nav>
 
                     <article class="tut" id="tut-som">
@@ -565,6 +575,7 @@ A|--3--------------------------|
 E|-----------------------------|
    Dó Ré Mi Fá Sol Lá Si Dó</pre>
                         <h4>No Siga o Dino</h4>
+                        <p>Outros acordes (sustenidos, com sétima, diminutos, com baixo…) estão no <a href="#tutorial" data-ir="tut-dicionario">Dicionário de acordes de violão</a>, no fim do tutorial.</p>
                         <p>Escolha o <strong>Som</strong> “Violão (nylon)” para ouvir as músicas nele. Para escrever um acorde de violão, junte as notas com vírgula, da mais grave para a mais aguda: o C (x32010) é <code>3C[n1], 3E[n1], 3G[n1], 4C[n1], 4E[n1];</code>.</p>
                     </article>
 
@@ -703,7 +714,13 @@ ME: 3C[n1], 3G[n1]; 3G[n1], 3B[n1];
                             <p>Dm = <strong>Ré, Fá, Lá</strong>. No Ré maior a 3ª sobe meio tom: <strong>Ré, Fá♯, Lá</strong>.</p></details>
                     </article>
 
-                    <p class="tut-credito">Parte deste tutorial (música e som, partes da nota, regência, graus, tonalidades, violão e flauta doce) foi baseada na <strong>Apostila Musical Infantil</strong>, formatação de Antonino Costa da Silva, a partir de <em>Teoria Musical Infantil, Volume 1</em>.</p>
+                    <article class="tut" id="tut-dicionario">
+                        <h3>Dicionário de acordes de violão</h3>
+                        <p>Para consulta: abra um grupo ou procure pelo nome (C, F#m, B♭7, D/F#…). Toque num acorde para ouvir. Como ler o diagrama: veja o capítulo <a href="#tutorial" data-ir="tut-violao">14. Violão</a> — a barra é a <strong>pestana</strong>, “4ª” ao lado quer dizer que o desenho começa na 4ª casa, e <strong>P</strong> é o polegar. Sustenido e bemol na mesma tecla são o mesmo acorde (C# = D♭).</p>
+                        <div class="mus-dicionario"></div>
+                    </article>
+
+                    <p class="tut-credito">Parte deste tutorial (música e som, partes da nota, regência, graus, tonalidades, violão e flauta doce) foi baseada na <strong>Apostila Musical Infantil</strong>, formatação de Antonino Costa da Silva, a partir de <em>Teoria Musical Infantil, Volume 1</em>. Os grupos do dicionário de acordes, a frase e os pássaros vêm da apostila <strong>Acordes</strong> (diagramas de Só Cifras Gospel).</p>
                 </div>
             </section>
 
@@ -807,9 +824,10 @@ ME: 3C[n1], 3G[n1]; 3G[n1], 3B[n1];
         <button class="btn-primary" id="btn-update" type="button">Atualizar</button>
     </div>
 
-    <script src="hub/icons.js?v=1.126"></script>
-    <script src="hub/games.js?v=1.126"></script>
-    <script src="hub/tutorial-musica.js?v=1.126"></script>
-    <script src="hub/hub.js?v=1.126"></script>
+    <script src="hub/icons.js?v=1.127"></script>
+    <script src="hub/games.js?v=1.127"></script>
+    <script src="hub/acordes-violao.js?v=1.127"></script>
+    <script src="hub/tutorial-musica.js?v=1.127"></script>
+    <script src="hub/hub.js?v=1.127"></script>
 </body>
 </html>

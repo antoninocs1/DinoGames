@@ -152,6 +152,7 @@ body.kb-wide .kb-scroll .device[data-look="teclado"] { flex: 0 0 auto; width: va
 .staff .system { stroke: #1d1b22; stroke-width: 2.2; } /* traço que junta a pauta dupla */
 .staff .clef path { fill: none; stroke: #1d1b22; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 .staff .clef circle { fill: #1d1b22; }
+.staff .clef-8 { fill: #1d1b22; font: 700 11px Georgia, "Times New Roman", serif; }
 .staff .staff-notes { transition: transform .35s ease-out; }
 .staff .ledger { stroke: #1d1b22; stroke-width: 1.6; }
 .staff .meter text { font: 900 22px/1 Georgia, "Times New Roman", serif; fill: #1d1b22; text-anchor: middle; dominant-baseline: central; }

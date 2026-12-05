@@ -264,7 +264,11 @@
         // "Observação: fim da introdução" não conta.
         const end = /(?<![\p{L}\d]):fim(?![\p{L}\d])/iu.test(text) || /^[ \t]*fim[ \t]*[.!]?[ \t]*$/im.test(text);
         const hands = lists.me.length || lists.me2.length ? 2 : 1;
-        return { events, tempo, tempos, warnings, title, meter, end, hands, key: (keys[0] || NO_KEY).count, voices: VOICES.filter((v) => lists[v].length) };
+        // "Clave da mão esquerda: Sol" (ou "Sol 8", com o 8 embaixo: soa uma oitava abaixo do
+        // escrito): a pauta de baixo na clave de Sol, como nas partituras para iniciantes.
+        const lowLine = text.match(/^[ 	]*clave[ 	]+da[ 	]+m[ãa]o[ 	]+esquerda[ 	]*:[ 	]*(.+?)[ 	]*$/im);
+        const lowClef = !lowLine ? "" : /f[áa]/i.test(lowLine[1]) ? "fa" : /sol/i.test(lowLine[1]) ? (/8/.test(lowLine[1]) ? "sol8" : "sol2") : "";
+        return { events, tempo, tempos, warnings, title, meter, end, hands, lowClef, key: (keys[0] || NO_KEY).count, voices: VOICES.filter((v) => lists[v].length) };
     };
 
     /**

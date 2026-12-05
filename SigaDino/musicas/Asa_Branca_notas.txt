@@ -1,0 +1,145 @@
+Música: Asa Branca – Luiz Gonzaga e Humberto Teixeira (1947), arranjo de Olgany Devay
+Transcrição em texto: a música inteira, 32 compassos (as duas mãos)
+Nível: fácil (para iniciantes)
+
+Referência: partitura "Asa Branca", arranjo de Olgany Devay (© Olgany Devay), para piano
+com as duas mãos na clave de Sol (para quem ainda não aprendeu a clave de Fá).
+Mão direita: a melodia. Mão esquerda: duas notas juntas (um intervalo) em cada tempo forte.
+Compasso: ¢
+Andamento: semínima = 100
+Clave da mão esquerda: Sol
+Dica: comece com uma mão de cada vez, em Devagar. O ¢ (compasso cortado) tem 2 tempos de
+mínima: conte "um, dois" a cada duas semínimas.
+
+Convenção utilizada:
+MD = mão direita (melodia); ME = mão esquerda (duas notas juntas, separadas por vírgula)
+~ = ligadura (a nota continua soando no compasso seguinte)
+O nome do acorde está no comentário de cada compasso.
+
+Compasso 1 (começa só a melodia):
+MD:  [p1/2]; 5C[n1/4]; 5D[n1/4];
+ME:  [p1/1];
+
+Compasso 2 (Dó):
+MD:  5E[n1/2]; 5G[n1/2];
+ME:  [p1/4]; 4C[n1/4], 4G[n1/4]; [p1/4]; 4C[n1/4], 4G[n1/4];
+
+Compasso 3:
+MD:  5G[n1/2]; 5E[n1/2];
+ME:  [p1/4]; 4C[n1/4], 4G[n1/4]; [p1/4]; 4C[n1/4], 4G[n1/4];
+
+Compasso 4 (Fá):
+MD:  5F[n1/2]; 5F[n1/2]~
+ME:  [p1/4]; 4C[n1/4], 4F[n1/4]; [p1/4]; 4C[n1/4], 4F[n1/4];
+
+Compasso 5:
+MD:  5F[n1/2]; 5C[n1/4]; 5D[n1/4];
+ME:  [p1/4]; 4C[n1/4], 4F[n1/4]; [p1/4]; 4C[n1/4], 4F[n1/4];
+
+Compasso 6 (Dó):
+MD:  5E[n1/2]; 5G[n1/2];
+ME:  4C[n1/2], 4G[n1/2]; 4C[n1/2], 4G[n1/2];
+
+Compasso 7 (Sol):
+MD:  5G[n1/2]; 5F[n1/2];
+ME:  4D[n1/2], 4G[n1/2]; 4D[n1/2], 4G[n1/2];
+
+Compasso 8 (Dó):
+MD:  5E[n1/2]; 5E[n1/2]~
+ME:  4C[n1/2], 4G[n1/2]; [p1/2];
+
+Compasso 9:
+MD:  5E[n1/4]; 5C[n1/4]; 5C[n1/4]; 5D[n1/4];
+ME:  4C[n1/2], 4G[n1/2]; 4C[n1/2], 4G[n1/2];
+
+Compasso 10:
+MD:  5E[n1/2]; 5G[n1/2]~
+ME:  4C[n1/2], 4G[n1/2]; 4C[n1/2], 4G[n1/2];
+
+Compasso 11 (Dó com sétima):
+MD:  5G[n1/4]; 5G[n1/4]; 5F[n1/4]; 5E[n1/4];
+ME:  3Bb[n1/2], 4G[n1/2]; 3Bb[n1/2], 4G[n1/2];
+
+Compasso 12 (Fá):
+MD:  5C[n1/2]; 5F[n1/2]~
+ME:  3A[n1/2], 4F[n1/2]; 3A[n1/2], 4F[n1/2];
+
+Compasso 13 (Fá menor):
+MD:  5F[n1/4]; 5E[n1/4]; 5E[n1/4]; 5D[n1/4];
+ME:  3Ab[n1/2], 4F[n1/2]; 3Ab[n1/2], 4F[n1/2];
+
+Compasso 14 (Sol com sétima):
+MD:  5D[n1/2]; 5E[n1/2]~
+ME:  3G[n1/2], 4F[n1/2]; [p1/2];
+
+Compasso 15:
+MD:  5E[n1/4]; 5D[n1/4]; 5D[n1/4]; 5C[n1/4];
+ME:  3G[n1/2], 4F[n1/2]; 3G[n1/2], 4F[n1/2];
+
+Compasso 16 (Dó):
+MD:  5C[n1/1]~
+ME:  3G[n1/4], 4C[n1/4]; 3G[n1/2], 4C[n1/2]; [p1/4];
+
+Compasso 17:
+MD:  5C[n1/4]; 5C[n1/4]; 5C[n1/4]; 5D[n1/4];
+ME:  4C[n1/2], 4G[n1/2]; 4C[n1/2], 4G[n1/2];
+
+Compasso 18:
+MD:  5E[n1/2]; 5G[n1/2]~
+ME:  [p1/4]; 4C[n1/4], 4G[n1/4]; [p1/4]; 4C[n1/4], 4G[n1/4];
+
+Compasso 19 (Dó com sétima):
+MD:  5G[n1/4]; 5G[n1/4]; 5F[n1/4]; 5E[n1/4];
+ME:  3Bb[n1/2], 4G[n1/2]; 3Bb[n1/2], 4G[n1/2];
+
+Compasso 20 (Fá):
+MD:  5C[n1/2]; 5F[n1/2]~
+ME:  [p1/4]; 3A[n1/4], 4F[n1/4]; [p1/4]; 3A[n1/4], 4F[n1/4];
+
+Compasso 21 (Fá menor):
+MD:  5F[n1/4]; 5E[n1/4]; 5E[n1/4]; 5D[n1/4];
+ME:  3Ab[n1/2], 4F[n1/2]; 3Ab[n1/2], 4F[n1/2];
+
+Compasso 22 (Sol):
+MD:  5D[n1/2]; 5E[n1/2]~
+ME:  [p1/4]; 3G[n1/4], 4D[n1/4]; [p1/4]; 3G[n1/4], 4D[n1/4];
+
+Compasso 23:
+MD:  5E[n1/4]; 5D[n1/4]; 5D[n1/4]; 5C[n1/4];
+ME:  3G[n1/2], 4D[n1/2]; 3G[n1/2], 4D[n1/2];
+
+Compasso 24 (Dó — a parte do baião):
+MD:  5C[n1/2]; 5Bb[n1/4]; 5G[n1/4];
+ME:  4C[n1/2], 4G[n1/2]; 4C[n1/2], 4G[n1/2];
+
+Compasso 25:
+MD:  5A[n1/4]; 5F[n1/4]; 5G[n1/4]; 5E[n1/4];
+ME:  4C[n1/2], 4G[n1/2]; 4C[n1/2], 4G[n1/2];
+
+Compasso 26:
+MD:  5F[n1/4]; 5D[n1/4]; 5E[n1/4]; 5C[n1/4];
+ME:  4C[n1/2], 4G[n1/2]; 4C[n1/2], 4G[n1/2];
+
+Compasso 27 (Fá com Dó no baixo):
+MD:  5D[n1/4]; 5C[n1/4]; 5C[n1/4]; 5C[n1/4];
+ME:  4C[n1/2], 4F[n1/2]; 4C[n1/2], 4F[n1/2];
+
+Compasso 28 (Dó):
+MD:  5C[n1/2]; 5Bb[n1/4]; 5G[n1/4];
+ME:  4C[n1/2], 4G[n1/2]; 4C[n1/2], 4G[n1/2];
+
+Compasso 29:
+MD:  5A[n1/4]; 5F[n1/4]; 5G[n1/4]; 5E[n1/4];
+ME:  4C[n1/2], 4G[n1/2]; 4C[n1/2], 4G[n1/2];
+
+Compasso 30:
+MD:  5F[n1/4]; 5D[n1/4]; 5E[n1/4]; 5C[n1/4];
+ME:  4C[n1/2], 4G[n1/2]; 4C[n1/2], 4G[n1/2];
+
+Compasso 31 (Fá com Dó no baixo):
+MD:  5D[n1/4]; 5C[n1/4]; 5C[n1/4]; 5C[n1/4];
+ME:  4C[n1/2], 4F[n1/2]; 4C[n1/2], 4F[n1/2];
+
+Compasso 32 (Dó — fim):
+MD:  5C[n1/2]; 5C[n1/4]; 5C[n1/4];
+ME:  4C[n1/2], 4G[n1/2]; 4C[n1/4], 4G[n1/4]; 4C[n1/4], 4G[n1/4];

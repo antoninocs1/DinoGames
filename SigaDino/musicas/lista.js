@@ -11,6 +11,7 @@ self.SIGA_DINO_MUSICAS = [
     { id: "parabens", title: "⭐ Parabéns a você (fácil)", file: "Parabens_a_voce_notas.txt" },
     { id: "jingle", title: "⭐ Jingle Bell — arranjo de Olgany Devay (fácil)", file: "Jingle_Bell_notas.txt" },
     { id: "valsa3", title: "⭐ Exercício 3 – Valsa — arranjo de Olgany (fácil)", file: "Exercicio_3_Valsa_notas.txt" },
+    { id: "asa-branca", title: "⭐ Asa Branca — Luiz Gonzaga, arranjo de Olgany (fácil)", file: "Asa_Branca_notas.txt" },
     { id: "greensleeves", title: "⭐⭐ Greensleeves — tradicional inglesa (médio)", file: "Greensleeves_notas.txt" },
     { id: "minueto", title: "⭐⭐ Minueto em Sol — Bach/Petzold (médio)", file: "Minueto_em_Sol_notas.txt" },
     { id: "elise", title: "⭐⭐ Pour Elise — Beethoven (médio)", file: "Pour_Elise_notas.txt" },

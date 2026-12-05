@@ -1797,3 +1797,96 @@ kbd {
         padding: 14px 12px;
     }
 }
+
+/* Tutorial de Música: frase com os pássaros (abertura) */
+.tut-epigrafe {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 12px;
+    margin: 18px 0 6px;
+}
+
+.tut-epigrafe img {
+    flex: 0 1 auto;
+    width: clamp(64px, 16vw, 124px);
+    height: auto;
+}
+
+.tut-epigrafe img:last-child {
+    width: clamp(78px, 20vw, 155px);
+}
+
+.tut-epigrafe blockquote {
+    flex: 1 1 0;
+    max-width: 520px;
+    margin: 0 0 8px;
+    text-align: center;
+}
+
+.tut-epigrafe blockquote p {
+    margin: 0;
+    color: var(--text);
+    font: 700 clamp(0.95rem, 2.6vw, 1.2rem) / 1.35 Georgia, "Times New Roman", serif;
+}
+
+.tut-epigrafe figcaption {
+    margin-top: 4px;
+    color: var(--text-dim);
+    font-size: 0.9rem;
+}
+
+@media (max-width: 520px) {
+    .tut-epigrafe {
+        flex-wrap: wrap;
+    }
+
+    .tut-epigrafe blockquote {
+        order: -1;
+        flex-basis: 100%;
+    }
+}
+
+/* Dicionário de acordes de violão */
+.ac-casa {
+    font: 700 9px system-ui, sans-serif;
+    text-anchor: end;
+    fill: currentColor;
+}
+
+.mus-acorde small {
+    font-size: 0.72rem;
+    opacity: 0.75;
+}
+
+.mus-acorde[hidden],
+.dic-grupo[hidden] {
+    display: none;
+}
+
+.dic-busca {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 6px 0 10px;
+    font-weight: 600;
+}
+
+.dic-busca input {
+    flex: 1 1 180px;
+    max-width: 260px;
+    padding: 6px 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg);
+    color: var(--text);
+    font: inherit;
+    font-weight: 400;
+}
+
+.tut .dic-grupo summary span {
+    margin-left: 4px;
+    font-size: 0.8rem;
+    opacity: 0.6;
+}
