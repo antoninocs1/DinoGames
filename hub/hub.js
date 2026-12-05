@@ -23,11 +23,12 @@
         home: { el: $("home"), title: "Início" },
         sobre: { el: $("page-sobre"), title: "Sobre" },
         apoie: { el: $("page-apoie"), title: "Nos apoie" },
+        tutorial: { el: $("page-tutorial"), title: "Tutorial de Música" },
     };
 
     // Versão do app (mostrada no rodapé do menu). Para publicar uma nova versão rode
     // "npm run versao": ele atualiza este número, o cache do sw.js e os ?v= dos arquivos.
-    const APP_VERSION = "1.123";
+    const APP_VERSION = "1.124";
     // Abre os jogos com ?v= para o navegador não usar arquivos de uma versão antiga.
     const withVersion = (path) => `${path}${path.includes("?") ? "&" : "?"}v=${APP_VERSION}`;
     $("app-version").innerHTML = `<span class="app-version-label">Versão </span>${APP_VERSION}`;
@@ -147,7 +148,18 @@
         Object.entries(PAGES).forEach(([key, page]) => {
             page.el.hidden = key !== name;
         });
+        // Tutorial de Música: desenha as partituras na 1ª visita e cala o som ao sair.
+        if (name === "tutorial") window.DinoTutorialMusica?.build();
+        else window.DinoTutorialMusica?.stop();
     };
+
+    // Índice dos tutoriais: rola até o capítulo sem trocar o endereço.
+    document.addEventListener("click", (e) => {
+        const link = e.target.closest("[data-ir]");
+        if (!link) return;
+        e.preventDefault();
+        $(link.dataset.ir)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
 
     /**
      * Troca a página do quadro do jogo. Antes, avisa o jogo que vai sair e espera um

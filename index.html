@@ -24,7 +24,7 @@
             document.documentElement.setAttribute("data-theme", theme);
         })();
     </script>
-    <link rel="stylesheet" href="hub/hub.css?v=1.123">
+    <link rel="stylesheet" href="hub/hub.css?v=1.124">
 </head>
 <body>
     <div class="app">
@@ -49,6 +49,10 @@
                 <a class="game-link nav-link support-link" href="#apoie" data-page="apoie" title="Nos apoie">
                     <span class="game-link-icon" data-icon="heart"></span>
                     <span class="game-link-title">Nos apoie</span>
+                </a>
+                <a class="game-link nav-link" href="#tutorial" data-page="tutorial" title="Tutorial de Música">
+                    <span class="game-link-icon" data-icon="music"></span>
+                    <span class="game-link-title">Tutorial de Música</span>
                 </a>
                 <a class="game-link nav-link" href="#sobre" data-page="sobre" title="Sobre">
                     <span class="game-link-icon" data-icon="info"></span>
@@ -128,6 +132,15 @@
                 <div class="cards" id="cards"></div>
 
                 <div class="home-extras">
+                    <a class="glow-btn pcf-btn tut-btn" href="#tutorial">
+                        <span class="tut-btn-icon" data-icon="music"></span>
+                        <span class="pcf-btn-text">
+                            <small>Aprenda</small>
+                            <strong>Tutorial de Música</strong>
+                            <span>Notas, pauta, ritmo, escalas e acordes, com exemplos para ouvir — e como escrever no Siga o Dino</span>
+                        </span>
+                        <span class="pcf-btn-go" data-icon="arrow"></span>
+                    </a>
                     <a class="glow-btn pcf-btn" href="https://antoninocs1.github.io/pcf/" target="_blank" rel="noopener">
                         <img src="assets/logo-pcf.png" alt="" width="40" height="40">
                         <span class="pcf-btn-text">
@@ -170,6 +183,528 @@
                     precisam de um servidor local. Rode <code>npm start</code> na pasta do projeto e acesse
                     <code>http://localhost:8080</code>.
                 </p>
+            </section>
+
+            <!-- ==================== Tutorial de Música ==================== -->
+            <section class="page tutorial" id="page-tutorial" hidden>
+                <div class="page-inner wide">
+                    <span class="badge">Tutorial</span>
+                    <h2>Tutorial de Música do DinoGames</h2>
+                    <p class="lead">Aprenda a ler partitura e a escrever músicas no <a href="#siga-o-dino">Siga o Dino</a>. Cada capítulo traz o <strong>conceito</strong>, a <strong>explicação</strong>, um <strong>exemplo para ver e ouvir</strong> (toque em ▶ Ouvir: as notas acendem enquanto tocam) e <strong>como escrever no Siga o Dino</strong>. No fim há exercícios resolvidos.</p>
+
+                    <nav class="tut-toc" aria-label="Capítulos">
+                        <a href="#tutorial" data-ir="tut-som">1. Música e som</a>
+                        <a href="#tutorial" data-ir="tut-notas">2. As sete notas</a>
+                        <a href="#tutorial" data-ir="tut-teclado">3. O teclado do piano e as oitavas</a>
+                        <a href="#tutorial" data-ir="tut-pauta">4. A pauta (pentagrama)</a>
+                        <a href="#tutorial" data-ir="tut-claves">5. Clave de Sol, clave de Fá e a pauta do piano</a>
+                        <a href="#tutorial" data-ir="tut-figuras">6. Figuras de duração e pausas</a>
+                        <a href="#tutorial" data-ir="tut-ponto">7. Ponto, ligadura e quiálteras</a>
+                        <a href="#tutorial" data-ir="tut-compasso">8. Compasso</a>
+                        <a href="#tutorial" data-ir="tut-andamento">9. Andamento e metrônomo</a>
+                        <a href="#tutorial" data-ir="tut-acidentes">10. Sustenido, bemol e bequadro</a>
+                        <a href="#tutorial" data-ir="tut-escalas">11. Escalas, tom e armadura</a>
+                        <a href="#tutorial" data-ir="tut-acordes">12. Intervalos e acordes</a>
+                        <a href="#tutorial" data-ir="tut-piano">13. Tocar piano: as duas mãos e os dedos</a>
+                        <a href="#tutorial" data-ir="tut-violao">14. Violão</a>
+                        <a href="#tutorial" data-ir="tut-flauta">15. Flauta doce</a>
+                        <a href="#tutorial" data-ir="tut-alecrim">16. Música para tocar: Alecrim</a>
+                        <a href="#tutorial" data-ir="tut-codigo">17. Escrever uma música no Siga o Dino</a>
+                        <a href="#tutorial" data-ir="tut-estudar">18. Como estudar com o Siga o Dino</a>
+                        <a href="#tutorial" data-ir="tut-exercicios">Exercícios resolvidos</a>
+                    </nav>
+
+                    <article class="tut" id="tut-som">
+                        <h3>1. Música e som</h3>
+                        <h4>Conceito</h4>
+                        <p><strong>Música</strong> é a arte de combinar os sons de um jeito agradável. Ela tem três partes: a <strong>melodia</strong> (as notas uma depois da outra, a parte que a gente canta), a <strong>harmonia</strong> (as notas tocadas juntas, que acompanham a melodia) e o <strong>ritmo</strong> (a duração dos sons e o balanço da música).</p>
+                        <h4>Explicação</h4>
+                        <p>Todo som tem quatro qualidades:</p>
+                        <table class="tut-table">
+                            <thead><tr><th>Qualidade</th><th>O que é</th><th>Exemplo</th></tr></thead>
+                            <tbody>
+                                <tr><td><strong>Altura</strong></td><td>se o som é <strong>grave</strong> (grosso) ou <strong>agudo</strong> (fino)</td><td>o trovão é grave; o apito é agudo</td></tr>
+                                <tr><td><strong>Duração</strong></td><td>se o som é <strong>curto</strong> ou <strong>longo</strong></td><td>uma palma é curta; um sino soa longo</td></tr>
+                                <tr><td><strong>Intensidade</strong></td><td>se o som é <strong>forte</strong> ou <strong>fraco</strong> (o volume)</td><td>um grito é forte; um cochicho é fraco</td></tr>
+                                <tr><td><strong>Timbre</strong></td><td>a “cor” do som, que mostra <strong>quem</strong> está tocando</td><td>a mesma nota no piano e na flauta soa diferente</td></tr>
+                            </tbody>
+                        </table>
+                        <p>Na partitura a altura é mostrada pela posição da nota na pauta, a duração pelo desenho da nota (a figura), a intensidade pelos sinais de dinâmica (<em>p</em>, <em>f</em>) e o timbre pelo nome do instrumento.</p>
+                        <h4>Exemplo</h4>
+                        <figure class="mus-ex" data-clave="piano" data-notas="r/1 | 5C/1 ||" data-me="2C/1 | r/1 ||" data-legenda="Altura: primeiro um Dó grave, depois um Dó agudo."></figure>
+                        <figure class="mus-ex" data-compasso="4/4" data-notas="4G/8 r/8 4G/8 r/8 4G/2 | 4G/1 ||" data-legenda="Duração: sons curtos e sons longos."></figure>
+                        <h4>No Siga o Dino</h4>
+                        <p>O <strong>Som</strong> troca o instrumento (piano, órgão, violino, harpa…): as notas são as mesmas, só o timbre muda. A <strong>Expressão</strong> “Pedal e dinâmica” mexe na intensidade: a melodia soa mais forte que o acompanhamento.</p>
+                    </article>
+
+                    <article class="tut" id="tut-notas">
+                        <h3>2. As sete notas</h3>
+                        <h4>Conceito</h4>
+                        <p>A música usa <strong>sete notas</strong>, que se repetem do grave (som grosso) ao agudo (som fino): <strong>Dó, Ré, Mi, Fá, Sol, Lá, Si</strong>. Depois do Si vem outro Dó, mais agudo, e a sequência recomeça.</p>
+                        <h4>Explicação</h4>
+                        <p>Em muitos países as notas têm o nome de uma <strong>letra</strong> (é a <em>cifra</em>, usada também nos acordes de violão): <strong>C = Dó, D = Ré, E = Mi, F = Fá, G = Sol, A = Lá, B = Si</strong>. Repare que a cifra começa no Lá (A) e por isso o Dó é a letra C.</p>
+                        <p>No Siga o Dino cada nota tem uma <strong>cor do arco-íris</strong>, como nos teclados de musicalização: assim fica fácil achar a tecla e a nota na pauta.</p>
+                        <table class="tut-table">
+                            <thead><tr><th>Nota</th><th>Letra (cifra)</th><th>Cor no Siga o Dino</th></tr></thead>
+                            <tbody>
+                                <tr><td>Dó</td><td>C</td><td><span class="cor" style="--c:#e53935"></span> Vermelho</td></tr>
+                                <tr><td>Ré</td><td>D</td><td><span class="cor" style="--c:#fb8c00"></span> Laranja</td></tr>
+                                <tr><td>Mi</td><td>E</td><td><span class="cor" style="--c:#fdd835"></span> Amarelo</td></tr>
+                                <tr><td>Fá</td><td>F</td><td><span class="cor" style="--c:#43a047"></span> Verde</td></tr>
+                                <tr><td>Sol</td><td>G</td><td><span class="cor" style="--c:#29b6f6"></span> Azul claro</td></tr>
+                                <tr><td>Lá</td><td>A</td><td><span class="cor" style="--c:#3949ab"></span> Azul escuro</td></tr>
+                                <tr><td>Si</td><td>B</td><td><span class="cor" style="--c:#8e24aa"></span> Violeta</td></tr>
+                            </tbody>
+                        </table>
+                        <h4>Exemplo</h4>
+                        <figure class="mus-ex" data-notas="4C/4 4D/4 4E/4 4F/4 4G/4 4A/4 4B/4 5C/4 ||" data-cor="1" data-nomes="1" data-legenda="De Dó a Dó: as sete notas e o Dó de cima."></figure>
+                        <h4>No Siga o Dino</h4>
+                        <p>No modelo <strong>Teclado (7 notas)</strong> do jogo de memória, cada botão é uma dessas notas. No editor de notas escreve-se a letra: <code>C</code>, <code>D</code>, <code>E</code>… (ou o nome: <code>Dó</code>, <code>Ré</code>…).</p>
+                    </article>
+
+                    <article class="tut" id="tut-teclado">
+                        <h3>3. O teclado do piano e as oitavas</h3>
+                        <h4>Conceito</h4>
+                        <p>No piano as <strong>teclas brancas</strong> são as sete notas. As <strong>teclas pretas</strong> ficam entre elas, em grupos de <strong>duas</strong> e de <strong>três</strong>. O <strong>Dó</strong> é sempre a tecla branca logo à esquerda do grupo de duas pretas.</p>
+                        <h4>Explicação</h4>
+                        <p>De um Dó até o próximo Dó há uma <strong>oitava</strong> (8 teclas brancas contando os dois Dós). Cada oitava recebe um número: o <strong>Dó central</strong>, no meio do piano, é o <strong>Dó 4</strong> (<code>4C</code>). A oitava 4 vai do <code>4C</code> ao <code>4B</code>; acima dela vem o <code>5C</code>, abaixo fica o <code>3B</code>.</p>
+                        <p>A menor distância entre duas teclas vizinhas (branca ou preta) é o <strong>semitom</strong> (meio tom). Dois semitons formam um <strong>tom</strong>. Entre Mi e Fá e entre Si e Dó não há tecla preta: ali a distância já é de um semitom.</p>
+                        <h4>Exemplo</h4>
+                        <figure class="mus-teclado" data-faixa="3C-5B" data-marcar="4C" data-legenda="Toque nas teclas para ouvir. A bolinha marca o Dó central (4C); embaixo, o começo de cada oitava."></figure>
+                        <h4>No Siga o Dino</h4>
+                        <p>O número antes da letra é a oitava: <code>4C</code> é o Dó central, <code>5C</code> o Dó de cima, <code>3G</code> o Sol abaixo do Dó central. Sem número vale a oitava 4. Em <strong>Teclado</strong> (nas opções) escolha 2, 3 ou 5 oitavas, ou <strong>Automático</strong>, que mostra as oitavas que a música usa.</p>
+                    </article>
+
+                    <article class="tut" id="tut-pauta">
+                        <h3>4. A pauta (pentagrama)</h3>
+                        <h4>Conceito</h4>
+                        <p>A <strong>pauta</strong> ou <strong>pentagrama</strong> tem <strong>5 linhas</strong> e <strong>4 espaços</strong>, contados <strong>de baixo para cima</strong>. Cada nota fica numa linha ou num espaço: quanto mais alta na pauta, mais aguda.</p>
+                        <h4>Explicação</h4>
+                        <p>As notas sobem uma de cada vez, alternando <strong>linha, espaço, linha, espaço…</strong> Para notas mais graves ou mais agudas do que a pauta, usam-se pequenas <strong>linhas suplementares</strong>, desenhadas só onde a nota está.</p>
+                        <p>As linhas suplementares <strong>superiores</strong> (em cima da pauta) são contadas <strong>de baixo para cima</strong>, a partir da pauta; as <strong>inferiores</strong> (embaixo) são contadas <strong>de cima para baixo</strong>, também a partir da pauta. Ou seja, a 1ª linha suplementar é sempre a mais perto da pauta.</p>
+                        <p>Na clave de Sol (próximo capítulo) as <strong>linhas</strong> são <strong>Mi, Sol, Si, Ré, Fá</strong> e os <strong>espaços</strong> são <strong>Fá, Lá, Dó, Mi</strong>.</p>
+                        <h4>Exemplo</h4>
+                        <figure class="mus-ex" data-notas="4E/1 4G/1 4B/1 5D/1 5F/1 ||" data-nomes="1" data-cor="1" data-legenda="As notas das 5 linhas (clave de Sol)."></figure>
+                        <figure class="mus-ex" data-notas="4F/1 4A/1 5C/1 5E/1 ||" data-nomes="1" data-cor="1" data-legenda="As notas dos 4 espaços."></figure>
+                        <figure class="mus-ex" data-notas="4C/2 4D/2 | 5G/2 5A/2 | 6C/1 ||" data-nomes="1" data-cor="1" data-legenda="Linhas suplementares: o Dó central embaixo; Lá e Dó agudos em cima."></figure>
+                        <h4>No Siga o Dino</h4>
+                        <p>O <strong>Pentagrama</strong> mostra cada nota que toca. Em <strong>Nome e cor</strong> o nome vem dentro da nota; em <strong>Só cor</strong> fica só a cor; em <strong>Só preto (desafio)</strong> a nota fica como numa partitura de verdade, para treinar a leitura.</p>
+                    </article>
+
+                    <article class="tut" id="tut-claves">
+                        <h3>5. Clave de Sol, clave de Fá e a pauta do piano</h3>
+                        <h4>Conceito</h4>
+                        <p>A <strong>clave</strong>, desenhada no começo da pauta, diz qual nota fica em qual linha. A <strong>clave de Sol</strong> enrola na <strong>2ª linha</strong>: ali é o <strong>Sol</strong> (<code>4G</code>). A <strong>clave de Fá</strong> tem os dois pontos em volta da <strong>4ª linha</strong>: ali é o <strong>Fá</strong> (<code>3F</code>).</p>
+                        <h4>Explicação</h4>
+                        <p>A clave de Sol serve para os sons <strong>agudos</strong> (mão direita do piano, flauta, violino, voz). A clave de Fá serve para os <strong>graves</strong> (mão esquerda, violoncelo, contrabaixo). Na clave de Fá as <strong>linhas</strong> são <strong>Sol, Si, Ré, Fá, Lá</strong> e os <strong>espaços</strong> são <strong>Lá, Dó, Mi, Sol</strong>.</p>
+                        <p>O piano usa as duas juntas, ligadas por uma chave: é a <strong>pauta dupla</strong> (ou sistema). O <strong>Dó central</strong> fica na linha suplementar <strong>entre</strong> as duas: logo abaixo da clave de Sol e logo acima da clave de Fá. É a mesma nota, escrita nas duas pautas.</p>
+                        <p>Existe ainda a <strong>clave de Dó</strong>, que marca o Dó central na linha do meio (ou na 4ª linha). Hoje ela é usada quase só pela viola de arco e, às vezes, pelo violoncelo e pelo trombone.</p>
+                        <h4>Exemplo</h4>
+                        <figure class="mus-ex" data-clave="fa" data-notas="2G/1 2B/1 3D/1 3F/1 3A/1 ||" data-nomes="1" data-cor="1" data-legenda="Clave de Fá: as notas das 5 linhas."></figure>
+                        <figure class="mus-ex" data-clave="piano" data-notas="4C/1 r/1 | 4E/2 4G/2 | 5C/1 ||" data-me="r/1 4C/1 | 3C/1 | 2C/1 ||" data-cor="1" data-legenda="Pauta do piano: o Dó central aparece primeiro na clave de Sol e depois na de Fá; o mesmo som."></figure>
+                        <h4>No Siga o Dino</h4>
+                        <p>Em <strong>Pauta</strong>: <strong>Automática</strong> mostra a pauta dupla quando a música tem mão esquerda (<code>ME:</code>) ou desce abaixo do Fá grave; <strong>Clave de Sol</strong> mostra uma pauta só; <strong>Sol e Fá (piano)</strong> mostra sempre as duas.</p>
+                    </article>
+
+                    <article class="tut" id="tut-figuras">
+                        <h3>6. Figuras de duração e pausas</h3>
+                        <h4>Conceito</h4>
+                        <p>O desenho da nota (a <strong>figura</strong>) diz <strong>quanto tempo</strong> ela dura. Cada figura vale a <strong>metade</strong> da anterior. A <strong>pausa</strong> é o silêncio, com a mesma duração da figura correspondente.</p>
+                        <h4>Explicação</h4>
+                        <table class="tut-table">
+                            <thead><tr><th>Figura</th><th>Como é</th><th>Vale (no 4/4)</th><th>No Siga o Dino</th><th>Pausa</th></tr></thead>
+                            <tbody>
+                                <tr><td>Semibreve</td><td>bolinha vazia, sem haste</td><td>4 tempos</td><td><code>[n1]</code></td><td><code>[p1]</code></td></tr>
+                                <tr><td>Mínima</td><td>vazia, com haste</td><td>2 tempos</td><td><code>[n1/2]</code></td><td><code>[p1/2]</code></td></tr>
+                                <tr><td>Semínima</td><td>cheia, com haste</td><td>1 tempo</td><td><code>[n1/4]</code></td><td><code>[p1/4]</code></td></tr>
+                                <tr><td>Colcheia</td><td>cheia, haste e 1 bandeirola</td><td>½ tempo</td><td><code>[n1/8]</code></td><td><code>[p1/8]</code></td></tr>
+                                <tr><td>Semicolcheia</td><td>cheia, haste e 2 bandeirolas</td><td>¼ de tempo</td><td><code>[n1/16]</code></td><td><code>[p1/16]</code></td></tr>
+                            </tbody>
+                        </table>
+                        <p>Ou seja: 1 semibreve = 2 mínimas = 4 semínimas = 8 colcheias = 16 semicolcheias. O número do código é a <strong>fração da semibreve</strong>: <code>1/4</code> é um quarto da semibreve (a semínima). Ainda existem a breve (<code>[n2]</code>, 8 tempos), a fusa (<code>1/32</code>), a semifusa (<code>1/64</code>) e a quartifusa (<code>1/128</code>).</p>
+                        <p>A nota tem até três partes: a <strong>cabeça</strong> (a bolinha, que fica na linha ou no espaço), a <strong>haste</strong> (o risquinho) e a <strong>bandeirola</strong> (o “rabinho” da colcheia e das figuras menores). Várias colcheias seguidas podem ter as bandeirolas trocadas por uma barra que as une.</p>
+                        <p>A <strong>haste</strong> fica <strong>para cima, à direita</strong> da cabeça quando a nota está abaixo da 3ª linha, e <strong>para baixo, à esquerda</strong> quando está da 3ª linha para cima, para não sair muito da pauta.</p>
+                        <h4>Exemplo</h4>
+                        <figure class="mus-ex" data-compasso="4/4" data-notas="4G/1 | 4G/2 4G/2 | 4G/4 4G/4 4G/4 4G/4 | 4G/8 4G/8 4G/8 4G/8 4G/8 4G/8 4G/8 4G/8 ||" data-rotulos="semibreve mínima _ semínima _ _ _ colcheias _ _ _ _ _ _ _" data-legenda="Cada compasso tem 4 tempos, dividido em figuras cada vez menores."></figure>
+                        <figure class="mus-ex" data-compasso="4/4" data-notas="r/1 | r/2 r/2 | r/4 r/4 r/8 r/8 r/16 r/16 r/8 ||" data-legenda="As pausas: de semibreve, de mínima, de semínima, de colcheia e de semicolcheia."></figure>
+                        <h4>No Siga o Dino</h4>
+                        <p>A figura vai entre colchetes depois da nota: <code>4E[n1/4];</code> é Mi semínima. Pausa: <code>[p1/4];</code>. No jogo de memória a figura no pentagrama acompanha a velocidade: semibreve (devagar), mínima e semínima (rápido).</p>
+                    </article>
+
+                    <article class="tut" id="tut-ponto">
+                        <h3>7. Ponto, ligadura e quiálteras</h3>
+                        <h4>Conceito</h4>
+                        <p>Três jeitos de fazer durações que as figuras sozinhas não têm.</p>
+                        <h4>Explicação</h4>
+                        <ul>
+                            <li><strong>Ponto de aumento</strong>: um ponto depois da nota soma <strong>metade</strong> do valor dela. Mínima pontuada = 2 + 1 = <strong>3 tempos</strong>; semínima pontuada = 1 + ½ = <strong>1½ tempo</strong>. O <strong>ponto duplo</strong> soma metade e mais um quarto (mínima com ponto duplo = 3½ tempos).</li>
+                            <li><strong>Ligadura</strong>: uma curva entre duas notas <strong>iguais</strong> junta as durações; a segunda <strong>não é tocada de novo</strong>, só continua soando. Serve, por exemplo, para a nota passar da barra de compasso.</li>
+                            <li><strong>Quiáltera</strong>: um grupo que divide o tempo de outro jeito. A mais comum é a <strong>tercina</strong>: 3 colcheias no tempo de 2 (marcada com um 3 em cima).</li>
+                        </ul>
+                        <div class="tut-formula">valor com ponto = valor + valor/2 &nbsp;|&nbsp; ♩. = 1½ &nbsp;|&nbsp; 𝅗𝅥. = 3 &nbsp;|&nbsp; ligadura: 𝅗𝅥 ⁀ ♩ = 3 tempos</div>
+                        <h4>Exemplo</h4>
+                        <figure class="mus-ex" data-compasso="4/4" data-notas="4C/2. 4E/4 | 4G/4. 4F/8 4E/2 | 4D/2~ 4D/4 4E/4 | 4C/1 ||" data-cor="1" data-legenda="Mínima pontuada, semínima pontuada com colcheia, e uma ligadura (o Ré soa 3 tempos)."></figure>
+                        <h4>No Siga o Dino</h4>
+                        <p>Ponto: <code>4C[n1/2.]</code>; ponto duplo: <code>[n1/2..]</code>. Ligadura: <code>~</code> depois da nota — <code>4D[n1/2]~ 4D[n1/4];</code>. Tercina: <code>{3 4C[n1/8]; 4D[n1/8]; 4E[n1/8];}</code>; outras quiálteras: <code>{5:4 …}</code> = 5 notas no tempo de 4.</p>
+                    </article>
+
+                    <article class="tut" id="tut-compasso">
+                        <h3>8. Compasso</h3>
+                        <h4>Conceito</h4>
+                        <p>A música é dividida em <strong>compassos</strong>, separados por <strong>barras</strong>. Todo compasso tem o mesmo número de <strong>tempos</strong>, e o <strong>1º tempo é o mais forte</strong> (é onde a gente bate o pé com mais vontade). No fim da música vêm as <strong>duas barras</strong> (barra final).</p>
+                        <h4>Explicação</h4>
+                        <p>A <strong>fórmula de compasso</strong>, no começo da pauta, tem dois números: o de <strong>cima</strong> diz <strong>quantos tempos</strong> o compasso tem; o de <strong>baixo</strong> diz <strong>qual figura vale um tempo</strong> (4 = semínima, 2 = mínima, 8 = colcheia).</p>
+                        <table class="tut-table">
+                            <thead><tr><th>Fórmula</th><th>Nome</th><th>Sente-se como</th></tr></thead>
+                            <tbody>
+                                <tr><td>4/4 (ou C)</td><td>quaternário</td><td><strong>UM</strong>-dois-três-quatro (a maioria das músicas)</td></tr>
+                                <tr><td>3/4</td><td>ternário</td><td><strong>UM</strong>-dois-três (valsa)</td></tr>
+                                <tr><td>2/4</td><td>binário</td><td><strong>UM</strong>-dois (marcha, frevo)</td></tr>
+                                <tr><td>2/2 (ou ¢)</td><td>binário, tempo cortado</td><td>dois tempos de mínima</td></tr>
+                                <tr><td>6/8</td><td>composto</td><td><strong>UM</strong>-dois-três-<strong>QUA</strong>-tro-cinco (2 tempos de 3 colcheias)</td></tr>
+                            </tbody>
+                        </table>
+                        <p>A figura que vale um tempo é a <strong>unidade de tempo (U.T.)</strong>; a figura que sozinha enche o compasso é a <strong>unidade de compasso (U.C.)</strong>. No 4/4 a U.T. é a semínima e a U.C. é a semibreve; no 3/4 a U.T. é a semínima e a U.C. é a mínima pontuada; no 2/4, semínima e mínima.</p>
+                        <p>O maestro <strong>rege</strong> desenhando os tempos no ar; o 1º tempo é sempre para <strong>baixo</strong> e o último para <strong>cima</strong>:</p>
+                        <div class="tut-formula">binário: ↓ ↑ &nbsp;|&nbsp; ternário: ↓ → ↑ &nbsp;|&nbsp; quaternário: ↓ ← → ↑</div>
+                        <p>As barras também têm nomes: o <strong>travessão</strong> é a barra simples entre os compassos; o <strong>travessão duplo</strong> (duas barras finas) separa partes da música; a <strong>barra final</strong> (uma fina e uma grossa) termina a música. <strong>D.C.</strong> (<em>Da Capo</em>, “do começo”) manda voltar ao início; a <strong>barra de repetição</strong> (com dois pontos) manda repetir o trecho.</p>
+                        <p>Quando a música começa antes do 1º tempo (uma ou duas notas “de entrada”), isso se chama <strong>anacruse</strong>: o primeiro compasso fica incompleto, como em “<em>Pa</em>-ra-<strong>béns</strong>…”.</p>
+                        <h4>Exemplo</h4>
+                        <figure class="mus-ex" data-compasso="4/4" data-notas="4C/4 4C/4 4G/4 4G/4 | 4A/4 4A/4 4G/2 | 4F/4 4F/4 4E/4 4E/4 | 4D/4 4D/4 4C/2 ||" data-cor="1" data-nomes="1" data-legenda="Brilha, brilha, estrelinha em 4/4."></figure>
+                        <figure class="mus-ex" data-compasso="3/4" data-bpm="120" data-notas="4C/4 4E/4 4G/4 | 4G/2. | 4E/4. 4D/8 4C/4 | 4C/2. ||" data-cor="1" data-legenda="Uma valsinha em 3/4: um, dois, três."></figure>
+                        <h4>No Siga o Dino</h4>
+                        <p>Escreva uma linha <code>Compasso: 3/4</code> no começo. O jogo soma as figuras e põe a barra sozinho quando o compasso enche; uma nota que não cabe fica com contorno vermelho. <code>:Fim</code> depois da última nota põe a barra final. <code>Compasso 12:</code> (com o número antes dos dois-pontos) diz o número do compasso que começa ali.</p>
+                    </article>
+
+                    <article class="tut" id="tut-andamento">
+                        <h3>9. Andamento e metrônomo</h3>
+                        <h4>Conceito</h4>
+                        <p>O <strong>andamento</strong> é a velocidade da música, medida em <strong>batidas por minuto</strong> (BPM). “♩ = 60” quer dizer 60 semínimas por minuto: uma por segundo.</p>
+                        <h4>Explicação</h4>
+                        <p>As partituras também usam palavras em italiano:</p>
+                        <table class="tut-table">
+                            <thead><tr><th>Termo</th><th>Quer dizer</th><th>Mais ou menos</th></tr></thead>
+                            <tbody>
+                                <tr><td>Largo / Adagio</td><td>bem devagar / devagar</td><td>♩ = 40–70</td></tr>
+                                <tr><td>Andante</td><td>no passo de quem anda</td><td>♩ = 76–108</td></tr>
+                                <tr><td>Moderato</td><td>moderado</td><td>♩ = 108–120</td></tr>
+                                <tr><td>Allegro</td><td>alegre, rápido</td><td>♩ = 120–156</td></tr>
+                                <tr><td>Presto</td><td>muito rápido</td><td>♩ = 168–200</td></tr>
+                            </tbody>
+                        </table>
+                        <p>O <strong>metrônomo</strong> é o aparelho que faz um tique a cada tempo, para ajudar a tocar sem correr nem atrasar.</p>
+                        <h4>Exemplo</h4>
+                        <figure class="mus-ex" data-compasso="4/4" data-bpm="60" data-notas="4E/4 4E/4 4F/4 4G/4 | 4G/4 4F/4 4E/4 4D/4 ||" data-legenda="♩ = 60 (Adagio)."></figure>
+                        <figure class="mus-ex" data-compasso="4/4" data-bpm="140" data-notas="4E/4 4E/4 4F/4 4G/4 | 4G/4 4F/4 4E/4 4D/4 ||" data-legenda="As mesmas notas com ♩ = 140 (Allegro)."></figure>
+                        <h4>No Siga o Dino</h4>
+                        <p>Escreva <code>semínima = 100</code> no texto (ou mude no ♩ =). Para mudar no meio: <code>Andamento: semínima = 80</code>; <code>Andamento: a tempo</code> volta ao do começo. A <strong>Velocidade</strong> (100%, 75%, 50%, 25%) deixa mais lento para estudar sem mexer no texto. O <strong>Metrônomo</strong> conta um compasso antes de começar e pode marcar cada tempo.</p>
+                    </article>
+
+                    <article class="tut" id="tut-acidentes">
+                        <h3>10. Sustenido, bemol e bequadro</h3>
+                        <h4>Conceito</h4>
+                        <p>Os <strong>acidentes</strong> mudam a nota em meio tom: o <strong>sustenido ♯</strong> sobe, o <strong>bemol ♭</strong> desce e o <strong>bequadro ♮</strong> volta a nota ao natural.</p>
+                        <h4>Explicação</h4>
+                        <p>Fá♯ é a tecla preta logo à direita do Fá; Si♭ é a tecla preta logo à esquerda do Si. A mesma tecla pode ter dois nomes: Dó♯ = Ré♭, Fá♯ = Sol♭ (são notas <strong>enarmônicas</strong>).</p>
+                        <p>Entre Mi e Fá e entre Si e Dó não há tecla preta. Por isso às vezes se diz que Mi e Si “não têm sustenido”, mas na escrita eles existem: <strong>Mi♯ cai na tecla branca do Fá</strong> e <strong>Si♯ na do Dó</strong>; do mesmo jeito, Fá♭ é a tecla do Mi e Dó♭ a do Si. Eles aparecem em tons com muitos sustenidos ou bemóis.</p>
+                        <p>O semitom pode ser de dois tipos: <strong>cromático</strong>, entre duas notas de <strong>mesmo nome</strong> (Dó–Dó♯, Mi♭–Mi), e <strong>diatônico</strong>, entre notas de <strong>nomes diferentes</strong> (Dó♯–Ré, Mi–Fá, Si–Dó). Um <strong>tom</strong> tem um semitom de cada tipo: Dó–Dó♯ (cromático) + Dó♯–Ré (diatônico) = Dó–Ré.</p>
+                        <p>Um acidente escrito vale para aquela nota <strong>até o fim do compasso</strong>. Na barra seguinte, ele acaba (a não ser que esteja na armadura, capítulo 11). Existem também o dobrado sustenido 𝄪 e o dobrado bemol ♭♭, que mudam um tom inteiro.</p>
+                        <h4>Exemplo</h4>
+                        <figure class="mus-ex" data-compasso="4/4" data-notas="4F/4 4F#/4 4G/4 4F#/4 | 4F=/2 4B/4 4Bb/4 | 4A/1 ||" data-rotulos="Fá Fá♯ Sol Fá♯ Fá♮ Si Si♭ Lá" data-legenda="No 1º compasso o ♯ vale até a barra. No 2º, o bequadro deixa claro que é Fá natural."></figure>
+                        <figure class="mus-teclado" data-faixa="4C-4B" data-marcar="4F# 4Bb" data-legenda="Fá♯ e Si♭ no teclado."></figure>
+                        <h4>No Siga o Dino</h4>
+                        <p>Sustenido: <code>#</code> depois da letra — <code>4F#[n1/4]</code>. Bemol: <strong>b minúsculo</strong> — <code>4Bb[n1/4]</code> (o B maiúsculo é a nota Si). Bequadro: <code>=</code> — <code>4F=[n1/4]</code>. Dobrados: <code>##</code> e <code>bb</code>. Em <strong>Nomes ♯/♭</strong> você escolhe se as teclas pretas aparecem como Dó♯ ou Ré♭. Os botões <strong>−½ e +½</strong> transpõem a música inteira meio tom.</p>
+                    </article>
+
+                    <article class="tut" id="tut-escalas">
+                        <h3>11. Escalas, tom e armadura</h3>
+                        <h4>Conceito</h4>
+                        <p>A <strong>escala</strong> é uma sequência de notas em ordem, de uma nota até a mesma nota uma oitava acima. A <strong>escala maior</strong> sempre segue o mesmo desenho de distâncias:</p>
+                        <div class="tut-formula">escala maior: T – T – S – T – T – T – S &nbsp;(T = tom, S = semitom)</div>
+                        <h4>Explicação</h4>
+                        <p>Começando no Dó e usando só as teclas brancas, o desenho sai certinho: <strong>Dó maior</strong> não tem sustenido nem bemol. Começando em outra nota, para manter o desenho, é preciso usar teclas pretas. Em <strong>Sol maior</strong> o Fá precisa virar <strong>Fá♯</strong>; em <strong>Fá maior</strong>, o Si vira <strong>Si♭</strong>.</p>
+                        <p>Em vez de escrever o ♯ em toda nota, eles ficam no começo da pauta: é a <strong>armadura de clave</strong>. A ordem é sempre a mesma:</p>
+                        <ul>
+                            <li><strong>Sustenidos</strong>: Fá, Dó, Sol, Ré, Lá, Mi, Si. Sol maior tem 1 (Fá♯), Ré maior 2 (Fá♯, Dó♯), Lá maior 3, Mi maior 4…</li>
+                            <li><strong>Bemóis</strong> (a ordem ao contrário): Si, Mi, Lá, Ré, Sol, Dó, Fá. Fá maior tem 1 (Si♭), Si♭ maior 2, Mi♭ maior 3, Lá♭ maior 4, Ré♭ maior 5…</li>
+                        </ul>
+                        <p>Cada nota da escala é um <strong>grau</strong>, com número romano e nome. Na escala <strong>ascendente</strong> as notas sobem (Dó, Ré, Mi…); na <strong>descendente</strong> descem (Dó, Si, Lá…).</p>
+                        <table class="tut-table">
+                            <thead><tr><th>Grau</th><th>Nome</th><th>Em Dó maior</th></tr></thead>
+                            <tbody>
+                                <tr><td>I</td><td>Tônica (a nota que dá o nome, onde a música “descansa”)</td><td>Dó</td></tr>
+                                <tr><td>II</td><td>Supertônica</td><td>Ré</td></tr>
+                                <tr><td>III</td><td>Mediante</td><td>Mi</td></tr>
+                                <tr><td>IV</td><td>Subdominante</td><td>Fá</td></tr>
+                                <tr><td>V</td><td>Dominante (a mais importante depois da tônica)</td><td>Sol</td></tr>
+                                <tr><td>VI</td><td>Superdominante</td><td>Lá</td></tr>
+                                <tr><td>VII</td><td>Sensível (meio tom abaixo da tônica, “puxa” para ela)</td><td>Si</td></tr>
+                            </tbody>
+                        </table>
+                        <p>A <strong>escala menor natural</strong> tem o desenho <strong>T – S – T – T – S – T – T</strong> e soa mais triste. Cada tom maior tem uma <strong>relativa menor</strong> com a mesma armadura, começando 3 semitons abaixo: Dó maior ↔ <strong>Lá menor</strong>; Sol maior ↔ Mi menor; Fá maior ↔ Ré menor.</p>
+                        <table class="tut-table">
+                            <thead><tr><th>Armadura</th><th>Tom maior</th><th>Relativa menor</th></tr></thead>
+                            <tbody>
+                                <tr><td>nenhum acidente</td><td>Dó (C)</td><td>Lá menor (Am)</td></tr>
+                                <tr><td>1♯ (Fá)</td><td>Sol (G)</td><td>Mi menor (Em)</td></tr>
+                                <tr><td>2♯ (Fá, Dó)</td><td>Ré (D)</td><td>Si menor (Bm)</td></tr>
+                                <tr><td>3♯ (Fá, Dó, Sol)</td><td>Lá (A)</td><td>Fá♯ menor (F♯m)</td></tr>
+                                <tr><td>4♯ (… Ré)</td><td>Mi (E)</td><td>Dó♯ menor (C♯m)</td></tr>
+                                <tr><td>5♯ (… Lá)</td><td>Si (B)</td><td>Sol♯ menor (G♯m)</td></tr>
+                                <tr><td>6♯ (… Mi)</td><td>Fá♯ (F♯)</td><td>Ré♯ menor (D♯m)</td></tr>
+                                <tr><td>7♯ (todas)</td><td>Dó♯ (C♯)</td><td>Lá♯ menor (A♯m)</td></tr>
+                                <tr><td>1♭ (Si)</td><td>Fá (F)</td><td>Ré menor (Dm)</td></tr>
+                                <tr><td>2♭ (Si, Mi)</td><td>Si♭ (B♭)</td><td>Sol menor (Gm)</td></tr>
+                                <tr><td>3♭ (Si, Mi, Lá)</td><td>Mi♭ (E♭)</td><td>Dó menor (Cm)</td></tr>
+                                <tr><td>4♭ (… Ré)</td><td>Lá♭ (A♭)</td><td>Fá menor (Fm)</td></tr>
+                                <tr><td>5♭ (… Sol)</td><td>Ré♭ (D♭)</td><td>Si♭ menor (B♭m)</td></tr>
+                                <tr><td>6♭ (… Dó)</td><td>Sol♭ (G♭)</td><td>Mi♭ menor (E♭m)</td></tr>
+                                <tr><td>7♭ (todas)</td><td>Dó♭ (C♭)</td><td>Lá♭ menor (A♭m)</td></tr>
+                            </tbody>
+                        </table>
+                        <p>Truque: com sustenidos, o tom maior fica <strong>meio tom acima do último ♯</strong> (último ♯ = Fá♯ → Sol maior). Com bemóis, o tom maior é o <strong>penúltimo ♭</strong> (Si♭, Mi♭ → Si♭ maior).</p>
+                        <h4>Exemplo</h4>
+                        <figure class="mus-ex" data-notas="4C/4 4D/4 4E/4 4F/4 4G/4 4A/4 4B/4 5C/4 ||" data-cor="1" data-rotulos="Dó T T S T T T S" data-legenda="Dó maior: embaixo de cada nota, a distância até a anterior."></figure>
+                        <figure class="mus-ex" data-tom="1" data-notas="4G/4 4A/4 4B/4 5C/4 5D/4 5E/4 5F/4 5G/4 ||" data-rotulos="Sol T T S T T T S" data-legenda="Sol maior: o ♯ da armadura (na linha do Fá) faz todo Fá virar Fá♯."></figure>
+                        <figure class="mus-ex" data-notas="4A/4 4B/4 5C/4 5D/4 5E/4 5F/4 5G/4 5A/4 ||" data-rotulos="Lá T S T T S T T" data-legenda="Lá menor natural: as mesmas teclas de Dó maior, começando no Lá."></figure>
+                        <h4>No Siga o Dino</h4>
+                        <p>Escreva <code>Tom: Sol maior</code> (ou <code>Tom: G</code>, <code>Tom: Lá menor</code>) ou <code>Armadura: 1#</code> / <code>Armadura: 3b</code>. As notas sem acidente seguem a armadura: com <code>Tom: Sol maior</code>, <code>5F[n1/4]</code> já toca Fá♯. Para o natural, use <code>=</code>. Outra linha <code>Tom:</code> no meio troca a armadura dali em diante.</p>
+                    </article>
+
+                    <article class="tut" id="tut-acordes">
+                        <h3>12. Intervalos e acordes</h3>
+                        <h4>Conceito</h4>
+                        <p>O <strong>intervalo</strong> é a distância entre duas notas, contada pelas notas do caminho (incluindo as duas): de Dó a Mi é uma <strong>3ª</strong> (Dó-Ré-Mi), de Dó a Sol uma <strong>5ª</strong>, de Dó ao Dó de cima uma <strong>8ª</strong> (oitava). O <strong>acorde</strong> é um grupo de notas tocadas juntas.</p>
+                        <h4>Explicação</h4>
+                        <p>Os intervalos de até uma oitava são <strong>simples</strong> (2ª a 8ª). Os maiores são <strong>compostos</strong>: uma oitava mais um intervalo simples. A <strong>9ª</strong> é uma 8ª + 2ª (Dó ao Ré da oitava de cima), a 10ª é 8ª + 3ª, e assim até a <strong>14ª</strong> (8ª + 7ª). Truque: diminua 7 do número para achar o intervalo simples (9 − 7 = 2).</p>
+                        <p>O acorde mais comum é a <strong>tríade</strong>: a nota que dá o nome (fundamental), a 3ª e a 5ª, empilhadas “uma sim, uma não” (Dó-<em>ré</em>-Mi-<em>fá</em>-Sol).</p>
+                        <ul>
+                            <li><strong>Acorde maior</strong> (alegre): 3ª maior (4 semitons) + 3ª menor (3 semitons). Dó maior = <strong>Dó, Mi, Sol</strong>. Cifra: <strong>C</strong>.</li>
+                            <li><strong>Acorde menor</strong> (triste): 3ª menor + 3ª maior. Lá menor = <strong>Lá, Dó, Mi</strong>. Cifra: <strong>Am</strong> (o “m” é de menor).</li>
+                            <li><strong>Com sétima</strong>: soma mais uma 3ª em cima. Sol com sétima = Sol, Si, Ré, Fá. Cifra: <strong>G7</strong>.</li>
+                        </ul>
+                        <table class="tut-table">
+                            <thead><tr><th>Maior</th><th>Notas</th><th>Menor</th><th>Notas</th></tr></thead>
+                            <tbody>
+                                <tr><td>C</td><td>Dó, Mi, Sol</td><td>Cm</td><td>Dó, Mi♭, Sol</td></tr>
+                                <tr><td>D</td><td>Ré, Fá♯, Lá</td><td>Dm</td><td>Ré, Fá, Lá</td></tr>
+                                <tr><td>E</td><td>Mi, Sol♯, Si</td><td>Em</td><td>Mi, Sol, Si</td></tr>
+                                <tr><td>F</td><td>Fá, Lá, Dó</td><td>Fm</td><td>Fá, Lá♭, Dó</td></tr>
+                                <tr><td>G</td><td>Sol, Si, Ré</td><td>Gm</td><td>Sol, Si♭, Ré</td></tr>
+                                <tr><td>A</td><td>Lá, Dó♯, Mi</td><td>Am</td><td>Lá, Dó, Mi</td></tr>
+                                <tr><td>B</td><td>Si, Ré♯, Fá♯</td><td>Bm</td><td>Si, Ré, Fá♯</td></tr>
+                            </tbody>
+                        </table>
+                        <p>Repare: para passar de maior para menor, basta <strong>baixar a 3ª meio tom</strong>.</p>
+                        <p>Com os acordes de <strong>Dó (C), Fá (F) e Sol (G)</strong> dá para acompanhar muitas músicas simples em Dó maior: são o I, o IV e o V graus da escala.</p>
+                        <h4>Exemplo</h4>
+                        <figure class="mus-ex" data-notas="4C+4D/2 4C+4E/2 | 4C+4G/2 4C+5C/2 ||" data-rotulos="2ª 3ª 5ª 8ª" data-legenda="Intervalos a partir do Dó: 2ª, 3ª, 5ª e 8ª."></figure>
+                        <figure class="mus-ex" data-compasso="4/4" data-notas="4C+4E+4G/1 | 4C+4F+4A/1 | 3B+4D+4G/1 | 4C+4E+4G/1 ||" data-rotulos="C F G C" data-cor="1" data-legenda="C – F – G – C: os três acordes principais de Dó maior (o F e o G foram arrumados para ficar perto do C)."></figure>
+                        <figure class="mus-ex" data-notas="4A+5C+5E/1 | 4C+4E+4G/1 ||" data-rotulos="Am C" data-legenda="Lá menor e Dó maior: compare o som."></figure>
+                        <h4>No Siga o Dino</h4>
+                        <p>A <strong>vírgula</strong> junta as notas num acorde: <code>4C[n1], 4E[n1], 4G[n1];</code> é o acorde de Dó maior. O <strong>ponto e vírgula</strong> (ou outra linha) faz uma nota depois da outra.</p>
+                    </article>
+
+                    <article class="tut" id="tut-piano">
+                        <h3>13. Tocar piano: as duas mãos e os dedos</h3>
+                        <h4>Conceito</h4>
+                        <p>No piano, a <strong>mão direita (MD)</strong> costuma tocar a melodia, na clave de Sol, e a <strong>mão esquerda (ME)</strong> o acompanhamento, na clave de Fá. Os dedos são numerados de <strong>1 a 5</strong> nas duas mãos: <strong>1 = polegar, 2 = indicador, 3 = médio, 4 = anelar, 5 = mindinho</strong>.</p>
+                        <h4>Explicação</h4>
+                        <p>Na <strong>posição de Dó</strong>, a mão direita fica com o polegar no Dó central e um dedo em cada tecla até o Sol (1-2-3-4-5 = Dó-Ré-Mi-Fá-Sol). A mão esquerda fica com o mindinho no Dó de baixo (5-4-3-2-1 = Dó-Ré-Mi-Fá-Sol). O número do dedo, escrito em cima da nota, é o <strong>dedilhado</strong>.</p>
+                        <p><strong>Postura ao piano:</strong></p>
+                        <ul>
+                            <li>sente-se no <strong>meio</strong> do banco, de frente para o Dó central, com as costas retas e os pés no chão;</li>
+                            <li>dedos <strong>arredondados</strong>, como se segurassem uma bolinha, e <strong>unhas cortadas</strong>;</li>
+                            <li>só os <strong>dedos</strong> articulam: pulso solto e na altura do teclado, sem gesticular com braços e ombros;</li>
+                            <li>olhe a <strong>música</strong> (a partitura), não as mãos, e <strong>conte os tempos</strong>;</li>
+                            <li>estude cada mão separada e devagar, depois junte.</li>
+                        </ul>
+                        <p><strong>Um pouco de história:</strong> o piano foi inventado na Itália por <strong>Bartolomeo Cristofori</strong>, por volta de 1700. Ele o chamou de <em>gravicembalo col piano e forte</em>, “cravo com o fraco e o forte”, porque, diferente do cravo, o som sai mais fraco ou mais forte conforme a força do toque. Daí veio o nome <em>pianoforte</em>, e depois só <em>piano</em>.</p>
+                        <p>A <strong>dinâmica</strong> é a força do som: <em>p</em> (piano, fraco), <em>mf</em> (meio forte), <em>f</em> (forte), crescendo (cada vez mais forte). O <strong>pedal</strong> de sustentação deixa as notas soando depois de soltar as teclas.</p>
+                        <h4>Exemplo</h4>
+                        <figure class="mus-ex" data-notas="4C/4 4D/4 4E/4 4F/4 | 4G/1 ||" data-dedos="1 2 3 4 5" data-cor="1" data-nomes="1" data-legenda="Mão direita na posição de Dó: cada dedo numa tecla."></figure>
+                        <figure class="mus-ex" data-clave="piano" data-compasso="4/4" data-notas="4E/4 4F/4 4G/2 | 4G/4 4F/4 4E/4 4D/4 | 4C/1 ||" data-me="3C+3G/2 2G/2 | 3C+3G/2 2G/2 | 3C+3E+3G/1 ||" data-legenda="As duas mãos juntas: melodia na clave de Sol, acompanhamento na de Fá."></figure>
+                        <h4>No Siga o Dino</h4>
+                        <p>Escreva <code>MD:</code> e <code>ME:</code> antes das notas de cada mão; as duas tocam juntas. <code>MD2:</code> e <code>ME2:</code> são uma segunda voz na mesma mão. Dedilhado: <code>@</code> e o dedo depois da nota — <code>4E[n1/4]@3;</code>. Em <strong>Mão</strong>, toque ou pratique só a direita, só a esquerda ou as duas. A <strong>Expressão</strong> “Pedal e dinâmica” toca a melodia mais forte que o acompanhamento e usa o pedal.</p>
+                    </article>
+
+                    <article class="tut" id="tut-violao">
+                        <h3>14. Violão</h3>
+                        <h4>Conceito</h4>
+                        <p>O violão tem <strong>6 cordas</strong>. Na <strong>mão</strong> (a cabeça) ficam as <strong>tarraxas</strong>, que afinam as cordas; o <strong>braço</strong> é dividido em <strong>casas</strong> pelos <strong>trastes</strong> (as barrinhas de metal); no <strong>corpo</strong> (a caixa de ressonância) ficam a <strong>boca</strong> e o <strong>cavalete</strong>, onde as cordas são presas.</p>
+                        <h4>Explicação</h4>
+                        <p>As cordas são contadas <strong>de baixo para cima</strong> quando você segura o violão: a <strong>1ª</strong> é a mais fina (aguda) e a <strong>6ª</strong> a mais grossa (grave). A afinação padrão, da 6ª à 1ª, é <strong>Mi – Lá – Ré – Sol – Si – Mi</strong> (E A D G B E). Cada casa sobe a nota meio tom.</p>
+                        <ul>
+                            <li><strong>Mão esquerda</strong> (aperta as cordas): <strong>1</strong> = indicador, <strong>2</strong> = médio, <strong>3</strong> = anelar, <strong>4</strong> = mínimo. O polegar fica atrás do braço.</li>
+                            <li><strong>Mão direita</strong> (toca as cordas): <strong>P</strong> = polegar, <strong>I</strong> = indicador, <strong>M</strong> = médio, <strong>A</strong> = anelar. Normalmente o P toca as cordas graves (6ª, 5ª, 4ª) e I, M, A tocam a 3ª, 2ª e 1ª.</li>
+                            <li><strong>Pestana</strong>: o dedo 1 deitado aperta várias cordas na mesma casa, como no acorde de Fá (F).</li>
+                        </ul>
+                        <p>No <strong>diagrama do acorde</strong> o braço está em pé: as linhas em pé são as cordas (6ª à esquerda, 1ª à direita) e as deitadas são os trastes. A bolinha mostra onde apertar e o número diz o dedo; ○ em cima = corda solta (tocada sem apertar) e × = corda que não se toca.</p>
+                        <p>A <strong>tablatura</strong> é outra forma de escrever para violão: 6 linhas, uma para cada corda (a de cima é a 1ª, a mais fina), e o número na linha diz <strong>em que casa</strong> apertar (0 = corda solta).</p>
+                        <h4>Exemplo</h4>
+                        <p>Toque num acorde para ouvir:</p>
+                        <div class="mus-acordes">
+                            <span class="mus-acorde" data-nome="C" data-casas="x32010" data-dedos="x32-1-"></span>
+                            <span class="mus-acorde" data-nome="D" data-casas="xx0232" data-dedos="xx-132"></span>
+                            <span class="mus-acorde" data-nome="E" data-casas="022100" data-dedos="-231--"></span>
+                            <span class="mus-acorde" data-nome="F" data-casas="133211" data-dedos="134211" data-pestana="1"></span>
+                            <span class="mus-acorde" data-nome="G" data-casas="320003" data-dedos="21---3"></span>
+                            <span class="mus-acorde" data-nome="A" data-casas="x02220" data-dedos="x-123-"></span>
+                            <span class="mus-acorde" data-nome="Am" data-casas="x02210" data-dedos="x-231-"></span>
+                            <span class="mus-acorde" data-nome="Dm" data-casas="xx0231" data-dedos="xx-231"></span>
+                            <span class="mus-acorde" data-nome="Em" data-casas="022000" data-dedos="-23---"></span>
+                            <span class="mus-acorde" data-nome="G7" data-casas="320001" data-dedos="32---1"></span>
+                            <span class="mus-acorde" data-nome="C7" data-casas="x32310" data-dedos="x3241-"></span>
+                        </div>
+                        <p>A escala de Dó maior em tablatura:</p>
+                        <pre class="tut-code">e|-----------------------------|
+B|----------------------0--1---|
+G|----------------0--2---------|
+D|-------0--2--3---------------|
+A|--3--------------------------|
+E|-----------------------------|
+   Dó Ré Mi Fá Sol Lá Si Dó</pre>
+                        <h4>No Siga o Dino</h4>
+                        <p>Escolha o <strong>Som</strong> “Violão (nylon)” para ouvir as músicas nele. Para escrever um acorde de violão, junte as notas com vírgula, da mais grave para a mais aguda: o C (x32010) é <code>3C[n1], 3E[n1], 3G[n1], 4C[n1], 4E[n1];</code>.</p>
+                    </article>
+
+                    <article class="tut" id="tut-flauta">
+                        <h3>15. Flauta doce</h3>
+                        <h4>Conceito</h4>
+                        <p>A <strong>flauta doce</strong> soprano é um ótimo primeiro instrumento: basta soprar de leve e tapar os furos. Tem <strong>7 furos na frente</strong> e <strong>1 atrás</strong>, para o polegar.</p>
+                        <h4>Explicação</h4>
+                        <p>A <strong>mão esquerda</strong> fica em cima: o polegar tapa o furo de trás (0) e o indicador, o médio e o anelar tapam os furos 1, 2 e 3. A <strong>mão direita</strong> fica embaixo e tapa os furos 4 a 7 (indicador, médio, anelar e mínimo). Tape os furos com a <strong>polpa</strong> do dedo, sem deixar escapar ar, e sopre fraquinho, dizendo “tu”. Quanto <strong>mais furos tapados</strong>, mais <strong>grave</strong> a nota.</p>
+                        <p>Abaixo, o dedilhado <strong>germânico</strong> (o mais comum nas escolas). Furo preenchido = tapado. Toque numa flauta para ouvir a nota:</p>
+                        <h4>Exemplo</h4>
+                        <div class="mus-flautas">
+                            <span class="mus-flauta" data-nome="Dó" data-furos="01234567" data-midi="72"></span>
+                            <span class="mus-flauta" data-nome="Ré" data-furos="0123456" data-midi="74"></span>
+                            <span class="mus-flauta" data-nome="Mi" data-furos="012345" data-midi="76"></span>
+                            <span class="mus-flauta" data-nome="Fá" data-furos="01234" data-midi="77"></span>
+                            <span class="mus-flauta" data-nome="Sol" data-furos="0123" data-midi="79"></span>
+                            <span class="mus-flauta" data-nome="Lá" data-furos="012" data-midi="81"></span>
+                            <span class="mus-flauta" data-nome="Si" data-furos="01" data-midi="83"></span>
+                            <span class="mus-flauta" data-nome="Dó agudo" data-furos="02" data-midi="84"></span>
+                        </div>
+                        <p>A flauta doce soprano soa uma oitava acima do que está escrito: a música é escrita na clave de Sol a partir do Dó central, como no piano.</p>
+                        <h4>No Siga o Dino</h4>
+                        <p>Escolha o <strong>Som</strong> “Flauta (orquestra)”, o mais parecido. Músicas simples, que ficam entre o Dó central e o Dó de cima (como o Alecrim, no próximo capítulo), dão para tocar na flauta doce: siga a pauta e use os dedilhados acima.</p>
+                    </article>
+
+                    <article class="tut" id="tut-alecrim">
+                        <h3>16. Música para tocar: Alecrim</h3>
+                        <h4>Conceito</h4>
+                        <p><strong>Alecrim</strong> é uma cantiga popular tradicional, cantada em Portugal e no Brasil. Está em <strong>2/4</strong> (binário: <strong>UM</strong>-dois) e usa só as notas de Dó a Lá: dá para tocar no piano, na flauta doce e cantar junto.</p>
+                        <h4>Explicação</h4>
+                        <p>A música tem duas partes. A <strong>parte A</strong> começa com uma semínima pontuada e uma colcheia. A <strong>parte B</strong> começa com uma <strong>pausa de colcheia</strong> e sobe até o Dó agudo. Conte “um-e-dois-e” para encaixar as colcheias.</p>
+                        <h4>Exemplo</h4>
+                        <figure class="mus-ex" data-compasso="2/4" data-bpm="88" data-cor="1" data-notas="4G/4. 4F/8 | 4E/4 4E/8 4D/8 | 4E/4 4G/4 | 4F/8 4F/8 4F/8 4E/8 | 4F/4 4G/4 | 4F/8 4F/8 4F/8 4E/8 | 4F/4 4G/4 | 4E/4 4E/4 ||" data-legenda="Alecrim, parte A."></figure>
+                        <figure class="mus-ex" data-compasso="2/4" data-bpm="88" data-cor="1" data-notas="r/8 5C/8 5C/8 5C/8 | 4A/4 4A/8 4A/8 | 4B/4 4A/4 | 4G/4 4G/8 4G/8 | 4A/4 4G/4 | 4F/8 4F/8 4F/8 4A/8 | 4G/4 4F/4 | 4E/2 ||" data-legenda="Alecrim, parte B."></figure>
+                        <h4>No Siga o Dino</h4>
+                        <p>Copie para o editor de <strong>Executar música</strong>:</p>
+                        <pre class="tut-code">Música: Alecrim (tradicional)
+Compasso: 2/4
+semínima = 88
+// Parte A
+4G[n1/4.]; 4F[n1/8]; 4E[n1/4]; 4E[n1/8]; 4D[n1/8];
+4E[n1/4]; 4G[n1/4]; 4F[n1/8]; 4F[n1/8]; 4F[n1/8]; 4E[n1/8];
+4F[n1/4]; 4G[n1/4]; 4F[n1/8]; 4F[n1/8]; 4F[n1/8]; 4E[n1/8];
+4F[n1/4]; 4G[n1/4]; 4E[n1/4]; 4E[n1/4];
+// Parte B
+[p1/8]; 5C[n1/8]; 5C[n1/8]; 5C[n1/8]; 4A[n1/4]; 4A[n1/8]; 4A[n1/8];
+4B[n1/4]; 4A[n1/4]; 4G[n1/4]; 4G[n1/8]; 4G[n1/8];
+4A[n1/4]; 4G[n1/4]; 4F[n1/8]; 4F[n1/8]; 4F[n1/8]; 4A[n1/8];
+4G[n1/4]; 4F[n1/4]; 4E[n1/2]:Fim</pre>
+                    </article>
+
+                    <article class="tut" id="tut-codigo">
+                        <h3>17. Escrever uma música no Siga o Dino</h3>
+                        <h4>Conceito</h4>
+                        <p>Em <strong>Jogo → Executar música (notas)</strong> há um editor de texto onde cada nota é escrita como <strong>oitava + letra + figura</strong>. O jogo toca, desenha a partitura e deixa praticar.</p>
+                        <h4>Resumo do código</h4>
+                        <table class="tut-table">
+                            <thead><tr><th>Escreva</th><th>Quer dizer</th></tr></thead>
+                            <tbody>
+                                <tr><td><code>4E[n1/4];</code></td><td>Mi da oitava 4, semínima</td></tr>
+                                <tr><td><code>;</code> &nbsp;/&nbsp; <code>,</code></td><td>uma nota depois da outra &nbsp;/&nbsp; notas juntas (acorde)</td></tr>
+                                <tr><td><code>[p1/4];</code></td><td>pausa de semínima</td></tr>
+                                <tr><td><code>4F#</code> <code>4Bb</code> <code>4F=</code></td><td>sustenido, bemol, bequadro</td></tr>
+                                <tr><td><code>[n1/4.]</code> &nbsp; <code>~</code></td><td>ponto de aumento &nbsp; ligadura</td></tr>
+                                <tr><td><code>{3 … }</code></td><td>tercina</td></tr>
+                                <tr><td><code>@3</code></td><td>dedilhado (dedo 3)</td></tr>
+                                <tr><td><code>Música:</code> <code>Compasso: 4/4</code> <code>Tom: Ré maior</code> <code>semínima = 100</code></td><td>nome, fórmula de compasso, armadura e andamento</td></tr>
+                                <tr><td><code>MD:</code> <code>ME:</code></td><td>mão direita e mão esquerda</td></tr>
+                                <tr><td><code>:Fim</code></td><td>barra final</td></tr>
+                                <tr><td><code>//</code></td><td>comentário (o jogo ignora)</td></tr>
+                            </tbody>
+                        </table>
+                        <h4>Exemplo: Ode à Alegria (Beethoven)</h4>
+                        <pre class="tut-code">Música: Ode à Alegria
+Compasso: 4/4
+semínima = 100
+Compasso 1:
+MD: 4E[n1/4]; 4E[n1/4]; 4F[n1/4]; 4G[n1/4];
+    4G[n1/4]; 4F[n1/4]; 4E[n1/4]; 4D[n1/4];
+    4C[n1/4]; 4C[n1/4]; 4D[n1/4]; 4E[n1/4];
+    4E[n1/4.]; 4D[n1/8]; 4D[n1/2]:Fim
+ME: 3C[n1], 3G[n1]; 3G[n1], 3B[n1];
+    3C[n1], 3G[n1]; 3G[n1/2], 3B[n1/2]; 3G[n1/2]:Fim</pre>
+                        <figure class="mus-ex" data-clave="piano" data-compasso="4/4" data-bpm="100" data-notas="4E/4 4E/4 4F/4 4G/4 | 4G/4 4F/4 4E/4 4D/4 | 4C/4 4C/4 4D/4 4E/4 | 4E/4. 4D/8 4D/2 ||" data-me="3C+3G/1 | 3G+3B/1 | 3C+3G/1 | 3G+3B/2 3G/2 ||" data-legenda="O mesmo trecho, como o Siga o Dino desenha na pauta dupla."></figure>
+                        <h4>No Siga o Dino</h4>
+                        <p>Copie o texto acima para o editor e toque em <strong>▶ Tocar</strong>. Use <strong>Salvar</strong> para guardar em .txt e <strong>📄 PDF</strong> para imprimir a partitura. A lista <strong>Música</strong> traz músicas prontas, da mais fácil (⭐) à mais difícil (⭐⭐⭐), que servem de modelo. A <strong>❓ Ajuda</strong> do editor explica todos os detalhes.</p>
+                    </article>
+
+                    <article class="tut" id="tut-estudar">
+                        <h3>18. Como estudar com o Siga o Dino</h3>
+                        <h4>Um caminho, passo a passo</h4>
+                        <ol class="tut-steps">
+                            <li><strong>Ouvido e memória</strong>: jogue o <strong>Siga a sequência</strong> no disco de 4 cores e depois no <strong>Teclado (7 notas)</strong>, com nome e cor no pentagrama.</li>
+                            <li><strong>Leitura</strong>: troque o Pentagrama para <strong>Só cor</strong> e depois <strong>Só preto (desafio)</strong>: agora é ler a nota pela posição na pauta.</li>
+                            <li><strong>Teclas pretas</strong>: use o <strong>Teclado (12 notas ♯/♭)</strong>.</li>
+                            <li><strong>Tocar livre</strong>: invente melodias; escolha um <strong>Compasso</strong> e veja as figuras e as barras aparecerem.</li>
+                            <li><strong>Executar música</strong>: abra uma música ⭐ da lista, ouça com <strong>▶ Tocar</strong> e acompanhe a pauta.</li>
+                            <li><strong>🎹 Praticar</strong>: a música espera você tocar a tecla certa. Comece com <strong>uma mão</strong>, <strong>Velocidade 50%</strong> e um <strong>trecho marcado</strong>; depois junte as mãos e aumente a velocidade.</li>
+                            <li><strong>Escrever</strong>: copie uma música simples de um livro ou partitura para o editor. Se possível, use um teclado de verdade ligado por <strong>MIDI</strong>.</li>
+                        </ol>
+                        <p>Pouco tempo todo dia rende mais do que muito tempo de vez em quando. Errou? Volte devagar no trecho difícil: a velocidade vem depois.</p>
+                    </article>
+
+                    <article class="tut" id="tut-exercicios">
+                        <h3>Exercícios resolvidos</h3>
+                        <details><summary>1. Quantas semínimas cabem numa semibreve? E quantas colcheias numa mínima?</summary>
+                            <p>Cada figura vale metade da anterior: semibreve = 2 mínimas = <strong>4 semínimas</strong>. Mínima = 2 semínimas = <strong>4 colcheias</strong>.</p></details>
+                        <details><summary>2. Num compasso 3/4 já há uma mínima. O que falta para completar?</summary>
+                            <p>3/4 tem 3 tempos de semínima. A mínima vale 2, então falta <strong>1 semínima</strong> (ou 2 colcheias, ou uma pausa de semínima).</p></details>
+                        <details><summary>3. Quanto vale uma semínima pontuada? E uma mínima pontuada?</summary>
+                            <p>O ponto soma metade: semínima pontuada = 1 + ½ = <strong>1½ tempo</strong>; mínima pontuada = 2 + 1 = <strong>3 tempos</strong> (enche sozinha um compasso 3/4).</p></details>
+                        <details><summary>4. Que nota fica na 2ª linha da clave de Sol? E na 4ª linha da clave de Fá?</summary>
+                            <p>É justamente onde cada clave “aponta”: <strong>Sol</strong> (<code>4G</code>) na clave de Sol e <strong>Fá</strong> (<code>3F</code>) na clave de Fá.</p></details>
+                        <details><summary>5. Escreva no Siga o Dino: Dó, Ré e Mi do Dó central, as duas primeiras semínimas e a última mínima.</summary>
+                            <p><code>4C[n1/4]; 4D[n1/4]; 4E[n1/2];</code></p></details>
+                        <details><summary>6. Quantos sustenidos tem a escala de Ré maior? Quais?</summary>
+                            <p>Seguindo T-T-S-T-T-T-S a partir do Ré: Ré, Mi, <strong>Fá♯</strong>, Sol, Lá, Si, <strong>Dó♯</strong>, Ré. São <strong>2 sustenidos</strong> (Fá♯ e Dó♯), os dois primeiros da ordem Fá-Dó-Sol-Ré-Lá-Mi-Si.</p>
+                            <figure class="mus-ex" data-tom="2" data-notas="4D/4 4E/4 4F/4 4G/4 4A/4 4B/4 5C/4 5D/4 ||" data-rotulos="Ré Mi Fá♯ Sol Lá Si Dó♯ Ré"></figure></details>
+                        <details><summary>7. Monte o acorde de Sol maior e escreva no Siga o Dino.</summary>
+                            <p>Tríade: Sol, a 3ª (Si) e a 5ª (Ré). Sol→Si = 4 semitons (3ª maior), Si→Ré = 3 semitons. <code>4G[n1], 4B[n1], 5D[n1];</code></p>
+                            <figure class="mus-ex" data-notas="4G+4B+5D/1 ||" data-rotulos="G"></figure></details>
+                        <details><summary>8. Qual é a relativa menor de Fá maior?</summary>
+                            <p>Três semitons abaixo de Fá: Fá → Mi → Mi♭ → <strong>Ré</strong>. Ré menor tem a mesma armadura de Fá maior (1 bemol, Si♭).</p></details>
+                        <details><summary>9. Dó♯ e Ré♭ são a mesma tecla? E Mi♯?</summary>
+                            <p>Sim, Dó♯ e Ré♭ são a mesma tecla preta (notas enarmônicas). Mi♯ é a tecla branca do <strong>Fá</strong>, porque entre Mi e Fá não há tecla preta.</p></details>
+                        <details><summary>10. Um compasso 6/8 tem quantas colcheias? E como se conta?</summary>
+                            <p><strong>6 colcheias</strong>, agrupadas de 3 em 3: <strong>UM</strong>-dois-três-<strong>QUA</strong>-tro-cinco. São 2 tempos, cada um de uma semínima pontuada.</p></details>
+                        <details><summary>11. De Dó ao Ré da oitava de cima, que intervalo é? É simples ou composto?</summary>
+                            <p>Passa da oitava, então é <strong>composto</strong>: 8ª + 2ª = <strong>9ª</strong> (Dó, Ré, Mi, Fá, Sol, Lá, Si, Dó, Ré: 9 notas).</p></details>
+                        <details><summary>12. Em Sol maior, qual nota é a dominante (V grau)? E a sensível?</summary>
+                            <p>Sol maior: Sol (I), Lá (II), Si (III), Dó (IV), <strong>Ré (V, dominante)</strong>, Mi (VI), <strong>Fá♯ (VII, sensível)</strong>, meio tom abaixo do Sol.</p></details>
+                        <details><summary>13. Na flauta doce, quais furos se tapam para tocar o Sol?</summary>
+                            <p>O de trás (polegar) e os três primeiros da frente: <strong>0, 1, 2 e 3</strong>, só a mão esquerda.</p></details>
+                        <details><summary>14. Quais as três notas do acorde de Ré menor (Dm)? E o que muda no Ré maior?</summary>
+                            <p>Dm = <strong>Ré, Fá, Lá</strong>. No Ré maior a 3ª sobe meio tom: <strong>Ré, Fá♯, Lá</strong>.</p></details>
+                    </article>
+
+                    <p class="tut-credito">Parte deste tutorial (música e som, partes da nota, regência, graus, tonalidades, violão e flauta doce) foi baseada na <strong>Apostila Musical Infantil</strong>, formatação de Antonino Costa da Silva, a partir de <em>Teoria Musical Infantil, Volume 1</em>.</p>
+                </div>
             </section>
 
             <section class="page about" id="page-sobre" hidden>
@@ -272,8 +807,9 @@
         <button class="btn-primary" id="btn-update" type="button">Atualizar</button>
     </div>
 
-    <script src="hub/icons.js?v=1.123"></script>
-    <script src="hub/games.js?v=1.123"></script>
-    <script src="hub/hub.js?v=1.123"></script>
+    <script src="hub/icons.js?v=1.124"></script>
+    <script src="hub/games.js?v=1.124"></script>
+    <script src="hub/tutorial-musica.js?v=1.124"></script>
+    <script src="hub/hub.js?v=1.124"></script>
 </body>
 </html>

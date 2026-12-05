@@ -17,7 +17,9 @@
     const VALID = {};
     for (const len of [4, 5, 6]) {
         LISTS[len] = (window.PALAVRAS[len] || []).filter((w) => norm(w).length === len);
-        VALID[len] = new Set(LISTS[len].map(norm));
+        // Tentativas aceitas: o dicionário (validas.js) e as próprias respostas.
+        const extra = ((window.PALAVRAS_VALIDAS || {})[len] || "").split(" ").filter(Boolean).map(norm);
+        VALID[len] = new Set([...LISTS[len].map(norm), ...extra]);
     }
 
     // =================================================================
@@ -73,11 +75,11 @@
     // =================================================================
     const ui = {
         grid: $("grid"), keyboard: $("keyboard"), message: $("message"), status: $("status"),
-        mode: $("mode"), len: $("len"), hard: $("hard"), strict: $("strict"), cores: $("cores"),
+        mode: $("mode"), len: $("len"), hard: $("hard"), aceitas: $("aceitas"), cores: $("cores"),
         newBtn: $("btn-new"), hint: $("btn-hint"), hintLeft: $("hint-left"), share: $("btn-share"), sound: $("btn-sound"),
         stats: $("stats"), dist: $("dist"), statsTitle: $("stats-title"),
     };
-    const prefs = Object.assign({ mode: "dia", len: "5", hard: "0", strict: "0", cores: "normal" }, storage.get(KEYS.prefs) || {});
+    const prefs = Object.assign({ mode: "dia", len: "5", hard: "0", aceitas: "existentes", cores: "normal" }, storage.get(KEYS.prefs) || {});
     const stats = storage.get(KEYS.stats) || {};
     const saves = storage.get(KEYS.save) || {};
     let g = null;
@@ -213,7 +215,7 @@
         const guess = g.cur.join("");
         const bad = (msg) => { setMessage(msg, true); audio.bad(); const row = rowEl(g.guesses.length); row.classList.remove("tremer"); void row.offsetWidth; row.classList.add("tremer"); };
         if (guess.length < g.len || g.cur.some((c) => !c)) return bad(`Faltam letras: a palavra tem ${g.len}.`);
-        if (prefs.strict === "1" && !VALID[g.len].has(guess)) return bad("Essa palavra não está na lista do jogo.");
+        if (prefs.aceitas !== "qualquer" && !VALID[g.len].has(guess)) return bad("Essa palavra não está no dicionário do jogo.");
         if (prefs.hard === "1") { const p = hardProblem(guess); if (p) return bad(`Modo difícil: ${p}`); }
         const res = evaluate(guess, g.key);
         const r = g.guesses.length;
@@ -381,7 +383,7 @@
     bind(ui.mode, "mode", () => startGame());
     bind(ui.len, "len", () => startGame());
     bind(ui.hard, "hard", () => renderPanel());
-    bind(ui.strict, "strict", () => {});
+    bind(ui.aceitas, "aceitas", () => {});
     bind(ui.cores, "cores", () => { document.body.dataset.cores = prefs.cores; });
     document.body.dataset.cores = prefs.cores;
     updateSound();

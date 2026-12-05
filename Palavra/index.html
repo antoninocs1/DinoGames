@@ -6,8 +6,8 @@
     <meta name="theme-color" content="#10201c">
     <title>Palavra do Dino</title>
     <link rel="icon" type="image/svg+xml" href="../assets/dino.svg">
-    <link rel="stylesheet" href="../assets/combobox.css?v=1.123">
-    <link rel="stylesheet" href="style.css?v=1.123">
+    <link rel="stylesheet" href="../assets/combobox.css?v=1.124">
+    <link rel="stylesheet" href="style.css?v=1.124">
 </head>
 <body data-cores="normal">
     <main class="app">
@@ -63,9 +63,9 @@
                 </label>
                 <label class="field">
                     <span>Palavras aceitas</span>
-                    <select id="strict" aria-label="Quais tentativas são aceitas">
-                        <option value="0">Qualquer palavra</option>
-                        <option value="1">Só da lista do jogo</option>
+                    <select id="aceitas" aria-label="Quais tentativas são aceitas">
+                        <option value="existentes">Só palavras que existem</option>
+                        <option value="qualquer">Qualquer sequência de letras</option>
                     </select>
                 </label>
                 <label class="field">
@@ -93,6 +93,7 @@
                         <li>Digite uma palavra e toque em <strong>ENTER</strong>. Os acentos e o Ç não contam: é só digitar as letras.</li>
                         <li>Toque num quadradinho para escrever nele (dá para corrigir qualquer letra).</li>
                         <li><strong>Palavra do dia:</strong> a mesma para todos, uma por dia para cada tamanho. <strong>Treino:</strong> quantas quiser, com dica.</li>
+                        <li><strong>Palavras aceitas:</strong> só valem palavras que existem em português (com plurais e verbos conjugados). Para treinar livre, escolha <strong>Qualquer sequência de letras</strong>.</li>
                         <li><strong>Difícil:</strong> as letras já descobertas precisam ser usadas nas próximas tentativas.</li>
                     </ul>
                 </details>
@@ -101,8 +102,9 @@
     </main>
     <div class="confetti" id="confetti" aria-hidden="true"></div>
 
-    <script src="../assets/combobox.js?v=1.123"></script>
-    <script src="palavras.js?v=1.123"></script>
-    <script src="game.js?v=1.123"></script>
+    <script src="../assets/combobox.js?v=1.124"></script>
+    <script src="palavras.js?v=1.124"></script>
+    <script src="validas.js?v=1.124"></script>
+    <script src="game.js?v=1.124"></script>
 </body>
 </html>
