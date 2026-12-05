@@ -592,6 +592,325 @@
     // Início: desenha quando a página do tutorial aparece pela 1ª vez
     // ---------------------------------------------------------------
     // ---------------------------------------------------------------
+    // Desenhos explicativos (pauta vazia, claves, linhas suplementares, as mãos e a
+    // postura no piano, o braço do violão e a afinação):
+    //   <figure class="mus-desenho" data-desenho="clave-sol" data-legenda="…"></figure>
+    // Toque numa nota, tecla ou casa do desenho para ouvir.
+    // ---------------------------------------------------------------
+    const PAPER = "#fffdf7";
+    const t_ = (x, y, s, cls = "dz-t", anchor = "middle") => `<text x="${f(x)}" y="${f(y)}" class="${cls}" text-anchor="${anchor}">${s}</text>`;
+    const staffLines = (x1, x2, top, hl = 0) => [0, 1, 2, 3, 4].map((k) =>
+        `<line x1="${f(x1)}" x2="${f(x2)}" y1="${top + 40 - k * SP}" y2="${top + 40 - k * SP}" class="${hl === k + 1 ? "dz-hl" : "mus-line"}"/>`).join("");
+    /** Semibreve (com as linhas suplementares que precisar) que toca ao ser tocada. */
+    const wholeNote = (x, d, st, midi, color = INK) => {
+        const y = st.y(d);
+        let led = "";
+        for (let l = st.low - 2; l >= d; l -= 2) led += `<line x1="${f(x - 10)}" x2="${f(x + 10)}" y1="${f(st.y(l))}" y2="${f(st.y(l))}" class="mus-line"/>`;
+        for (let l = st.high + 2; l <= d; l += 2) led += `<line x1="${f(x - 10)}" x2="${f(x + 10)}" y1="${f(st.y(l))}" y2="${f(st.y(l))}" class="mus-line"/>`;
+        return `${led}<g class="mus-n dz-toca" data-midi="${midi}"><ellipse cx="${f(x)}" cy="${f(y)}" rx="6.4" ry="4.5" fill="${color}" transform="rotate(-20 ${f(x)} ${f(y)})"/>
+            <ellipse cx="${f(x)}" cy="${f(y)}" rx="3.4" ry="2.2" fill="${PAPER}" transform="rotate(55 ${f(x)} ${f(y)})"/></g>`;
+    };
+    const midiOfD = (d, acc = 0) => 12 * (Math.floor(d / 7) + 1) + SEMI[d % 7] + acc;
+    /** Clave de Dó (o desenho), com a ponta na linha `line` (3 = clave de Dó na 3ª linha). */
+    const cClef = (x, top, line = 3) => {
+        const mid = top + 40 - (line - 1) * SP, a = top, b = top + 40;
+        const lobe = (s) => `M${x + 10} ${mid} L${x + 13} ${mid + s * 3} C${x + 17} ${mid + s * 9} ${x + 25} ${mid + s * 9} ${x + 25} ${mid + s * 15}` +
+            ` C${x + 25} ${(s < 0 ? a : b) + s * -2} ${x + 16} ${(s < 0 ? a : b) + s * 1} ${x + 14} ${(s < 0 ? a + 5 : b - 5)}`;
+        return `<g class="mus-clef"><rect x="${x}" y="${a}" width="4" height="40" fill="currentColor"/><line x1="${x + 7}" x2="${x + 7}" y1="${a}" y2="${b}" stroke="currentColor" stroke-width="1.4"/>
+            <path d="${lobe(-1)}"/><path d="${lobe(1)}"/></g>`;
+    };
+    const arrow = (x1, y1, x2, y2, cls = "dz-seta") => {
+        const ang = Math.atan2(y2 - y1, x2 - x1), h = 7;
+        const p = (da) => `${f(x2 - h * Math.cos(ang + da))},${f(y2 - h * Math.sin(ang + da))}`;
+        return `<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" class="${cls}"/><polygon points="${f(x2)},${f(y2)} ${p(0.45)} ${p(-0.45)}" class="${cls}-ponta"/>`;
+    };
+    /** Teclado de dA a dB (d = oitava*7 + letra), teclas de largura W, a partir de (x0, y0). */
+    const keysSvg = (x0, y0, dA, dB, W, H, { names = false, mark = null, blackLabel = null } = {}) => {
+        let whites = "", blacks = "";
+        for (let d = dA; d <= dB; d++) {
+            const x = x0 + (d - dA) * W, li = d % 7, midi = midiOfD(d);
+            const mk = mark?.(d) ? " marcada" : "";
+            whites += `<g class="tecla branca${mk}" data-midi="${midi}"><rect x="${f(x)}" y="${y0}" width="${W}" height="${H}" rx="2"/>
+                ${names ? `<rect x="${f(x + 2)}" y="${y0 + H - 15}" width="${W - 4}" height="12" rx="3" fill="${COLORS[li]}" class="faixa"/><text x="${f(x + W / 2)}" y="${y0 + H - 6}">${NAMES[li]}</text>` : ""}
+                ${midi === 60 ? `<circle cx="${f(x + W / 2)}" cy="${y0 + H - (names ? 24 : 9)}" r="2.6" class="central"/>` : ""}</g>`;
+            if (li !== 2 && li !== 6 && d < dB) {
+                const bw = W * 0.62, bx = x + W - bw / 2;
+                blacks += `<g class="tecla preta" data-midi="${midi + 1}"><rect x="${f(bx)}" y="${y0}" width="${f(bw)}" height="${f(H * 0.62)}" rx="1.5"/>
+                    ${blackLabel ? `<text x="${f(bx + bw / 2)}" y="${f(y0 + H * 0.62 - 6)}" class="dz-preta">${blackLabel(li)}</text>` : ""}</g>`;
+            }
+        }
+        return `<g class="mus-kb">${whites}${blacks}</g>`;
+    };
+    const OPEN_HI = [64, 59, 55, 50, 45, 40];  // cordas soltas da 1ª (Mi agudo) à 6ª (Mi grave)
+    const PC_NAMES = ["C", "C♯/D♭", "D", "D♯/E♭", "E", "F", "F♯/G♭", "G", "G♯/A♭", "A", "A♯/B♭", "B"];
+    const PC_LI = [0, -1, 1, -1, 2, 3, -1, 4, -1, 5, -1, 6];
+    const PT_NAMES = ["Dó", "Dó♯", "Ré", "Ré♯", "Mi", "Fá", "Fá♯", "Sol", "Sol♯", "Lá", "Lá♯", "Si"];
+    /** Braço do violão (cordas deitadas, a 1ª em cima), da corda solta até a casa `frets`. */
+    const neckSvg = (L, Y0, FW, RH, frets, inlays = true) => {
+        const right = L + frets * FW;
+        let s = `<rect x="${L}" y="${Y0}" width="${frets * FW}" height="${6 * RH}" rx="3" class="dz-madeira"/>`;
+        if (inlays) [3, 5, 7, 9, 12].filter((k) => k <= frets).forEach((k) => {
+            const cx = L + (k - 0.5) * FW;
+            s += k === 12 ? `<circle cx="${cx}" cy="${Y0 + 2 * RH}" r="4" class="dz-marca"/><circle cx="${cx}" cy="${Y0 + 4 * RH}" r="4" class="dz-marca"/>`
+                : `<circle cx="${cx}" cy="${Y0 + 3 * RH}" r="4" class="dz-marca"/>`;
+        });
+        for (let k = 1; k <= frets; k++) s += `<line x1="${L + k * FW}" x2="${L + k * FW}" y1="${Y0}" y2="${Y0 + 6 * RH}" class="dz-traste"/>`;
+        s += `<line x1="${L}" x2="${L}" y1="${Y0 - 1}" y2="${Y0 + 6 * RH + 1}" class="dz-pestana"/>`;
+        for (let c = 0; c < 6; c++) {
+            const y = Y0 + RH / 2 + c * RH;
+            s += `<line x1="${L - FW * 0.9}" x2="${right}" y1="${y}" y2="${y}" class="dz-corda" stroke-width="${f(0.8 + c * 0.38)}"/>`;
+        }
+        return s;
+    };
+
+    const DRAWINGS = {
+        // Pauta vazia: as 5 linhas e os 4 espaços, contados de baixo para cima.
+        "pauta-vazia"() {
+            const T = 24, x1 = 78, x2 = 250;
+            let s = staffLines(x1, x2, T);
+            for (let k = 1; k <= 5; k++) s += t_(x2 + 6, T + 40 - (k - 1) * SP + 2.5, `${k}ª linha`, "dz-t dz-peq", "start");
+            for (let k = 1; k <= 4; k++) s += t_(x1 - 6, T + 40 - 5 - (k - 1) * SP + 2.5, `${k}º espaço`, "dz-t dz-peq dz-esp", "end");
+            s += arrow(x2 + 52, T + 42, x2 + 52, T - 2);
+            return { w: 316, h: T + 52, s, scale: 1.5 };
+        },
+        "clave-sol"() {
+            const st = staffOf("sol", 26);
+            const s = staffLines(4, 226, 26, 2) + trebleClef(3, 26) + wholeNote(130, 32, st, 67, "#e65100")
+                + t_(150, st.y(32) + 4, "Sol", "dz-t dz-forte", "start") + t_(115, 100, "A clave de Sol “assina” a 2ª linha");
+            return { w: 230, h: 108, s };
+        },
+        "clave-fa"() {
+            const st = staffOf("fa", 26);
+            const s = staffLines(4, 226, 26, 4) + bassClef(4, 26) + wholeNote(130, 24, st, 53, "#e65100")
+                + t_(150, st.y(24) + 4, "Fá", "dz-t dz-forte", "start") + t_(115, 100, "A clave de Fá “assina” a 4ª linha");
+            return { w: 230, h: 108, s };
+        },
+        "clave-do"() {
+            const st = { low: 24, high: 32, y: (d) => 26 + 40 - (d - 24) * (SP / 2) };
+            const s = staffLines(4, 226, 26, 3) + cClef(8, 26, 3) + wholeNote(130, 28, st, 60, "#e65100")
+                + t_(150, st.y(28) + 4, "Dó central", "dz-t dz-forte", "start") + t_(115, 100, "A clave de Dó na 3ª linha (viola de arco)");
+            return { w: 230, h: 108, s };
+        },
+        // Linhas suplementares inferiores (contadas de cima para baixo) e superiores (de baixo para cima).
+        suplementares() {
+            const T = 66, st = staffOf("sol", T);
+            let s = staffLines(4, 416, T) + trebleClef(3, T);
+            [[90, 28, "Dó"], [130, 26, "Lá"], [170, 24, "Fá"]].forEach(([x, d, n]) => { s += wholeNote(x, d, st, midiOfD(d)) + t_(x, T + 96, n); });
+            [[250, 40, "Lá"], [290, 42, "Dó"], [330, 44, "Mi"]].forEach(([x, d, n]) => { s += wholeNote(x, d, st, midiOfD(d)) + t_(x, T - 40, n); });
+            ["1ª", "2ª", "3ª"].forEach((n, i) => {
+                s += t_(186, st.y(28 - 2 * i) + 3.5, n, "dz-t dz-forte", "start");
+                s += t_(346, st.y(40 + 2 * i) + 3.5, n, "dz-t dz-forte", "start");
+            });
+            s += t_(130, T + 112, "inferiores: contadas de cima para baixo") + t_(290, T - 54, "superiores: contadas de baixo para cima");
+            return { w: 420, h: T + 120, s };
+        },
+        // Piano: a clave de Sol (mão direita) sobe para a direita do Dó central; a de Fá
+        // (mão esquerda) desce para a esquerda. As notas ficam em cima da sua tecla.
+        "piano-claves"() {
+            const W = 14, x0 = 44, dA = 14, dB = 42;
+            const xd = (d) => x0 + (d - dA) * W + W / 2;
+            const tr = staffOf("sol", 50), bs = staffOf("fa", 228);
+            const KY = 122, KH = 72;
+            let s = staffLines(xd(28) - 48, x0 + 29 * W + 4, 50) + trebleClef(xd(28) - 46, 50);
+            s += staffLines(2, xd(28) + 12, 228) + bassClef(2, 228);
+            for (let d = 28; d <= 42; d++) s += wholeNote(xd(d), d, tr, midiOfD(d), d === 28 ? "#e65100" : INK);
+            for (let d = 14; d <= 28; d++) s += wholeNote(xd(d), d, bs, midiOfD(d), d === 28 ? "#e65100" : INK);
+            s += `<line x1="${xd(28)}" x2="${xd(28)}" y1="${tr.y(28) + 6}" y2="${bs.y(28) - 6}" class="dz-guia"/>`;
+            s += keysSvg(x0, KY, dA, dB, W, KH, { mark: (d) => d === 28 });
+            s += t_(xd(28), KY + KH + 13, "Dó central", "dz-t dz-forte");
+            s += arrow(xd(28) + 20, 16, xd(42), 16) + t_(xd(35), 10, "mão direita (clave de Sol): para os agudos");
+            s += arrow(xd(28) - 20, 312, xd(14), 312) + t_(xd(21), 326, "mão esquerda (clave de Fá): para os graves");
+            return { w: x0 + 29 * W + 8, h: 332, s };
+        },
+        // As duas mãos na posição de Dó, com os números dos dedos (1 = polegar).
+        "maos-piano"() {
+            const W = 28, x0 = 8, dA = 21, dB = 34, KY = 8, KH = 92;
+            const xd = (d) => x0 + (d - dA) * W + W / 2;
+            const pos = new Set([21, 22, 23, 24, 25, 28, 29, 30, 31, 32]);
+            let s = keysSvg(x0, KY, dA, dB, W, KH, { names: true, mark: (d) => pos.has(d) });
+            const LEN = { 1: 34, 2: 52, 3: 60, 4: 53, 5: 42 };
+            const hand = (ds, fingers, label) => {
+                const tip0 = KY + KH + 10, palmY = tip0 + 58;
+                const xs = ds.map(xd);
+                let h = `<rect x="${f(Math.min(...xs) - 14)}" y="${palmY - 6}" width="${f(Math.max(...xs) - Math.min(...xs) + 28)}" height="58" rx="22" class="dz-pele"/>`;
+                h += `<rect x="${f((Math.min(...xs) + Math.max(...xs)) / 2 - 26)}" y="${palmY + 40}" width="52" height="30" rx="8" class="dz-pele"/>`;
+                ds.forEach((d, i) => {
+                    const fg = fingers[i], len = LEN[fg], x = xd(d), y = tip0 + (60 - len) + (fg === 1 ? 14 : 0);
+                    h += `<g class="dz-toca" data-midi="${midiOfD(d)}"><rect x="${f(x - 9)}" y="${f(y)}" width="18" height="${f(palmY - y + 10)}" rx="9" class="dz-pele"/>
+                        <circle cx="${f(x)}" cy="${f(y + 10)}" r="7.5" class="dz-dedo"/><text x="${f(x)}" y="${f(y + 13.5)}" class="dz-num">${fg}</text></g>`;
+                });
+                return h + t_((Math.min(...xs) + Math.max(...xs)) / 2, palmY + 90, label, "dz-t dz-forte");
+            };
+            s += hand([21, 22, 23, 24, 25], [5, 4, 3, 2, 1], "MÃO ESQUERDA") + hand([28, 29, 30, 31, 32], [1, 2, 3, 4, 5], "MÃO DIREITA");
+            return { w: x0 + (dB - dA + 1) * W + 8, h: KY + KH + 175, s };
+        },
+        // Sustenido sobe meio tom (a tecla da direita); bemol desce (a da esquerda).
+        "acidentes-teclado"() {
+            const W = 30, H = 96, gap = 46;
+            const sharp = ["Dó♯", "Ré♯", "", "Fá♯", "Sol♯", "Lá♯"], flat = ["Ré♭", "Mi♭", "", "Sol♭", "Lá♭", "Si♭"];
+            let s = keysSvg(4, 30, 28, 34, W, H, { names: true, blackLabel: (li) => sharp[li] });
+            s += keysSvg(4 + 7 * W + gap, 30, 28, 34, W, H, { names: true, blackLabel: (li) => flat[li] });
+            [0, 1, 3, 4, 5].forEach((li) => {
+                const x = 4 + (li + 1) * W;
+                s += t_(x, 26, "♯", "dz-acid") + t_(x + 7 * W + gap, 26, "♭", "dz-acid");
+            });
+            s += arrow(30, 8, 190, 8) + t_(110, 4, "", "dz-t");
+            s += arrow(4 + 7 * W + gap + 180, 8, 4 + 7 * W + gap + 20, 8);
+            s += t_(4 + 3.5 * W, 144, "♯ sustenido: sobe ½ tom (a tecla da direita)") + t_(4 + 10.5 * W + gap, 144, "♭ bemol: desce ½ tom (a tecla da esquerda)");
+            return { w: 14 * W + gap + 8, h: 152, s };
+        },
+        // Postura ao piano, de lado.
+        postura() {
+            let s = `<line x1="0" x2="380" y1="242" y2="242" class="dz-chao"/>`;
+            // piano de armário, teclado, estante e pedal
+            s += `<rect x="232" y="56" width="110" height="186" rx="4" class="dz-piano"/><rect x="196" y="136" width="46" height="12" rx="2" class="dz-teclas"/>
+                <rect x="196" y="148" width="46" height="8" class="dz-piano"/><rect x="236" y="72" width="40" height="44" rx="2" class="dz-estante"/>
+                <line x1="242" x2="270" y1="82" y2="82" class="dz-pauta"/><line x1="242" x2="270" y1="90" y2="90" class="dz-pauta"/><line x1="242" x2="270" y1="98" y2="98" class="dz-pauta"/>
+                <rect x="214" y="234" width="18" height="5" rx="2" class="dz-teclas"/>`;
+            // banco
+            s += `<rect x="62" y="166" width="92" height="10" rx="3" class="dz-banco"/><line x1="72" x2="72" y1="176" y2="242" class="dz-banco-perna"/><line x1="144" x2="144" y1="176" y2="242" class="dz-banco-perna"/>`;
+            // pessoa: costas retas, antebraço na altura das teclas, dedos curvos, pés no chão
+            s += `<path d="M108 162 L116 96 M116 98 L140 140 L194 136 M108 162 L168 164 L170 236 L190 238" class="dz-corpo"/>
+                <path d="M193 134 Q204 132 206 140" class="dz-mao"/><circle cx="121" cy="76" r="15" class="dz-cabeca"/>
+                <line x1="132" y1="72" x2="244" y2="92" class="dz-olhar"/>`;
+            // rótulo em (tx, ty) e um risquinho de (lx1, ly1) até a parte do corpo
+            const note = (tx, ty, txt, lx1, ly1, lx2, ly2, anchor = "start") => `<line x1="${lx1}" y1="${ly1}" x2="${lx2}" y2="${ly2}" class="dz-nota-linha"/>` + t_(tx, ty, txt, "dz-t dz-forte", anchor);
+            s += note(8, 124, "costas retas", 70, 121, 109, 130);
+            s += note(150, 112, "antebraço na altura", 168, 116, 168, 136) + t_(150, 124, "do teclado", "dz-t dz-forte", "start");
+            s += note(246, 176, "dedos", 250, 166, 207, 141) + t_(246, 188, "arredondados", "dz-t dz-forte", "start");
+            s += note(8, 230, "pés apoiados no chão", 110, 228, 172, 236);
+            s += t_(150, 62, "olhar na partitura", "dz-t dz-forte", "start");
+            return { w: 380, h: 250, s };
+        },
+        // Violão: as duas mãos vistas de cima (as costas da mão). Esquerda: dedos 1 a 4
+        // (o polegar fica atrás do braço); direita: P, I, M, A (o mínimo não toca).
+        "maos-violao"() {
+            const hand = (x0, fingers, title) => {
+                // fingers: da esquerda para a direita, [comprimento, rótulo, é polegar]
+                let h = "";
+                const palmX = x0 + 14, palmY = 110;
+                h += `<rect x="${palmX}" y="${palmY}" width="${4 * 22 + 2}" height="70" rx="26" class="dz-pele"/>`;
+                h += `<rect x="${palmX + 22}" y="${palmY + 56}" width="48" height="34" rx="8" class="dz-pele"/>`;
+                let x = palmX + 2;
+                fingers.forEach(([len, lab, thumb], i) => {
+                    if (thumb) {
+                        // o polegar sai da lateral da palma (o último da lista, à direita), inclinado para fora
+                        const tx = i > 0 ? palmX + 4 * 22 - 18 : palmX + 2;
+                        const rot = i > 0 ? 38 : -38;
+                        h += `<g transform="rotate(${rot} ${tx + 9} ${palmY + 62})"><rect x="${tx}" y="${palmY + 4}" width="18" height="62" rx="9" class="dz-pele"/>
+                            ${lab ? `<circle cx="${tx + 9}" cy="${palmY + 16}" r="8" class="dz-dedo"/><text x="${tx + 9}" y="${palmY + 19.5}" class="dz-num">${lab}</text>` : ""}</g>`;
+                        return;
+                    }
+                    const y = palmY - len;
+                    h += `<rect x="${x}" y="${y}" width="18" height="${len + 24}" rx="9" class="dz-pele"/>`;
+                    if (lab) h += `<circle cx="${x + 9}" cy="${y + 10}" r="8" class="dz-dedo"/><text x="${x + 9}" y="${y + 13.5}" class="dz-num">${lab}</text>`;
+                    x += 22;
+                });
+                return h + t_(palmX + 45, 222, title, "dz-t dz-forte");
+            };
+            // Mão esquerda (costas): polegar à direita; dedos 4, 3, 2, 1 da esquerda para a direita.
+            let s = hand(10, [[48, "4"], [66, "3"], [74, "2"], [66, "1"], [0, "", true]], "MÃO ESQUERDA (aperta)");
+            // Mão direita (costas): polegar à esquerda; I, M, A e o mínimo sem número.
+            s += hand(206, [[0, "P", true], [66, "I"], [74, "M"], [66, "A"], [48, ""]], "MÃO DIREITA (toca)");
+            return { w: 346, h: 232, s };
+        },
+        // Pestana: o dedo 1 deitado aperta todas as cordas na 1ª casa (acorde de Fá, F).
+        pestana() {
+            const L = 70, Y0 = 24, FW = 62, RH = 24;
+            let s = neckSvg(L, Y0, FW, RH, 4, false);
+            const yOf = (c) => Y0 + RH / 2 + c * RH;
+            for (let k = 1; k <= 4; k++) s += t_(L + (k - 0.5) * FW, 15, `${k}ª casa`, "dz-t dz-forte");
+            ["1ª", "2ª", "3ª", "4ª", "5ª", "6ª"].forEach((n, c) => { s += t_(4, yOf(c) + 3.5, n, "dz-t dz-forte", "start"); });
+            const xb = L + 0.5 * FW;
+            s += `<rect x="${xb - 8}" y="${Y0 + 2}" width="16" height="${6 * RH - 4}" rx="8" class="dz-dedo"/>${t_(xb, Y0 + 6 * RH + 14, "1 (pestana)", "dz-t dz-forte")}`;
+            // F: 1ª e 2ª corda na pestana; 3ª corda casa 2 (dedo 2); 4ª casa 3 (dedo 4); 5ª casa 3 (dedo 3)
+            [[2, 2, "2"], [3, 3, "4"], [4, 3, "3"]].forEach(([c, k, d]) => {
+                const x = L + (k - 0.5) * FW;
+                s += `<circle cx="${x}" cy="${yOf(c)}" r="9" class="dz-dedo"/>${t_(x, yOf(c) + 3.5, d, "dz-num")}`;
+            });
+            const notes = [1, 3, 3, 2, 1, 1].map((k, i) => [40, 45, 50, 55, 59, 64][i] + k).join(",");
+            s += `<g class="dz-toca" data-strum="${notes}"><rect x="${L + 4 * FW + 14}" y="${Y0 + 2 * RH}" width="56" height="${2 * RH}" rx="10" class="dz-pilula"/>${t_(L + 4 * FW + 42, Y0 + 3 * RH + 4, "▶ F", "dz-nota")}</g>`;
+            return { w: L + 4 * FW + 78, h: Y0 + 6 * RH + 22, s };
+        },
+        // Mão direita no dedilhado: o polegar nas 3 cordas graves; I, M, A nas agudas.
+        "dedos-cordas"() {
+            const x1 = 40, x2 = 300, Y0 = 20, RH = 22;
+            let s = "";
+            const who = ["A", "M", "I", "P", "P", "P"], names = ["Mi", "Si", "Sol", "Ré", "Lá", "Mi"];
+            OPEN_HI.forEach((m, c) => {
+                const y = Y0 + c * RH;
+                s += `<g class="dz-toca" data-midi="${m}"><line x1="${x1}" x2="${x2}" y1="${y}" y2="${y}" class="dz-corda dz-corda-clara" stroke-width="${f(1 + c * 0.45)}"/>
+                    <rect x="${x1}" y="${y - 9}" width="${x2 - x1}" height="18" fill="transparent"/></g>`;
+                s += t_(4, y + 3.5, `${c + 1}ª ${names[c]}`, "dz-t dz-forte", "start");
+                s += `<circle cx="${x2 + 22}" cy="${y}" r="9" class="dz-dedo"/>${t_(x2 + 22, y + 3.5, who[c], "dz-num")}`;
+            });
+            s += `<g class="dz-toca" data-strum="40,45,50,55,59,64">${arrow(200, Y0 - 8, 200, Y0 + 5 * RH + 8)}${t_(212, Y0 + 2.6 * RH, "batida ↓", "dz-t dz-forte", "start")}</g>`;
+            s += `<g class="dz-toca" data-strum="64,59,55,50,45,40">${arrow(130, Y0 + 5 * RH + 8, 130, Y0 - 8)}${t_(118, Y0 + 2.6 * RH, "↑ batida", "dz-t dz-forte", "end")}</g>`;
+            return { w: x2 + 36, h: Y0 + 5 * RH + 18, s };
+        },
+        // Notas no braço do violão, da corda solta à 12ª casa.
+        "braco-violao"() {
+            const L = 72, Y0 = 26, FW = 46, RH = 24, frets = 12;
+            let s = neckSvg(L, Y0, FW, RH, frets);
+            for (let k = 0; k <= frets; k++) s += t_(k ? L + (k - 0.5) * FW : L - 22, 16, k ? `${k}ª` : "solta", "dz-t dz-forte");
+            OPEN_HI.forEach((open, c) => {
+                const y = Y0 + RH / 2 + c * RH;
+                s += t_(4, y + 3.5, `${c + 1}ª`, "dz-t dz-forte", "start");
+                for (let k = 0; k <= frets; k++) {
+                    const midi = open + k, pc = midi % 12, li = PC_LI[pc];
+                    const x = k ? L + (k - 0.5) * FW : L - 22;
+                    s += `<g class="dz-toca" data-midi="${midi}"><rect x="${f(x - 19)}" y="${f(y - 8.5)}" width="38" height="17" rx="8.5" class="dz-pilula" ${li >= 0 ? `style="fill:${tintOf(COLORS[li])}"` : ""}/>
+                        <text x="${f(x)}" y="${f(y + 3.2)}" class="dz-nota${li >= 0 ? "" : " dz-nota-acid"}">${PC_NAMES[pc]}</text></g>`;
+                }
+            });
+            return { w: L + frets * FW + 6, h: Y0 + 6 * RH + 6, s };
+        },
+        // Afinação: a 5ª casa (na 3ª corda, a 4ª casa) dá a nota da corda seguinte solta.
+        "afinacao-violao"() {
+            const L = 74, Y0 = 28, FW = 60, RH = 28, frets = 5;
+            let s = neckSvg(L, Y0, FW, RH, frets, false);
+            for (let k = 1; k <= frets; k++) s += t_(L + (k - 0.5) * FW, 18, `${k}ª casa`, "dz-t dz-forte");
+            const yOf = (c) => Y0 + RH / 2 + c * RH;
+            ["Mi", "Si", "Sol", "Ré", "Lá", "Mi"].forEach((n, c) => {
+                s += t_(4, yOf(c) + 3.5, `${c + 1}ª`, "dz-t dz-forte", "start");
+                s += `<g class="dz-toca" data-midi="${OPEN_HI[c]}"><rect x="${L - 50}" y="${yOf(c) - 9}" width="40" height="18" rx="9" class="dz-pilula"/>${t_(L - 30, yOf(c) + 3.5, n, "dz-nota")}</g>`;
+            });
+            // [corda (1 = 1ª), casa]: a nota apertada = a corda de cima (mais fina) solta
+            [[6, 5], [5, 5], [4, 5], [3, 4], [2, 5]].forEach(([c, k]) => {
+                const i = c - 1, x = L + (k - 0.5) * FW, y = yOf(i), midi = OPEN_HI[i] + k;
+                s += arrow(x - 12, y - 8, L - 6, yOf(i - 1) + 4, "dz-seta-afin");
+                s += `<g class="dz-toca" data-seq="${midi},${OPEN_HI[i - 1]}"><circle cx="${x}" cy="${y}" r="10" class="dz-afin"/>${t_(x, y + 3.5, PT_NAMES[midi % 12], "dz-num")}</g>`;
+            });
+            const xa = L + 4.5 * FW;
+            s += `<g class="dz-toca" data-midi="69"><circle cx="${xa}" cy="${yOf(0)}" r="10" class="dz-afin dz-440"/>${t_(xa, yOf(0) + 3.5, "Lá", "dz-num dz-num-440")}</g>`;
+            s += t_(L + frets * FW + 6, yOf(0) + 4, "Lá 440", "dz-t dz-forte", "start");
+            return { w: L + frets * FW + 50, h: Y0 + 6 * RH + 8, s };
+        },
+    };
+
+    function renderDrawing(fig) {
+        const make = DRAWINGS[fig.dataset.desenho];
+        if (!make) return;
+        const { w, h, s, scale = 1 } = make();
+        fig.innerHTML = `<div class="mus-scroll"><svg class="mus-svg dz" viewBox="0 0 ${w} ${h}" width="${f(w * scale)}" height="${f(h * scale)}" role="img" aria-label="${fig.dataset.legenda || "Desenho"}">${s}</svg></div>
+            ${fig.dataset.legenda ? `<figcaption>${fig.dataset.legenda}</figcaption>` : ""}`;
+        // data-midi: uma nota; data-seq: notas uma depois da outra; data-strum: acorde dedilhado rápido.
+        fig.querySelectorAll("[data-midi], [data-seq], [data-strum]").forEach((el) => {
+            if (el.parentElement.closest("[data-seq], [data-strum]")) return;
+            el.addEventListener("pointerdown", (ev) => {
+                ev.preventDefault();
+                ev.stopPropagation();
+                const strum = !!el.dataset.strum;
+                const seq = (el.dataset.strum || el.dataset.seq || el.dataset.midi).split(",").map(Number);
+                const step = strum ? 0.04 : 0.7;
+                soon((ac, t) => seq.forEach((m, i) => tone(ac, m, t + i * step, strum ? 1.4 : 0.65, strum ? 0.08 : 0.14)));
+                el.classList.add("toca");
+                setTimeout(() => el.classList.remove("toca"), strum ? 400 : 300 + 700 * (seq.length - 1));
+            });
+        });
+    }
+
+    // ---------------------------------------------------------------
     // Dicionário de acordes (hub/acordes-violao.js): um grupo por tipo, com busca pelo nome.
     // ---------------------------------------------------------------
     const esc = (t) => t.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -632,6 +951,7 @@
         if (ready) return;
         ready = true;
         document.querySelectorAll(".mus-dicionario").forEach(renderDictionary);
+        document.querySelectorAll("figure.mus-desenho").forEach(renderDrawing);
         document.querySelectorAll("figure.mus-ex").forEach(renderStaff);
         document.querySelectorAll("figure.mus-teclado").forEach(renderKeyboard);
         document.querySelectorAll(".mus-acorde").forEach(renderChord);

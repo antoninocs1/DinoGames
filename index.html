@@ -24,7 +24,7 @@
             document.documentElement.setAttribute("data-theme", theme);
         })();
     </script>
-    <link rel="stylesheet" href="hub/hub.css?v=1.128">
+    <link rel="stylesheet" href="hub/hub.css?v=1.129">
 </head>
 <body>
     <div class="app">
@@ -210,7 +210,7 @@
                         <a href="#tutorial" data-ir="tut-figuras">6. Figuras de duração e pausas</a>
                         <a href="#tutorial" data-ir="tut-ponto">7. Ponto, ligadura e quiálteras</a>
                         <a href="#tutorial" data-ir="tut-compasso">8. Compasso</a>
-                        <a href="#tutorial" data-ir="tut-andamento">9. Andamento e metrônomo</a>
+                        <a href="#tutorial" data-ir="tut-andamento">9. Andamento, dinâmica e expressão</a>
                         <a href="#tutorial" data-ir="tut-acidentes">10. Sustenido, bemol e bequadro</a>
                         <a href="#tutorial" data-ir="tut-escalas">11. Escalas, tom e armadura</a>
                         <a href="#tutorial" data-ir="tut-acordes">12. Intervalos e acordes</a>
@@ -256,7 +256,7 @@
                     <article class="tut" id="tut-notas">
                         <h3>2. As sete notas</h3>
                         <h4>Conceito</h4>
-                        <p>A música usa <strong>sete notas</strong>, que se repetem do grave (som grosso) ao agudo (som fino): <strong>Dó, Ré, Mi, Fá, Sol, Lá, Si</strong>. Depois do Si vem outro Dó, mais agudo, e a sequência recomeça.</p>
+                        <p>As <strong>notas</strong> são os <strong>sons musicais</strong>. A música usa <strong>sete notas</strong>, que se repetem do grave (som grosso) ao agudo (som fino): <strong>Dó, Ré, Mi, Fá, Sol, Lá, Si</strong>. Depois do Si vem outro Dó, mais agudo, e a sequência recomeça.</p>
                         <h4>Explicação</h4>
                         <p>Em muitos países as notas têm o nome de uma <strong>letra</strong> (é a <em>cifra</em>, usada também nos acordes de violão): <strong>C = Dó, D = Ré, E = Mi, F = Fá, G = Sol, A = Lá, B = Si</strong>. Repare que a cifra começa no Lá (A) e por isso o Dó é a letra C.</p>
                         <p>No Siga o Dino cada nota tem uma <strong>cor do arco-íris</strong>, como nos teclados de musicalização: assim fica fácil achar a tecla e a nota na pauta.</p>
@@ -294,11 +294,13 @@
                     <article class="tut" id="tut-pauta">
                         <h3>4. A pauta (pentagrama)</h3>
                         <h4>Conceito</h4>
-                        <p>A <strong>pauta</strong> ou <strong>pentagrama</strong> tem <strong>5 linhas</strong> e <strong>4 espaços</strong>, contados <strong>de baixo para cima</strong>. Cada nota fica numa linha ou num espaço: quanto mais alta na pauta, mais aguda.</p>
+                        <p>Para escrever a música usamos a <strong>notação musical</strong>: o conjunto de sinais da escrita da música — a pauta, as claves, as notas e suas figuras, as pausas, os acidentes (♯, ♭), a fórmula de compasso… Cada um tem o seu capítulo neste tutorial, e juntos formam a <strong>partitura</strong>.</p>
+                        <p>O primeiro sinal é a <strong>pauta</strong> ou <strong>pentagrama</strong>: <strong>5 linhas</strong> que formam <strong>4 espaços</strong> entre si, contados <strong>de baixo para cima</strong>, onde se escrevem as notas. Cada nota fica numa linha ou num espaço: quanto mais alta na pauta, mais aguda.</p>
+                        <figure class="mus-desenho" data-desenho="pauta-vazia" data-legenda="A pauta vazia: 5 linhas e 4 espaços, contados de baixo para cima."></figure>
                         <h4>Explicação</h4>
-                        <p><strong>Notas</strong> são os sons musicais, e <strong>notação musical</strong> é o conjunto de sinais da escrita da música: a pauta, as claves, as notas e suas figuras, as pausas, os acidentes (♯, ♭), a fórmula de compasso… É com eles que se escreve uma partitura, e cada um tem o seu capítulo neste tutorial.</p>
                         <p>As notas sobem uma de cada vez, alternando <strong>linha, espaço, linha, espaço…</strong> Para notas mais graves ou mais agudas do que a pauta, usam-se pequenas <strong>linhas suplementares</strong>, desenhadas só onde a nota está.</p>
                         <p>As linhas suplementares <strong>superiores</strong> (em cima da pauta) são contadas <strong>de baixo para cima</strong>, a partir da pauta; as <strong>inferiores</strong> (embaixo) são contadas <strong>de cima para baixo</strong>, também a partir da pauta. Ou seja, a 1ª linha suplementar é sempre a mais perto da pauta.</p>
+                        <figure class="mus-desenho" data-desenho="suplementares" data-legenda="Linhas suplementares: embaixo (Dó, Lá, Fá) contadas de cima para baixo; em cima (Lá, Dó, Mi) de baixo para cima. Toque numa nota para ouvir."></figure>
                         <p>Na clave de Sol (próximo capítulo) as <strong>linhas</strong> são <strong>Mi, Sol, Si, Ré, Fá</strong> e os <strong>espaços</strong> são <strong>Fá, Lá, Dó, Mi</strong>.</p>
                         <h4>Exemplo</h4>
                         <figure class="mus-ex" data-notas="4E/1 4G/1 4B/1 5D/1 5F/1 ||" data-nomes="1" data-cor="1" data-legenda="As notas das 5 linhas (clave de Sol)."></figure>
@@ -311,16 +313,21 @@
                     <article class="tut" id="tut-claves">
                         <h3>5. Clave de Sol, clave de Fá e a pauta do piano</h3>
                         <h4>Conceito</h4>
-                        <p>A <strong>clave</strong>, desenhada no começo da pauta, diz qual nota fica em qual linha. A <strong>clave de Sol</strong> enrola na <strong>2ª linha</strong>: ali é o <strong>Sol</strong> (<code>4G</code>). A <strong>clave de Fá</strong> tem os dois pontos em volta da <strong>4ª linha</strong>: ali é o <strong>Fá</strong> (<code>3F</code>).</p>
+                        <p>A <strong>clave</strong> é um sinal colocado no <strong>início da pauta</strong> para dar nome às notas e determinar a sua altura: ela diz qual nota fica em qual linha. A <strong>clave de Sol</strong> enrola na <strong>2ª linha</strong>: ali é o <strong>Sol</strong> (<code>4G</code>). A <strong>clave de Fá</strong> tem os dois pontos em volta da <strong>4ª linha</strong>: ali é o <strong>Fá</strong> (<code>3F</code>).</p>
                         <h4>Explicação</h4>
                         <p>A clave de Sol serve para os sons <strong>agudos</strong> (mão direita do piano, flauta, violino, voz). A clave de Fá serve para os <strong>graves</strong> (mão esquerda, violoncelo, contrabaixo). Na clave de Fá as <strong>linhas</strong> são <strong>Sol, Si, Ré, Fá, Lá</strong> e os <strong>espaços</strong> são <strong>Lá, Dó, Mi, Sol</strong>.</p>
                         <p>O piano usa as duas juntas, ligadas por uma chave: é a <strong>pauta dupla</strong> (ou sistema). O <strong>Dó central</strong> fica na linha suplementar <strong>entre</strong> as duas: logo abaixo da clave de Sol e logo acima da clave de Fá. É a mesma nota, escrita nas duas pautas.</p>
-                        <p>Existe ainda a <strong>clave de Dó</strong>, que marca o Dó central na linha do meio (ou na 4ª linha). Hoje ela é usada quase só pela viola de arco e, às vezes, pelo violoncelo e pelo trombone.</p>
+                        <p>Existe ainda a <strong>clave de Dó</strong>, que marca o Dó central na linha do meio (ou na 4ª linha). Hoje ela é usada quase só pela viola de arco e, às vezes, pelo violoncelo e pelo trombone. Antigamente era muito usada para escrever o <strong>canto</strong>.</p>
+                        <div class="tut-desenhos">
+                            <figure class="mus-desenho" data-desenho="clave-sol" data-legenda="Clave de Sol na 2ª linha: ali é o Sol (4G)."></figure>
+                            <figure class="mus-desenho" data-desenho="clave-fa" data-legenda="Clave de Fá na 4ª linha: ali é o Fá (3F)."></figure>
+                            <figure class="mus-desenho" data-desenho="clave-do" data-legenda="Clave de Dó na 3ª linha: ali é o Dó central (4C)."></figure>
+                        </div>
                         <h4>Exemplo</h4>
                         <figure class="mus-ex" data-clave="fa" data-notas="2G/1 2B/1 3D/1 3F/1 3A/1 ||" data-nomes="1" data-cor="1" data-legenda="Clave de Fá: as notas das 5 linhas."></figure>
                         <figure class="mus-ex" data-clave="piano" data-notas="4C/1 r/1 | 4E/2 4G/2 | 5C/1 ||" data-me="r/1 4C/1 | 3C/1 | 2C/1 ||" data-cor="1" data-legenda="Pauta do piano: o Dó central aparece primeiro na clave de Sol e depois na de Fá; o mesmo som."></figure>
                         <h4>No Siga o Dino</h4>
-                        <p>Em <strong>Pauta</strong>: <strong>Automática</strong> mostra a pauta dupla quando a música tem mão esquerda (<code>ME:</code>) ou desce abaixo do Fá grave; <strong>Clave de Sol</strong> mostra uma pauta só; <strong>Sol e Fá (piano)</strong> mostra sempre as duas; <strong>Sol e Sol (iniciante)</strong> mostra a pauta dupla com a mão esquerda também na clave de Sol, para quem ainda não aprendeu a clave de Fá. Músicas de arranjo para iniciantes (Asa Branca, Jingle Bell) já vêm assim na Automática. Quando a clave de Sol tem um <strong>8</strong> embaixo, as notas soam uma oitava abaixo do escrito.</p>
+                        <p>Em <strong>Pauta</strong>: <strong>Automática</strong> mostra a pauta dupla quando a música tem mão esquerda (<code>ME:</code>) ou desce abaixo do Fá grave; <strong>Clave de Sol</strong> mostra uma pauta só; <strong>Sol e Fá (piano)</strong> mostra sempre as duas (a clave de Dó não é usada no Siga o Dino); <strong>Sol e Sol (iniciante)</strong> mostra a pauta dupla com a mão esquerda também na clave de Sol, para quem ainda não aprendeu a clave de Fá. Músicas de arranjo para iniciantes (Asa Branca, Jingle Bell) já vêm assim na Automática. Quando a clave de Sol tem um <strong>8</strong> embaixo, as notas soam uma oitava abaixo do escrito.</p>
                     </article>
 
                     <article class="tut" id="tut-figuras">
@@ -355,7 +362,7 @@
                         <h4>Explicação</h4>
                         <ul>
                             <li><strong>Ponto de aumento</strong>: um ponto depois da nota soma <strong>metade</strong> do valor dela. Mínima pontuada = 2 + 1 = <strong>3 tempos</strong>; semínima pontuada = 1 + ½ = <strong>1½ tempo</strong>. O <strong>ponto duplo</strong> soma metade e mais um quarto (mínima com ponto duplo = 3½ tempos).</li>
-                            <li><strong>Ligadura</strong>: uma curva entre duas notas <strong>iguais</strong> junta as durações; a segunda <strong>não é tocada de novo</strong>, só continua soando. Serve, por exemplo, para a nota passar da barra de compasso.</li>
+                            <li><strong>Ligadura</strong>: uma curva entre duas notas <strong>iguais</strong> junta as durações; a segunda <strong>não é tocada de novo</strong>, só continua soando. Serve, por exemplo, para a nota passar da barra de compasso. Uma curva entre notas <strong>diferentes</strong> é outra coisa: a ligadura de expressão (legato), no capítulo 9.</li>
                             <li><strong>Quiáltera</strong>: um grupo que divide o tempo de outro jeito. A mais comum é a <strong>tercina</strong>: 3 colcheias no tempo de 2 (marcada com um 3 em cima).</li>
                         </ul>
                         <div class="tut-formula">valor com ponto = valor + valor/2 &nbsp;|&nbsp; ♩. = 1½ &nbsp;|&nbsp; 𝅗𝅥. = 3 &nbsp;|&nbsp; ligadura: 𝅗𝅥 ⁀ ♩ = 3 tempos</div>
@@ -385,6 +392,14 @@
                         <p>O maestro <strong>rege</strong> desenhando os tempos no ar; o 1º tempo é sempre para <strong>baixo</strong> e o último para <strong>cima</strong>:</p>
                         <div class="tut-formula">binário: ↓ ↑ &nbsp;|&nbsp; ternário: ↓ → ↑ &nbsp;|&nbsp; quaternário: ↓ ← → ↑</div>
                         <p>As barras também têm nomes: o <strong>travessão</strong> é a barra simples entre os compassos; o <strong>travessão duplo</strong> (duas barras finas) separa partes da música; a <strong>barra final</strong> (uma fina e uma grossa) termina a música. <strong>D.C.</strong> (<em>Da Capo</em>, “do começo”) manda voltar ao início; a <strong>barra de repetição</strong> (com dois pontos) manda repetir o trecho.</p>
+                        <p>Outros sinais de repetição, para não escrever de novo o que se repete:</p>
+                        <ul>
+                            <li><strong>Ritornelo</strong>: as barras com dois pontos, ‖: no começo e :‖ no fim do trecho. Sem a do começo, repete-se do início da música.</li>
+                            <li><strong>1ª e 2ª casa</strong> (ou volta): um colchete com 1 em cima dos últimos compassos do trecho. Na 1ª vez toca-se a <strong>casa 1</strong> e volta; na repetição pula-se a casa 1 e toca-se a <strong>casa 2</strong>.</li>
+                            <li><strong>D.C. al Fine</strong>: volta ao começo e termina onde estiver escrito <strong>Fine</strong> (fim).</li>
+                            <li><strong>D.S.</strong> (<em>Dal Segno</em>): volta ao <strong>sinal</strong> (um S cortado por uma barra, com dois pontos), e não ao começo.</li>
+                            <li><strong>Coda</strong> (um círculo cortado por uma cruz): o final da música. Em “D.C. al Coda”, volta-se ao começo e, ao chegar no sinal de Coda, pula-se para o final.</li>
+                        </ul>
                         <p>Quando a música começa antes do 1º tempo (uma ou duas notas “de entrada”), isso se chama <strong>anacruse</strong>: o primeiro compasso fica incompleto, como em “<em>Pa</em>-ra-<strong>béns</strong>…”.</p>
                         <h4>Exemplo</h4>
                         <figure class="mus-ex" data-compasso="4/4" data-notas="4C/4 4C/4 4G/4 4G/4 | 4A/4 4A/4 4G/2 | 4F/4 4F/4 4E/4 4E/4 | 4D/4 4D/4 4C/2 ||" data-cor="1" data-nomes="1" data-legenda="Brilha, brilha, estrelinha em 4/4."></figure>
@@ -394,7 +409,7 @@
                     </article>
 
                     <article class="tut" id="tut-andamento">
-                        <h3>9. Andamento e metrônomo</h3>
+                        <h3>9. Andamento, dinâmica e expressão</h3>
                         <h4>Conceito</h4>
                         <p>O <strong>andamento</strong> é a velocidade da música, medida em <strong>batidas por minuto</strong> (BPM). “♩ = 60” quer dizer 60 semínimas por minuto: uma por segundo.</p>
                         <h4>Explicação</h4>
@@ -409,7 +424,28 @@
                                 <tr><td>Presto</td><td>muito rápido</td><td>♩ = 168–200</td></tr>
                             </tbody>
                         </table>
-                        <p>O <strong>metrônomo</strong> é o aparelho que faz um tique a cada tempo, para ajudar a tocar sem correr nem atrasar.</p>
+                        <p>O <strong>metrônomo</strong> é o aparelho que faz um tique a cada tempo, para ajudar a tocar sem correr nem atrasar. O andamento também pode mudar no meio da música: <strong>ritardando</strong> (<em>rit.</em>) vai ficando mais lento, <strong>accelerando</strong> (<em>accel.</em>) mais rápido, e <strong>a tempo</strong> volta ao andamento de antes.</p>
+                        <p>A <strong>dinâmica</strong> é a <strong>intensidade</strong> do som (forte ou fraco). Também usa palavras em italiano, abreviadas embaixo da pauta:</p>
+                        <table class="tut-table">
+                            <thead><tr><th>Sinal</th><th>Nome</th><th>Quer dizer</th></tr></thead>
+                            <tbody>
+                                <tr><td><em>pp</em></td><td>pianíssimo</td><td>muito fraco</td></tr>
+                                <tr><td><em>p</em></td><td>piano</td><td>fraco</td></tr>
+                                <tr><td><em>mp</em></td><td>mezzo piano</td><td>meio fraco</td></tr>
+                                <tr><td><em>mf</em></td><td>mezzo forte</td><td>meio forte</td></tr>
+                                <tr><td><em>f</em></td><td>forte</td><td>forte</td></tr>
+                                <tr><td><em>ff</em></td><td>fortíssimo</td><td>muito forte</td></tr>
+                                <tr><td><em>cresc.</em> ou &lt;</td><td>crescendo</td><td>cada vez mais forte</td></tr>
+                                <tr><td><em>dim.</em> ou &gt;</td><td>diminuendo</td><td>cada vez mais fraco</td></tr>
+                            </tbody>
+                        </table>
+                        <p>A <strong>articulação</strong> diz <strong>como</strong> tocar cada nota:</p>
+                        <ul>
+                            <li><strong>Legato</strong> (ligado): uma curva em cima de notas <strong>diferentes</strong> — é a <strong>ligadura de expressão</strong>. As notas são tocadas uma emendada na outra, sem silêncio entre elas. (A ligadura do capítulo 7 une notas <strong>iguais</strong> e soma as durações.)</li>
+                            <li><strong>Staccato</strong> (destacado): um <strong>ponto em cima ou embaixo</strong> da cabeça da nota. A nota é tocada curtinha, solta. Não confunda com o ponto de aumento, que fica <strong>do lado</strong> da nota.</li>
+                            <li><strong>Acento</strong> (&gt; em cima da nota): essa nota soa mais forte que as outras.</li>
+                            <li><strong>Fermata</strong> (um “olho”: meia-lua com um ponto embaixo): segura a nota (ou a pausa) mais tempo do que ela vale, à vontade de quem toca ou do maestro.</li>
+                        </ul>
                         <h4>Exemplo</h4>
                         <figure class="mus-ex" data-compasso="4/4" data-bpm="60" data-notas="4E/4 4E/4 4F/4 4G/4 | 4G/4 4F/4 4E/4 4D/4 ||" data-legenda="♩ = 60 (Adagio)."></figure>
                         <figure class="mus-ex" data-compasso="4/4" data-bpm="140" data-notas="4E/4 4E/4 4F/4 4G/4 | 4G/4 4F/4 4E/4 4D/4 ||" data-legenda="As mesmas notas com ♩ = 140 (Allegro)."></figure>
@@ -428,7 +464,7 @@
                         <p>Um acidente escrito vale para aquela nota <strong>até o fim do compasso</strong>. Na barra seguinte, ele acaba (a não ser que esteja na armadura, capítulo 11). Existem também o dobrado sustenido 𝄪 e o dobrado bemol ♭♭, que mudam um tom inteiro.</p>
                         <h4>Exemplo</h4>
                         <figure class="mus-ex" data-compasso="4/4" data-notas="4F/4 4F#/4 4G/4 4F#/4 | 4F=/2 4B/4 4Bb/4 | 4A/1 ||" data-rotulos="Fá Fá♯ Sol Fá♯ Fá♮ Si Si♭ Lá" data-legenda="No 1º compasso o ♯ vale até a barra. No 2º, o bequadro deixa claro que é Fá natural."></figure>
-                        <figure class="mus-teclado" data-faixa="4C-4B" data-marcar="4F# 4Bb" data-legenda="Fá♯ e Si♭ no teclado."></figure>
+                        <figure class="mus-desenho" data-desenho="acidentes-teclado" data-legenda="A mesma tecla preta tem dois nomes: com ♯ ela é a nota da esquerda subindo; com ♭, a da direita descendo. Toque nas teclas para ouvir."></figure>
                         <h4>No Siga o Dino</h4>
                         <p>Sustenido: <code>#</code> depois da letra — <code>4F#[n1/4]</code>. Bemol: <strong>b minúsculo</strong> — <code>4Bb[n1/4]</code> (o B maiúsculo é a nota Si). Bequadro: <code>=</code> — <code>4F=[n1/4]</code>. Dobrados: <code>##</code> e <code>bb</code>. Em <strong>Nomes ♯/♭</strong> você escolhe se as teclas pretas aparecem como Dó♯ ou Ré♭. Os botões <strong>−½ e +½</strong> transpõem a música inteira meio tom.</p>
                     </article>
@@ -526,8 +562,10 @@
                         <h3>13. Tocar piano: as duas mãos e os dedos</h3>
                         <h4>Conceito</h4>
                         <p>No piano, a <strong>mão direita (MD)</strong> costuma tocar a melodia, na clave de Sol, e a <strong>mão esquerda (ME)</strong> o acompanhamento, na clave de Fá. Os dedos são numerados de <strong>1 a 5</strong> nas duas mãos: <strong>1 = polegar, 2 = indicador, 3 = médio, 4 = anelar, 5 = mindinho</strong>.</p>
+                        <figure class="mus-desenho" data-desenho="piano-claves" data-legenda="Do Dó central para a direita (agudos) é a mão direita, lida na clave de Sol; para a esquerda (graves), a mão esquerda, na clave de Fá. Cada nota está em cima da sua tecla. Toque para ouvir."></figure>
                         <h4>Explicação</h4>
                         <p>Na <strong>posição de Dó</strong>, a mão direita fica com o polegar no Dó central e um dedo em cada tecla até o Sol (1-2-3-4-5 = Dó-Ré-Mi-Fá-Sol). A mão esquerda fica com o mindinho no Dó de baixo (5-4-3-2-1 = Dó-Ré-Mi-Fá-Sol). O número do dedo, escrito em cima da nota, é o <strong>dedilhado</strong>.</p>
+                        <figure class="mus-desenho" data-desenho="maos-piano" data-legenda="As duas mãos na posição de Dó: os dedos 1 (polegares) ficam perto do centro do teclado. Toque num dedo para ouvir a tecla dele."></figure>
                         <p><strong>Postura ao piano:</strong></p>
                         <ul>
                             <li>sente-se no <strong>meio</strong> do banco, de frente para o Dó central, com as costas retas e os pés no chão;</li>
@@ -536,8 +574,9 @@
                             <li>olhe a <strong>música</strong> (a partitura), não as mãos, e <strong>conte os tempos</strong>;</li>
                             <li>estude cada mão separada e devagar, depois junte.</li>
                         </ul>
+                        <figure class="mus-desenho" data-desenho="postura" data-legenda="A postura ao piano, vista de lado."></figure>
                         <p><strong>Um pouco de história:</strong> o piano foi inventado na Itália por <strong>Bartolomeo Cristofori</strong>, por volta de 1700. Ele o chamou de <em>gravicembalo col piano e forte</em>, “cravo com o fraco e o forte”, porque, diferente do cravo, o som sai mais fraco ou mais forte conforme a força do toque. Daí veio o nome <em>pianoforte</em>, e depois só <em>piano</em>. Antes dele vieram vários instrumentos de cordas que foram se aperfeiçoando: o <strong>monocórdio</strong>, o <strong>psaltério</strong>, o <strong>tímpano</strong> (de cordas), o <strong>clavicórdio</strong>, a <strong>espineta</strong>, o <strong>virginal</strong> e o <strong>cravo</strong>. Uma curiosidade: por volta de 1810 fizeram o <strong>piano-girafa</strong>, um piano de cauda em pé, com uns dois metros de altura, mas ele não fez sucesso!</p>
-                        <p>A <strong>dinâmica</strong> é a força do som: <em>p</em> (piano, fraco), <em>mf</em> (meio forte), <em>f</em> (forte), crescendo (cada vez mais forte). O <strong>pedal</strong> de sustentação deixa as notas soando depois de soltar as teclas.</p>
+                        <p>No piano, a força do toque faz a <strong>dinâmica</strong> (capítulo 9): tecla tocada de leve soa <em>p</em>, com mais força soa <em>f</em>. O <strong>pedal</strong> da direita (de sustentação) deixa as notas soando depois de soltar as teclas; ele é tocado com o <strong>pé direito</strong>, e o calcanhar fica no chão.</p>
                         <h4>Exemplo</h4>
                         <figure class="mus-ex" data-notas="4C/4 4D/4 4E/4 4F/4 | 4G/1 ||" data-dedos="1 2 3 4 5" data-cor="1" data-nomes="1" data-legenda="Mão direita na posição de Dó: cada dedo numa tecla."></figure>
                         <figure class="mus-ex" data-clave="piano" data-compasso="4/4" data-notas="4E/4 4F/4 4G/2 | 4G/4 4F/4 4E/4 4D/4 | 4C/1 ||" data-me="3C+3G/2 2G/2 | 3C+3G/2 2G/2 | 3C+3E+3G/1 ||" data-legenda="As duas mãos juntas: melodia na clave de Sol, acompanhamento na de Fá."></figure>
@@ -556,14 +595,17 @@
                             <li><strong>Mão direita</strong> (toca as cordas): <strong>P</strong> = polegar, <strong>I</strong> = indicador, <strong>M</strong> = médio, <strong>A</strong> = anelar. Normalmente o P toca as cordas graves (6ª, 5ª, 4ª) e I, M, A tocam a 3ª, 2ª e 1ª.</li>
                             <li><strong>Pestana</strong>: o dedo 1 deitado aperta várias cordas na mesma casa, como no acorde de Fá (F).</li>
                         </ul>
+                        <figure class="mus-desenho" data-desenho="maos-violao" data-legenda="As mãos vistas de cima. A esquerda aperta as cordas com os dedos 1 a 4 (o polegar fica atrás do braço); a direita toca com P, I, M e A."></figure>
+                        <p><strong>Posição da mão esquerda:</strong> o polegar fica <strong>atrás do braço</strong>, mais ou menos atrás do dedo 2, e não aparece por cima; os dedos ficam <strong>arredondados</strong> e apertam com a <strong>ponta</strong>, logo atrás do traste (não em cima dele), sem encostar nas cordas vizinhas. O pulso fica solto, sem dobrar demais.</p>
+                        <figure class="mus-desenho" data-desenho="pestana" data-legenda="Pestana no acorde de Fá (F): o dedo 1 deitado aperta as 6 cordas na 1ª casa e os outros dedos completam o acorde. Toque em ▶ F para ouvir."></figure>
                         <p>No <strong>diagrama do acorde</strong> o braço está em pé: as linhas em pé são as cordas (6ª à esquerda, 1ª à direita) e as deitadas são os trastes. A bolinha mostra onde apertar e o número diz o dedo; ○ em cima = corda solta (tocada sem apertar) e × = corda que não se toca.</p>
                         <p>A mão direita pode tocar de dois jeitos: no <strong>dedilhado</strong> cada dedo (P, I, M, A) puxa uma corda, uma de cada vez, e o polegar faz o baixo; na <strong>batida</strong> (ou rasgueado) os dedos ou uma <strong>palheta</strong> passam por várias cordas de uma vez, para baixo e para cima, marcando o ritmo.</p>
+                        <p><strong>Posição da mão direita:</strong> o antebraço apoia na borda do corpo do violão e a mão fica sobre a <strong>boca</strong>, com o pulso solto. No dedilhado, o polegar (P) fica um pouco à frente dos outros dedos, para não se trombarem.</p>
+                        <figure class="mus-desenho" data-desenho="dedos-cordas" data-legenda="No dedilhado, cada dedo da mão direita cuida das suas cordas: o polegar (P) das três graves e I, M, A da 3ª, 2ª e 1ª. Toque numa corda para ouvir; nas setas, a batida para baixo e para cima."></figure>
                         <p><strong>Para afinar</strong>, primeiro acerte uma corda por um afinador ou pelo <strong>Lá 440</strong> (a 5ª corda solta é um Lá; a 1ª corda na 5ª casa também). Depois compare cada corda com a de baixo: a nota da <strong>5ª casa</strong> de uma corda deve soar igual à corda seguinte solta (6ª na 5ª casa = 5ª solta, 5ª na 5ª casa = 4ª solta, 4ª na 5ª casa = 3ª solta). A única diferença é a <strong>3ª corda</strong>, que se aperta na <strong>4ª casa</strong> para dar a 2ª solta (Si); a 2ª na 5ª casa dá a 1ª solta (Mi).</p>
-                        <p><strong>Notas no braço do violão</strong> (cada casa sobe meio tom; na 12ª casa a nota é a mesma da corda solta, uma oitava acima):</p>
-                        <div class="tut-scroll"><table class="tut-table tut-braco">
-                            <thead><tr><th>Corda</th><th>Solta</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th><th>11</th><th>12</th></tr></thead>
-                            <tbody><tr><th>1ª</th><td>E</td><td>F</td><td>F#/Gb</td><td>G</td><td>G#/Ab</td><td>A</td><td>A#/Bb</td><td>B</td><td>C</td><td>C#/Db</td><td>D</td><td>D#/Eb</td><td>E</td></tr><tr><th>2ª</th><td>B</td><td>C</td><td>C#/Db</td><td>D</td><td>D#/Eb</td><td>E</td><td>F</td><td>F#/Gb</td><td>G</td><td>G#/Ab</td><td>A</td><td>A#/Bb</td><td>B</td></tr><tr><th>3ª</th><td>G</td><td>G#/Ab</td><td>A</td><td>A#/Bb</td><td>B</td><td>C</td><td>C#/Db</td><td>D</td><td>D#/Eb</td><td>E</td><td>F</td><td>F#/Gb</td><td>G</td></tr><tr><th>4ª</th><td>D</td><td>D#/Eb</td><td>E</td><td>F</td><td>F#/Gb</td><td>G</td><td>G#/Ab</td><td>A</td><td>A#/Bb</td><td>B</td><td>C</td><td>C#/Db</td><td>D</td></tr><tr><th>5ª</th><td>A</td><td>A#/Bb</td><td>B</td><td>C</td><td>C#/Db</td><td>D</td><td>D#/Eb</td><td>E</td><td>F</td><td>F#/Gb</td><td>G</td><td>G#/Ab</td><td>A</td></tr><tr><th>6ª</th><td>E</td><td>F</td><td>F#/Gb</td><td>G</td><td>G#/Ab</td><td>A</td><td>A#/Bb</td><td>B</td><td>C</td><td>C#/Db</td><td>D</td><td>D#/Eb</td><td>E</td></tr></tbody>
-                        </table></div>
+                        <figure class="mus-desenho" data-desenho="afinacao-violao" data-legenda="Afinação: a nota da bolinha vermelha deve soar igual à corda de cima solta (toque na bolinha para ouvir as duas). O Lá 440 é a 1ª corda na 5ª casa."></figure>
+                        <p><strong>Notas no braço do violão</strong>: cada casa sobe meio tom; na <strong>12ª casa</strong> a nota é a mesma da corda solta, uma oitava acima. As bolinhas claras no braço (3ª, 5ª, 7ª, 9ª e 12ª casas) ajudam a se achar.</p>
+                        <figure class="mus-desenho" data-desenho="braco-violao" data-legenda="Notas no braço, da corda solta à 12ª casa (1ª corda em cima, como na tablatura). Toque numa nota para ouvir."></figure>
                         <p>A <strong>tablatura</strong> é outra forma de escrever para violão: 6 linhas, uma para cada corda (a de cima é a 1ª, a mais fina), e o número na linha diz <strong>em que casa</strong> apertar (0 = corda solta).</p>
                         <h4>Exemplo</h4>
                         <p>Toque num acorde para ouvir:</p>
@@ -838,10 +880,10 @@ ME: 3C[n1], 3G[n1]; 3G[n1], 3B[n1];
         <button class="btn-primary" id="btn-update" type="button">Atualizar</button>
     </div>
 
-    <script src="hub/icons.js?v=1.128"></script>
-    <script src="hub/games.js?v=1.128"></script>
-    <script src="hub/acordes-violao.js?v=1.128"></script>
-    <script src="hub/tutorial-musica.js?v=1.128"></script>
-    <script src="hub/hub.js?v=1.128"></script>
+    <script src="hub/icons.js?v=1.129"></script>
+    <script src="hub/games.js?v=1.129"></script>
+    <script src="hub/acordes-violao.js?v=1.129"></script>
+    <script src="hub/tutorial-musica.js?v=1.129"></script>
+    <script src="hub/hub.js?v=1.129"></script>
 </body>
 </html>

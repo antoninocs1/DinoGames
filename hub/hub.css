@@ -1527,7 +1527,8 @@ kbd {
 
 /* Pauta: o papel é claro nos dois temas, como uma partitura impressa. */
 .mus-ex,
-.mus-teclado {
+.mus-teclado,
+.mus-desenho {
     --mus-paper: #fffdf7;
     margin: 10px 0 14px;
 }
@@ -1628,7 +1629,8 @@ kbd {
 }
 
 .mus-ex figcaption,
-.mus-teclado figcaption {
+.mus-teclado figcaption,
+.mus-desenho figcaption {
     color: var(--text-dim);
     font-size: 0.85rem;
     line-height: 1.4;
@@ -1911,4 +1913,60 @@ kbd {
     font-size: 0.8rem;
     text-align: center;
     white-space: nowrap;
+}
+
+/* Desenhos explicativos do Tutorial (pauta vazia, claves, mãos, postura, violão) */
+.mus-desenho figcaption { margin-top: 6px; }
+.dz-t { font: 600 10px system-ui, sans-serif; fill: #333; }
+.dz-forte { font-weight: 700; fill: #222; }
+.dz-esp { fill: #6a1b9a; }
+.dz-hl { stroke: #e65100; stroke-width: 2.4; }
+.dz-seta { stroke: #555; stroke-width: 1.4; }
+.dz-seta-ponta { fill: #555; }
+.dz-seta-afin { stroke: #c62828; stroke-width: 1.6; stroke-dasharray: 4 3; }
+.dz-seta-afin-ponta { fill: #c62828; }
+.dz-guia { stroke: #e65100; stroke-width: 1.2; stroke-dasharray: 4 3; }
+.dz-preta { font: 700 6.5px system-ui, sans-serif; fill: #fff; text-anchor: middle; pointer-events: none; }
+.dz-acid { font: 700 15px Georgia, serif; fill: #333; }
+.dz-pele { fill: #f6cfb0; stroke: #b9805a; stroke-width: 1; }
+.dz-dedo { fill: #fdd835; stroke: #c49000; stroke-width: 1; }
+.dz-num { font: 700 10px system-ui, sans-serif; fill: #b71c1c; text-anchor: middle; pointer-events: none; }
+.dz-afin { fill: #c62828; }
+.dz-afin ~ .dz-num { fill: #fff; }
+.dz-440 { fill: #fff; stroke: #c62828; stroke-width: 1.5; stroke-dasharray: 3 2; }
+.dz-440 ~ .dz-num { fill: #c62828; }
+.dz-madeira { fill: #6d4c33; }
+.dz-marca { fill: #e8dcc8; }
+.dz-traste { stroke: #cfd8dc; stroke-width: 2; }
+.dz-pestana { stroke: #f5f0e6; stroke-width: 5; }
+.dz-corda { stroke: #e6cf9a; }
+.dz-corda-clara { stroke: #8d6e63; }
+.dz-pilula { fill: #fff8e1; stroke: #8d6e63; stroke-width: 0.8; }
+.dz-nota { font: 700 8.5px system-ui, sans-serif; fill: #222; text-anchor: middle; pointer-events: none; }
+.dz-nota-acid { font-size: 7px; fill: #555; }
+.dz-chao { stroke: #999; stroke-width: 1.5; }
+.dz-piano { fill: #d7ccc8; stroke: #6d4c41; stroke-width: 1.2; }
+.dz-peq { font-size: 7px; }
+.dz-teclas { fill: #fff; stroke: #333; stroke-width: 1; }
+.dz-estante { fill: #fff; stroke: #8d6e63; stroke-width: 1; }
+.dz-pauta { stroke: #555; stroke-width: 0.8; }
+.dz-banco { fill: #8d6e63; }
+.dz-banco-perna { stroke: #6d4c41; stroke-width: 4; }
+.dz-corpo { fill: none; stroke: #3f51b5; stroke-width: 10; stroke-linecap: round; stroke-linejoin: round; }
+.dz-mao { fill: none; stroke: #f0b48a; stroke-width: 6; stroke-linecap: round; }
+.dz-cabeca { fill: #f6cfb0; stroke: #b9805a; stroke-width: 1.2; }
+.dz-olhar { stroke: #888; stroke-width: 1; stroke-dasharray: 3 3; }
+.dz-nota-linha { stroke: #999; stroke-width: 0.8; }
+.dz-toca { cursor: pointer; }
+.dz-toca.toca { filter: drop-shadow(0 0 4px rgb(255 152 0 / 0.95)); }
+
+/* Vários desenhos lado a lado (as três claves) */
+.tut-desenhos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 14px;
+}
+
+.tut-desenhos .mus-desenho {
+    flex: 0 1 auto;
 }
