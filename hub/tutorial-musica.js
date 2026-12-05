@@ -304,27 +304,77 @@
     // Som
     // ---------------------------------------------------------------
     let ctx = null;
-    let current = null; // { stop() }
+    let out = null;      // entrada da saída comum (filtro → compressor → limitador)
+    let current = null;  // { fig, stop() }
+    const phone = window.matchMedia?.("(pointer: coarse)").matches;
     const audio = () => {
         if (!ctx) {
             const AC = window.AudioContext || window.webkitAudioContext;
             if (!AC) return null;
-            ctx = new AC();
+            // No celular, buffers de áudio maiores: com os pequenos, quando o aparelho se
+            // ocupava (a página rolando, as notas acendendo) faltavam amostras = estalo.
+            try { ctx = new AC(phone ? { latencyHint: "playback" } : undefined); } catch { ctx = new AC(); }
+            // Saída comum: arredonda os agudos, comprime e limita. Sem isso, acordes com as
+            // duas mãos passavam do volume máximo e o som "arranhava".
+            const soften = ctx.createBiquadFilter();
+            soften.type = "lowpass";
+            soften.frequency.value = 3200;
+            const comp = ctx.createDynamicsCompressor();
+            comp.threshold.value = -18;
+            comp.ratio.value = 4;
+            const master = ctx.createGain();
+            master.gain.value = 0.8;
+            const limit = ctx.createDynamicsCompressor();
+            limit.threshold.value = -4;
+            limit.knee.value = 0;
+            limit.ratio.value = 20;
+            limit.attack.value = 0.002;
+            limit.release.value = 0.12;
+            soften.connect(comp).connect(master).connect(limit).connect(ctx.destination);
+            out = soften;
         }
-        if (ctx.state === "suspended") ctx.resume();
         return ctx;
     };
+    /** Liga o áudio e espera ele de fato andar (o 1º som logo após ligar saía com estalo). */
+    async function wakeUp(ac) {
+        if (ac.state !== "running") { try { await ac.resume(); } catch { /* sem som */ } }
+        if (wakeUp.warm) return;
+        wakeUp.warm = true;
+        // Som grave e baixíssimo (inaudível, mas não zero): acorda a saída de som do aparelho.
+        const o = ac.createOscillator();
+        const g = ac.createGain();
+        o.frequency.value = 40;
+        g.gain.value = 0.0006;
+        o.connect(g).connect(out);
+        o.start();
+        o.stop(ac.currentTime + 0.5);
+        const t0 = ac.currentTime;
+        for (let k = 0; k < 10 && ac.currentTime - t0 < 0.2; k++) await new Promise((r) => setTimeout(r, 40));
+    }
+    /** Toque avulso (tecla, acorde, flauta): toca assim que o áudio estiver pronto. */
+    const soon = (play) => {
+        const ac = audio();
+        if (!ac) return;
+        if (ac.state === "running" && wakeUp.warm) play(ac, ac.currentTime + (phone ? 0.05 : 0.02));
+        else wakeUp(ac).then(() => play(ac, ac.currentTime + 0.03));
+    };
     const freqOf = (midi) => 440 * Math.pow(2, (midi - 69) / 12);
-    /** Nota com som de piano simples: ataque rápido e queda suave. */
-    const tone = (ac, midi, at, len, gain = 0.16, out = ac.destination) => {
+    /**
+     * Nota com som de piano simples: ataque rápido e queda suave. O envelope só usa curvas
+     * que partem do volume do momento (setTargetAtTime): misturar rampas com curvas dava
+     * pulos de volume nas notas curtas = estalo.
+     */
+    const tone = (ac, midi, at, len, gain = 0.14, bus = out) => {
         const fr = freqOf(midi);
         const g = ac.createGain();
-        g.gain.setValueAtTime(0.0001, at);
-        g.gain.exponentialRampToValueAtTime(gain, at + 0.012);
-        g.gain.exponentialRampToValueAtTime(gain * 0.45, at + 0.25);
-        g.gain.setTargetAtTime(0.0001, at + Math.max(0.12, len - 0.05), 0.09);
+        const rel = at + Math.max(0.1, len);
+        g.gain.setValueAtTime(0, at);
+        g.gain.linearRampToValueAtTime(gain, at + 0.012);
+        g.gain.setTargetAtTime(gain * 0.45, at + 0.012, 0.12);
+        g.gain.setTargetAtTime(0, rel, 0.06);
         const nodes = [];
         [[fr, "triangle", 1], [fr * 2, "sine", 0.28], [fr * 3, "sine", 0.08]].forEach(([fq, type, lvl]) => {
+            if (fq > 6000) return;
             const o = ac.createOscillator();
             const og = ac.createGain();
             o.type = type;
@@ -332,10 +382,10 @@
             og.gain.value = lvl;
             o.connect(og).connect(g);
             o.start(at);
-            o.stop(at + len + 0.6);
+            o.stop(rel + 0.5); // ~8 constantes de tempo: já em silêncio
             nodes.push(o);
         });
-        g.connect(out);
+        g.connect(bus);
         return nodes;
     };
 
@@ -343,22 +393,33 @@
         if (current) { current.stop(); current = null; }
     }
 
-    function playEvents(fig, events, bpm, btn) {
+    async function playEvents(fig, events, bpm, btn) {
         const ac = audio();
         if (!ac) return;
         const wasMine = current && current.fig === fig;
         stopCurrent();
         if (wasMine) return; // tocar de novo no mesmo botão para
+        const me = { fig, stop: () => { me.stopped = true; } };
+        current = me;
+        btn.textContent = "⏹ Parar";
+        await wakeUp(ac);
+        if (me.stopped) { btn.textContent = "▶ Ouvir"; return; }
         const beat = 60 / bpm;
+        // Volume da música toda: só para apagá-la no fim ou no Parar (em curva, sem corte seco).
         const master = ac.createGain();
         master.gain.value = 1;
-        master.connect(ac.destination);
-        const t0 = ac.currentTime + 0.08;
+        master.connect(out);
+        const LEAD = phone ? 0.12 : 0.08;
+        const t0 = ac.currentTime + LEAD;
+        const lagMs = (LEAD + (ac.baseLatency || 0) + (ac.outputLatency || 0)) * 1000;
         const timers = [];
+        const live = new Set();
         let end = 0;
         // Notas ligadas: a 2ª não toca de novo, só alonga a 1ª.
+        const notes = [];
         const skip = new Set();
         events.forEach((e, i) => {
+            end = Math.max(end, e.t + e.dur);
             if (!e.midis.length || skip.has(i)) return;
             let len = e.dur;
             let j = i;
@@ -369,27 +430,45 @@
                 len += events[nx].dur;
                 j = nx;
             }
-            e.midis.forEach((m) => tone(ac, m, t0 + e.t * beat, len * beat * 0.95, e.hand === "me" ? 0.1 : 0.15, master));
+            notes.push({ at: e.t * beat, len: len * beat * 0.95, midis: e.midis, gain: e.hand === "me" ? 0.09 : 0.13 });
         });
+        notes.sort((x, y) => x.at - y.at);
+        // Agenda aos poucos (o próximo meio segundo de música): criar todas as notas de uma
+        // vez pesava no celular nas músicas longas.
+        let next = 0;
+        const feed = () => {
+            const until = ac.currentTime - t0 + 0.6;
+            while (next < notes.length && notes[next].at <= until) {
+                const n = notes[next++];
+                const at = Math.max(t0 + n.at, ac.currentTime + 0.02);
+                n.midis.forEach((m) => tone(ac, m, at, n.len, n.gain, master).forEach((o) => {
+                    live.add(o);
+                    o.onended = () => live.delete(o);
+                }));
+            }
+            if (next < notes.length) timers.push(setTimeout(feed, 150));
+        };
+        feed();
         events.forEach((e) => {
-            end = Math.max(end, e.t + e.dur);
             const el = fig.querySelector(`[data-k="${e.id}"]`);
             if (!el) return;
-            timers.push(setTimeout(() => el.classList.add("toca"), (0.08 + e.t * beat) * 1000));
-            timers.push(setTimeout(() => el.classList.remove("toca"), (0.08 + (e.t + e.dur) * beat) * 1000));
+            timers.push(setTimeout(() => el.classList.add("toca"), lagMs + e.t * beat * 1000));
+            timers.push(setTimeout(() => el.classList.remove("toca"), lagMs + (e.t + e.dur) * beat * 1000));
         });
-        btn.textContent = "⏹ Parar";
         fig.classList.add("tocando");
         const finish = () => {
             timers.forEach(clearTimeout);
             fig.querySelectorAll(".toca").forEach((el) => el.classList.remove("toca"));
             fig.classList.remove("tocando");
             btn.textContent = "▶ Ouvir";
-            master.gain.setTargetAtTime(0.0001, ac.currentTime, 0.03);
-            setTimeout(() => master.disconnect(), 300);
+            const now = ac.currentTime;
+            master.gain.cancelScheduledValues(now);
+            master.gain.setTargetAtTime(0, now, 0.025);
+            live.forEach((o) => { try { o.stop(now + 0.25); } catch { /* já parou */ } });
+            setTimeout(() => master.disconnect(), 400);
         };
-        timers.push(setTimeout(() => { if (current?.fig === fig) { current = null; finish(); } }, (0.3 + end * beat) * 1000));
-        current = { fig, stop: finish };
+        timers.push(setTimeout(() => { if (current === me) { current = null; finish(); } }, lagMs + 600 + end * beat * 1000));
+        me.stop = finish;
     }
 
     // ---------------------------------------------------------------
@@ -424,9 +503,7 @@
         fig.querySelectorAll(".tecla").forEach((k) => {
             const hit = (ev) => {
                 ev.preventDefault();
-                const ac = audio();
-                if (!ac) return;
-                tone(ac, Number(k.dataset.midi), ac.currentTime + 0.01, 0.7);
+                soon((ac, t) => tone(ac, Number(k.dataset.midi), t, 0.7));
                 k.classList.add("toca");
                 setTimeout(() => k.classList.remove("toca"), 260);
             };
@@ -463,11 +540,10 @@
         el.innerHTML = `<svg viewBox="0 0 ${W} ${Y0 + 4 * DY + 6}" width="${W}" height="${Y0 + 4 * DY + 6}" role="img" aria-label="Acorde ${el.dataset.nome} no violão">${s}</svg>`;
         el.title = `Tocar ${el.dataset.nome}`;
         el.addEventListener("click", () => {
-            const ac = audio();
-            if (!ac) return;
-            const t = ac.currentTime + 0.02;
-            let k = 0;
-            casas.forEach((c, i) => { if (c !== "x") tone(ac, OPEN[i] + Number(c), t + 0.045 * k++, 1.6, 0.09); });
+            soon((ac, t) => {
+                let k = 0;
+                casas.forEach((c, i) => { if (c !== "x") tone(ac, OPEN[i] + Number(c), t + 0.045 * k++, 1.6, 0.09); });
+            });
             el.classList.add("toca");
             setTimeout(() => el.classList.remove("toca"), 400);
         });
@@ -489,9 +565,7 @@
         }
         el.innerHTML = `<svg viewBox="0 0 40 168" width="40" height="168" role="img" aria-label="Flauta doce: ${el.dataset.nome}">${s}</svg><b>${el.dataset.nome}</b>`;
         el.addEventListener("click", () => {
-            const ac = audio();
-            if (!ac) return;
-            tone(ac, Number(el.dataset.midi), ac.currentTime + 0.01, 0.8, 0.12);
+            soon((ac, t) => tone(ac, Number(el.dataset.midi), t, 0.8, 0.12));
             el.classList.add("toca");
             setTimeout(() => el.classList.remove("toca"), 400);
         });

@@ -54,7 +54,7 @@
                 const phone = window.matchMedia?.("(pointer: coarse)").matches;
                 this.phone = phone;
                 try { this.ctx = new AC(phone ? { latencyHint: "playback" } : undefined); } catch { this.ctx = new AC(); }
-                if (phone) this.MAX_VOICES = 48;
+                if (phone) this.MAX_VOICES = 84;
                 // Folga maior que um bloco de áudio do aparelho (no celular o áudio é calculado
                 // em blocos de 20 a 80 ms, adiantado): o que for agendado já cai no futuro.
                 this.LEAD = Math.max(phone ? 0.06 : 0.03, 0.03 + Math.min(0.08, this.ctx.baseLatency || 0));
@@ -209,9 +209,9 @@
          * release sem decay: segundos para apagar depois que a luz apaga
          * reverb  quanto do som vai para o eco (0 a 1)
          */
-        tone(freq, seconds, { wave = "sine", gain = 0.12, delay = 0, attack = 0.03, decay = false, raw = false, ring = 0, release = 0.06, reverb = 0, damp = 0, key = 0 } = {}) {
+        tone(freq, seconds, { wave = "sine", gain = 0.12, delay = 0, attack = 0.03, decay = false, raw = false, ring = 0, release = 0.06, reverb = 0, damp = 0, key = 0, bus = null } = {}) {
             const ctx = this.ensure();
-            if (!ctx || !this.enabled) return;
+            if (!ctx || !this.enabled) return null;
             const t = ctx.currentTime + delay + this.LEAD;
             const end = t + Math.max(0.12, seconds);
             const osc = ctx.createOscillator();
@@ -230,18 +230,22 @@
                 stopAt = end + release;
             }
             // Abafador (pedal levantado): a nota que ainda soa some em ~0,15 s.
-            const tail = (damp ? this.damper(g, t + damp) : g).connect(ctx.createGain()); // fader (ver fade)
+            const env = damp ? this.damper(g, t + damp) : g;
             if (damp) stopAt = Math.min(stopAt, t + damp + 0.4);
+            osc.connect(g);
+            osc.start(t);
+            osc.stop(stopAt + 0.3);
+            // Harmônico de uma nota (ver synth): sai pelo fader da nota, que é quem conta como voz.
+            if (bus) { env.connect(bus); return { osc, end: stopAt + 0.3, t }; }
+            const tail = env.connect(ctx.createGain()); // fader (ver fade)
             if (reverb && !raw) {
                 const send = ctx.createGain();
                 send.gain.value = reverb;
                 tail.connect(send).connect(this.reverbIn());
             }
-            osc.connect(g);
             tail.connect(raw ? this.rawOut : this.out);
-            osc.start(t);
-            osc.stop(stopAt + 0.3);
-            this.track(osc, tail, key, t);
+            this.track([osc], tail, key, t);
+            return { osc, end: stopAt + 0.3, t };
         },
         /**
          * Abafador do piano: depois do envelope da nota, um volume que fica em 1 e, no
@@ -257,19 +261,28 @@
         // Notas soando agora (para a pausa da música calar tudo na hora). Em ordem de
         // início: a primeira é a mais antiga.
         live: new Set(),
-        // Máximo de vozes (osciladores ou amostras) soando juntas: passando disso, a mais
-        // antiga some num corte macio. Evita som estourado e o celular engasgando.
-        MAX_VOICES: 96,
+        // Máximo de osciladores ou amostras soando juntos: passando disso, a nota mais antiga
+        // some num corte macio. Evita som estourado e o celular engasgando. Conta-se o peso
+        // (o Piano gerado tem 6 harmônicos por nota) mas apaga-se a nota inteira: antes cada
+        // harmônico era uma voz e, com pedal (Clair de Lune), o som principal de uma nota
+        // ainda forte era cortado em 50 ms no meio da música — um quase estalo.
+        MAX_VOICES: 192,
+        weight: 0,
         // g = o "fader" da nota: um volume só para apagá-la (fica em 1; o envelope da nota é
         // outro). Apagar mexendo no envelope em andamento dava pulos de volume.
-        track(node, g, key = 0, start = 0) {
-            const item = { node, g, key, start };
+        // nodes = os osciladores (ou a amostra) da nota; last = o que termina por último.
+        track(nodes, g, key = 0, start = 0, last = nodes[0]) {
+            const item = { nodes, g, key, start };
             this.live.add(item);
-            node.onended = () => this.live.delete(item);
-            if (this.live.size > this.MAX_VOICES) {
+            this.weight += nodes.length;
+            last.onended = () => this.drop(item);
+            while (this.weight > this.MAX_VOICES && this.live.size > 1) {
                 const oldest = this.live.values().next().value;
-                this.fade(oldest, 0.05);
+                this.fade(oldest, 0.15);
             }
+        },
+        drop(item) {
+            if (this.live.delete(item)) this.weight -= item.nodes.length;
         },
         /**
          * Leva um volume a `to`, daqui a `delay` segundos, numa curva que sempre parte do
@@ -288,14 +301,12 @@
         /** Apaga uma voz em `secs` segundos (sem estalo). */
         fade(item, secs) {
             const now = this.ctx.currentTime;
-            const { node, g } = item;
-            this.live.delete(item);
-            try {
-                // Nota agendada que ainda não começou: é cancelada antes de tocar. Descer o volume
-                // dela daria um estouro (antes do envelope o volume do oscilador ainda é 1).
-                if (item.start > now + this.LEAD + 0.005) { node.stop(now); return; }
-                node.stop(this.glide(g.gain, 0, 0, Math.max(0.03, secs)) + 0.02);
-            } catch { /* já parou */ }
+            const { nodes, g } = item;
+            this.drop(item);
+            // Nota agendada que ainda não começou: é cancelada antes de tocar. Descer o volume
+            // dela daria um estouro (antes do envelope o volume do oscilador ainda é 1).
+            const at = item.start > now + this.LEAD + 0.005 ? now : this.glide(g.gain, 0, 0, Math.max(0.03, secs)) + 0.02;
+            nodes.forEach((node) => { try { node.stop(at); } catch { /* já parou */ } });
         },
         /** Tecla solta (teclado MIDI): a nota dessa frequência para, como o abafador do piano. */
         release(key, secs = 0.15) {
@@ -381,7 +392,7 @@
             fader.connect(this.out);
             src.start(t);
             if (damp) src.stop(Math.min(t + buffer.duration / rate, t + expr.pedal + 0.4));
-            this.track(src, fader, freq, t);
+            this.track([src], fader, freq, t);
             // Som sem loop que acaba antes da nota (Eletrônico, notas longas): apaga antes do
             // fim do arquivo, que parava seco no meio da onda (estalo).
             const fileEnd = t + buffer.duration / rate;
@@ -418,7 +429,7 @@
             const opt = SOUNDS[timbre] || SOUNDS[this.timbre] || SOUNDS.suave;
             // A mesma tecla batida de novo com o pedal: a nota anterior dela é abafada
             // (como no piano, o martelo para a corda antes de bater outra vez).
-            if (expr?.pedal && this.ctx) [...this.live].forEach((item) => { if (item.key === freq) this.fade(item, 0.08); });
+            if (expr?.pedal && this.ctx) [...this.live].forEach((item) => { if (item.key === freq) this.fade(item, 0.1); });
             if (opt.type === "sample") {
                 if (this.sample(opt, freq, seconds, delay, expr)) return;
                 this.load(timbre);
@@ -432,15 +443,31 @@
             // e o abafador corta quando o pedal levanta.
             const long = expr && tb.decay ? 1.8 * Math.min(2, Math.max(0.6, Math.sqrt(261.63 / freq))) : 1;
             const damp = expr && tb.decay ? expr.pedal : 0;
-            tb.partials.forEach(([mult, vol, wave = tb.wave]) =>
+            const ctx = this.ensure();
+            if (!ctx || !this.enabled) return;
+            // Um fader (e um envio para o eco) para a nota toda: os harmônicos são uma voz só.
+            const bus = ctx.createGain();
+            bus.connect(tb.raw ? this.rawOut : this.out);
+            if (tb.reverb && !tb.raw) {
+                const send = ctx.createGain();
+                send.gain.value = tb.reverb;
+                bus.connect(send).connect(this.reverbIn());
+            }
+            // Harmônicos acima de 6 kHz quase não passam do filtro que arredonda os agudos:
+            // não são gerados (menos trabalho para o aparelho nos trechos cheios).
+            const parts = tb.partials.filter(([mult], i) => i === 0 || freq * mult < 6000);
+            const made = parts.map(([mult, vol, wave = tb.wave]) =>
                 this.tone(freq * mult, seconds, {
                     // Nota mais suave = também menos brilho (harmônicos agudos mais baixos).
                     wave, delay, gain: 0.13 * vol * (tb.gain ?? 1) * vel * (mult >= 3 ? Math.sqrt(vel) : 1),
                     attack: tb.attack, decay: tb.decay, raw: tb.raw,
                     // Harmônicos agudos somem antes (como numa corda de piano).
                     ring: tb.ring ? (tb.ring * long) / Math.sqrt(mult) : 0,
-                    release: tb.release, reverb: tb.reverb, damp, key: freq,
-                }));
+                    release: tb.release, damp, key: freq, bus,
+                })).filter(Boolean);
+            if (!made.length) return;
+            const last = made.reduce((a, b) => (b.end > a.end ? b : a));
+            this.track(made.map((m) => m.osc), bus, freq, made[0].t, last.osc);
         },
         /** Notas em sequência no som escolhido (o mesmo dos botões). */
         melody(freqs, stepMs, noteSeconds) {
