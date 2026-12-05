@@ -166,6 +166,23 @@ window.DINO_GAMES = [
         ],
     },
     {
+        id: "poker",
+        title: "Poker",
+        icon: "poker",
+        path: "Poker/index.html",
+        color: "#dc2626",
+        description: "Poker só por diversão, na regra mais jogada: 2 cartas na mão e 5 na mesa (as fichas não valem dinheiro): contra o computador em 3 níveis ou com amigos no mesmo aparelho. Tabela das mãos, regras e dica com a chance de ganhar.",
+        controls: [
+            ["P / Espaço", "Passar ou pagar"],
+            ["A", "Apostar / aumentar (Enter confirma)"],
+            ["D", "Desistir"],
+            ["H", "Dica (chance de ganhar)"],
+            ["Enter", "Próxima mão"],
+            ["N", "Nova partida"],
+            ["M", "Som liga/desliga"],
+        ],
+    },
+    {
         id: "memoria",
         title: "Jogo da Memória",
         icon: "brain",
@@ -284,6 +301,6 @@ window.DINO_GAMES = [
 // Jogo novo sem grupo aparece no fim, em "Outros".
 window.DINO_GROUPS = [
     { id: "musica", title: "Memória, música e palavras", games: ["siga-o-dino", "memoria", "palavra"] },
-    { id: "tabuleiro", title: "Tabuleiro e cartas", games: ["xadrez", "damas", "domino", "paciencia", "batalha-naval", "pontos-quadrados"] },
+    { id: "tabuleiro", title: "Tabuleiro e cartas", games: ["xadrez", "damas", "domino", "paciencia", "poker", "batalha-naval", "pontos-quadrados"] },
     { id: "acao", title: "Ação e arcade", games: ["tetris", "space-invaders", "dino-come-come", "cobrinha", "dino-rally", "aerohockey", "labirinto"] },
 ];

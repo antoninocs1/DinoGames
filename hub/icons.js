@@ -18,6 +18,7 @@
         letters: svg('<rect x="2.5" y="7" width="5.5" height="10" rx="1.2"/><rect x="9.25" y="7" width="5.5" height="10" rx="1.2"/><rect x="16" y="7" width="5.5" height="10" rx="1.2"/><path d="M4 14l1.25-4 1.25 4M10.8 10h2.4l-2.4 4h2.4"/>'),
         chess: svg('<path d="M12 3v3M10.5 4.5h3"/><path d="M12 7.5a2 2 0 0 0-1.2 3.6C8.4 11.5 6 13 6 15.8c0 1.6 1 2.8 2 3.7h8c1-.9 2-2.1 2-3.7 0-2.8-2.4-4.3-4.8-4.7A2 2 0 0 0 12 7.5z"/><path d="M6 21h12"/>'),
         cards: svg('<rect width="11" height="15" x="2.5" y="5" rx="1.6" transform="rotate(-12 8 12.5)"/><rect width="11" height="15" x="10.5" y="4" rx="1.6"/><path d="M16 9.2c-.8-1-2.4-.5-2.1.9.2 1 2.1 2.4 2.1 2.4s1.9-1.4 2.1-2.4c.3-1.4-1.3-1.9-2.1-.9z" fill="currentColor"/>'),
+        poker: svg('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>'),
         simon: svg('<circle cx="12" cy="12" r="10"/><path d="M12 2v6"/><path d="M12 16v6"/><path d="M2 12h6"/><path d="M16 12h6"/><circle cx="12" cy="12" r="3"/>'),
         dotsboxes: svg('<path d="M4 4h8v8H4z"/><path d="M12 4h8"/><path d="M20 12v8"/><circle cx="4" cy="20" r=".6" fill="currentColor"/><circle cx="12" cy="20" r=".6" fill="currentColor"/><circle cx="12" cy="12" r=".6" fill="currentColor"/>'),
         chomp: svg('<path d="M20 7.5A9 9 0 1 0 20 16.5L12 12Z"/><path d="M7 5.5 8 3l1.6 2.2"/><circle cx="10" cy="8" r=".9" fill="currentColor"/><circle cx="21" cy="12" r=".6" fill="currentColor"/>'),

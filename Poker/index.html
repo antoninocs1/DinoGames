@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#10251b">
+    <title>Poker</title>
+    <link rel="icon" type="image/svg+xml" href="../assets/dino.svg">
+    <link rel="stylesheet" href="../assets/combobox.css?v=1.123">
+    <link rel="stylesheet" href="style.css?v=1.123">
+</head>
+<body data-mesa="feltro" data-verso="azul">
+    <main class="app">
+        <header class="bar">
+            <div class="brand">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#c8323a"/><circle cx="12" cy="12" r="10" fill="none" stroke="#fff" stroke-width="2.4" stroke-dasharray="3.2 4.6"/><circle cx="12" cy="12" r="6" fill="#fff8"/><path d="M12 8.2c-1.4 1.7-3.2 2.7-3.2 4.2 0 1 .8 1.7 1.7 1.7.6 0 1-.3 1.2-.6l-.5 2.3h1.6l-.5-2.3c.2.3.6.6 1.2.6.9 0 1.7-.7 1.7-1.7 0-1.5-1.8-2.5-3.2-4.2z" fill="#1b1f2a"/></svg>
+                </span>
+                <div>
+                    <p class="eyebrow">Jogo de cartas · só por diversão</p>
+                    <h1>Poker</h1>
+                </div>
+            </div>
+
+            <div class="settings">
+                <label class="field">
+                    <span>Computador</span>
+                    <select id="level" aria-label="Nível do computador">
+                        <option value="facil">Fácil</option>
+                        <option value="medio">Médio</option>
+                        <option value="dificil">Difícil</option>
+                    </select>
+                </label>
+                <label class="field">
+                    <span>Velocidade</span>
+                    <select id="speed" aria-label="Velocidade das jogadas do computador">
+                        <option value="devagar">Devagar</option>
+                        <option value="normal">Normal</option>
+                        <option value="rapida">Rápida</option>
+                    </select>
+                </label>
+                <label class="field">
+                    <span>Mesa</span>
+                    <select id="mesa" aria-label="Aparência da mesa">
+                        <option value="feltro">Feltro verde</option>
+                        <option value="madeira">Madeira</option>
+                        <option value="noite">Noite azul</option>
+                        <option value="vinho">Vinho</option>
+                    </select>
+                </label>
+                <label class="field">
+                    <span>Verso</span>
+                    <select id="verso" aria-label="Cor do verso das cartas">
+                        <option value="azul">Azul</option>
+                        <option value="vermelho">Vermelho</option>
+                        <option value="verde">Verde Dino</option>
+                        <option value="roxo">Roxo</option>
+                    </select>
+                </label>
+            </div>
+        </header>
+
+        <section class="layout">
+            <div class="table-area">
+                <div class="table" id="table">
+                    <div class="felt"></div>
+                    <div class="center">
+                        <div class="street" id="street"></div>
+                        <div class="board" id="board" aria-label="Cartas da mesa"></div>
+                        <div class="pot" id="pot"><span class="chip" aria-hidden="true"></span><span>Pote <strong id="pot-value">0</strong></span></div>
+                        <div class="message" id="message" aria-live="polite"></div>
+                    </div>
+                    <div id="seats"></div>
+                    <div class="toast" id="toast" aria-live="polite"></div>
+                    <div class="overlay" id="overlay" hidden>
+                        <div class="overlay-card">
+                            <div class="overlay-icon" id="overlay-icon">🏆</div>
+                            <h2 id="overlay-title">Fim de jogo</h2>
+                            <p id="overlay-text"></p>
+                            <div class="overlay-actions">
+                                <button class="btn primary" id="overlay-new" type="button">Nova partida</button>
+                                <button class="btn" id="overlay-close" type="button">Ver mesa</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="me" id="me">
+                    <div class="cover" id="cover" hidden>
+                        <p>Vez de <strong id="cover-name"></strong></p>
+                        <small>Passe o aparelho. Os outros não podem olhar!</small>
+                        <button class="btn primary" id="btn-reveal" type="button">👀 Ver minhas cartas</button>
+                    </div>
+                    <div class="me-main" id="me-main">
+                        <div class="me-cards">
+                            <div class="hole" id="hole"></div>
+                            <div class="me-info">
+                                <strong id="me-name">Você</strong>
+                                <span class="chips-line">Fichas: <b id="me-chips">0</b></span>
+                                <span class="hand-name" id="hand-name"></span>
+                            </div>
+                        </div>
+                        <div class="controls" id="controls">
+                            <div class="raise-box" id="raise-box" hidden>
+                                <div class="presets">
+                                    <button class="btn small" type="button" data-preset="min">Mínimo</button>
+                                    <button class="btn small" type="button" data-preset="half">½ pote</button>
+                                    <button class="btn small" type="button" data-preset="pot">Pote</button>
+                                    <button class="btn small" type="button" data-preset="all">Tudo</button>
+                                </div>
+                                <div class="slider-row">
+                                    <button class="btn small icon" type="button" id="raise-minus" aria-label="Menos">−</button>
+                                    <input type="range" id="raise-range" min="0" max="100" step="5" aria-label="Valor da aposta">
+                                    <button class="btn small icon" type="button" id="raise-plus" aria-label="Mais">+</button>
+                                </div>
+                                <div class="raise-actions">
+                                    <button class="btn" type="button" id="raise-cancel">Voltar</button>
+                                    <button class="btn primary" type="button" id="raise-ok">Apostar</button>
+                                </div>
+                            </div>
+                            <div class="action-row" id="action-row">
+                                <button class="btn act fold" id="btn-fold" type="button" title="Desistir (D)">Desistir</button>
+                                <button class="btn act call" id="btn-call" type="button" title="Passar ou pagar (P)">Passar</button>
+                                <button class="btn act raise" id="btn-raise" type="button" title="Apostar ou aumentar (A)">Apostar</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <aside class="panel">
+                <div class="status" id="status" aria-live="polite">Embaralhando…</div>
+
+                <div class="actions">
+                    <button class="btn primary" id="btn-new" type="button" title="Nova partida (N)">Nova partida</button>
+                    <button class="btn" id="btn-hint" type="button" title="Dica (H)">💡 Dica</button>
+                    <button class="btn icon" id="btn-sound" type="button" title="Som (M)" aria-label="Ligar/desligar som">🔊</button>
+                </div>
+
+                <div class="card hint-card" id="hint-card" hidden></div>
+
+                <div class="card ranking">
+                    <h2>Mãos do poker <small>da melhor para a pior</small></h2>
+                    <ol class="hands-table" id="hands-table"></ol>
+                    <p class="note">As cartas apagadas não fazem parte do jogo; servem só de desempate (a "carta lateral" ou <em>kicker</em>). Os naipes valem todos igual.</p>
+                </div>
+
+                <div class="card history">
+                    <h2>Jogadas <small id="hand-no"></small></h2>
+                    <ol class="moves" id="moves"></ol>
+                </div>
+
+                <details class="card rules">
+                    <summary>Regras do poker</summary>
+                    <h3>O baralho</h3>
+                    <ul>
+                        <li>52 cartas, 4 naipes (♠ espadas, ♥ copas, ♦ ouros, ♣ paus). Nenhum naipe vale mais que outro.</li>
+                        <li>O Ás é a maior carta e o 2 a menor. O Ás também vale 1 na sequência A-2-3-4-5.</li>
+                    </ul>
+                    <h3>A mão</h3>
+                    <ul>
+                        <li>Cada jogador recebe <strong>2 cartas</strong> que só ele vê. Na mesa saem <strong>5 cartas</strong> que servem para todos.</li>
+                        <li>Vale o melhor jogo de <strong>5 cartas</strong> entre as 7 (pode usar as duas suas, uma ou nenhuma).</li>
+                        <li>O <strong>dealer</strong> (botão <span class="dealer-inline">D</span>) muda a cada mão, para a esquerda. O 1º à esquerda dele põe o <strong>small blind</strong> e o seguinte o <strong>big blind</strong> (apostas obrigatórias, para sempre ter o que disputar).</li>
+                    </ul>
+                    <h3>As 4 rodadas de apostas</h3>
+                    <ol>
+                        <li><strong>Pré-flop:</strong> depois das 2 cartas, começa quem está à esquerda do big blind.</li>
+                        <li><strong>Flop:</strong> abrem-se 3 cartas na mesa.</li>
+                        <li><strong>Turn:</strong> abre-se a 4ª carta.</li>
+                        <li><strong>River:</strong> abre-se a 5ª carta. Depois da última rodada, quem ainda está no jogo mostra as cartas (<em>showdown</em>).</li>
+                    </ol>
+                    <p>Do flop em diante, começa o primeiro à esquerda do dealer.</p>
+                    <h3>Na sua vez</h3>
+                    <ul>
+                        <li><strong>Passar</strong> (pedir mesa): quando ninguém apostou, segue sem pôr fichas.</li>
+                        <li><strong>Pagar:</strong> põe as fichas para igualar a maior aposta.</li>
+                        <li><strong>Apostar / Aumentar:</strong> põe mais fichas; os outros têm de pagar, aumentar ou desistir. O aumento mínimo é o tamanho do último aumento (no início, o big blind).</li>
+                        <li><strong>Desistir:</strong> larga as cartas e as fichas que já pôs no pote.</li>
+                        <li><strong>All-in (Tudo):</strong> aposta todas as fichas. Se alguém tem mais, o que passa do seu valor forma um <em>pote lateral</em>, que você não disputa.</li>
+                    </ul>
+                    <h3>Quem ganha</h3>
+                    <ul>
+                        <li>Se todos desistem, o último que ficou leva o pote sem mostrar as cartas.</li>
+                        <li>No showdown ganha a melhor mão (veja a tabela). Mesmo tipo de mão: vale a carta mais alta do jogo e depois a carta lateral. Empate de verdade divide o pote.</li>
+                        <li>Quem fica sem fichas sai da partida. Ganha quem ficar com todas.</li>
+                    </ul>
+                    <p class="note">🎲 <strong>Só por diversão:</strong> as fichas são pontos do jogo, não valem nada e não se compram. Apostar dinheiro não é a ideia aqui.</p>
+                </details>
+
+                <p class="keys">P passa/paga · A aposta · D desiste · H dica · N nova partida · M som</p>
+            </aside>
+        </section>
+    </main>
+
+    <!-- Configurar a partida -->
+    <div class="setup" id="setup" hidden>
+        <form class="setup-card" id="setup-form">
+            <h2>Nova partida</h2>
+            <p class="setup-sub">Jogue contra o computador ou com amigos no mesmo aparelho (cada um vê as suas cartas na sua vez).</p>
+            <div class="setup-grid">
+                <label class="field">
+                    <span>Jogadores na mesa</span>
+                    <select id="setup-count" aria-label="Jogadores na mesa">
+                        <option value="2">2</option>
+                        <option value="3">3</option>
+                        <option value="4">4</option>
+                        <option value="5">5</option>
+                        <option value="6">6</option>
+                    </select>
+                </label>
+                <label class="field">
+                    <span>Fichas de cada um</span>
+                    <select id="setup-chips" aria-label="Fichas de cada um">
+                        <option value="500">500</option>
+                        <option value="1000">1.000</option>
+                        <option value="2000">2.000</option>
+                    </select>
+                </label>
+                <label class="field">
+                    <span>Blinds</span>
+                    <select id="setup-blinds" aria-label="Blinds iniciais">
+                        <option value="5">5 / 10</option>
+                        <option value="10">10 / 20</option>
+                        <option value="25">25 / 50</option>
+                    </select>
+                </label>
+                <label class="field">
+                    <span>Blinds dobram</span>
+                    <select id="setup-up" aria-label="De quanto em quanto os blinds dobram">
+                        <option value="10">a cada 10 mãos</option>
+                        <option value="5">a cada 5 mãos (mais rápido)</option>
+                        <option value="0">nunca</option>
+                    </select>
+                </label>
+            </div>
+            <div class="setup-seats" id="setup-seats"></div>
+            <div class="setup-actions">
+                <button class="btn" type="button" id="setup-cancel">Cancelar</button>
+                <button class="btn primary" type="submit">Começar</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="confetti" id="confetti" aria-hidden="true"></div>
+
+    <script src="../assets/combobox.js?v=1.123"></script>
+    <script src="engine.js?v=1.123"></script>
+    <script src="game.js?v=1.123"></script>
+</body>
+</html>
