@@ -1,6 +1,6 @@
 // Service worker do DinoGames: deixa os jogos disponíveis offline e permite instalar como app.
 // Ao alterar arquivos do projeto, aumente CACHE_VERSION para que os usuários recebam a atualização.
-const CACHE_VERSION = "dinogames-v1.130";
+const CACHE_VERSION = "dinogames-v1.131";
 
 // As músicas do Siga o Dino (os .txt) vêm da lista dele: incluir uma música não mexe aqui.
 importScripts("SigaDino/musicas/lista.js");
@@ -172,7 +172,9 @@ const APP_FILES = [
 self.addEventListener("install", (event) => {
     event.waitUntil(
         caches.open(CACHE_VERSION)
-            .then((cache) => cache.addAll(APP_FILES))
+            // cache "reload": baixa do servidor, nunca a cópia antiga guardada pelo navegador
+            // (o GitHub Pages deixa cada arquivo 10 minutos no cache do navegador).
+            .then((cache) => cache.addAll(APP_FILES.map((url) => new Request(url, { cache: "reload" }))))
             .then(() => self.skipWaiting())
     );
 });
@@ -193,7 +195,10 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(
         caches.open(CACHE_VERSION).then(async (cache) => {
             try {
-                const response = await fetch(request);
+                // "no-cache": confere com o servidor (rápido quando não mudou), sem usar a cópia
+                // velha do navegador — senão uma música alterada demorava até 10 minutos para chegar.
+                // (A navegação não aceita outras opções: vai como veio.)
+                const response = await fetch(request, request.mode === "navigate" ? undefined : { cache: "no-cache" });
                 if (response.ok) cache.put(request, response.clone());
                 return response;
             } catch {

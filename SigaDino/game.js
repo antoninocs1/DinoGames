@@ -2643,7 +2643,8 @@
         mu.name.textContent = `${song.name}${song.dirty ? " •" : ""}`;
         // A lista Música mostra a música do editor (a escolhida dela), ou "Escolha…" se for outra.
         const pick = $("song-pick");
-        if (pick) pick.value = MUSIC.EXAMPLES.find((e) => e.file === song.name)?.id || "";
+        // Texto mudado no editor: fica "Escolha…", para escolher a música de novo trazer a do arquivo.
+        if (pick) pick.value = (!song.edited && MUSIC.EXAMPLES.find((e) => e.file === song.name)?.id) || "";
         mu.transp.textContent = song.transp ? `${song.transp > 0 ? "+" : "−"}${Math.abs(song.transp)}` : "Tom";
     };
     const setSongText = (text, name, handle = null) => {

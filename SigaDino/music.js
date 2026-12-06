@@ -675,7 +675,7 @@
         /** Texto de uma música da lista: baixa o .txt na 1ª vez (offline, vem do cache do app). */
         async load(ex) {
             if (typeof ex.text !== "string") {
-                ex.pending ??= fetch(`musicas/${ex.file}`)
+                ex.pending ??= fetch(`musicas/${ex.file}`, { cache: "no-cache" })
                     .then((r) => (r.ok ? r.text() : Promise.reject(new Error(r.status))))
                     .finally(() => { ex.pending = null; });
                 ex.text = (await ex.pending).replace(/\r\n/g, "\n");
