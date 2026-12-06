@@ -280,6 +280,23 @@ window.DINO_GAMES = [
         ],
     },
     {
+        id: "campo-minado",
+        title: "Campo Minado",
+        icon: "mine",
+        path: "CampoMinado/index.html",
+        color: "#2496f1",
+        description: "Abra todas as células sem bomba: os números contam as bombas em volta. Níveis Iniciante, Intermediário, Especialista ou do seu tamanho; a 1ª célula nunca tem bomba; bandeiras, melhores tempos e histórico de partidas.",
+        controls: [
+            ["Clique / toque", "Abrir"],
+            ["Botão direito / toque longo", "Bandeira e ?"],
+            ["Clique no número", "Abrir em volta (com as bandeiras certas)"],
+            ["Setas + Espaço", "Mover e abrir"],
+            ["F", "Bandeira"],
+            ["N", "Novo jogo"],
+            ["M", "Som liga/desliga"],
+        ],
+    },
+    {
         id: "canhao",
         title: "Canhão",
         icon: "cannon",
@@ -318,6 +335,6 @@ window.DINO_GAMES = [
 // Jogo novo sem grupo aparece no fim, em "Outros".
 window.DINO_GROUPS = [
     { id: "musica", title: "Memória, música e palavras", games: ["siga-o-dino", "memoria", "palavra"] },
-    { id: "tabuleiro", title: "Tabuleiro e cartas", games: ["xadrez", "damas", "domino", "paciencia", "poker", "batalha-naval", "pontos-quadrados"] },
+    { id: "tabuleiro", title: "Tabuleiro e cartas", games: ["xadrez", "damas", "domino", "paciencia", "poker", "batalha-naval", "pontos-quadrados", "campo-minado"] },
     { id: "acao", title: "Ação e arcade", games: ["tetris", "space-invaders", "dino-come-come", "cobrinha", "dino-rally", "aerohockey", "canhao", "labirinto"] },
 ];

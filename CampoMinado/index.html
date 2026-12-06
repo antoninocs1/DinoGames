@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0c111b">
+    <title>Campo Minado</title>
+    <link rel="icon" type="image/svg+xml" href="../assets/dino.svg">
+    <link rel="stylesheet" href="../assets/combobox.css?v=1.133">
+    <link rel="stylesheet" href="style.css?v=1.133">
+</head>
+<body>
+    <main class="app">
+        <header class="bar">
+            <div class="brand">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><rect x="2" y="2" width="9" height="9" rx="2" fill="#9aa4b2"/><rect x="13" y="2" width="9" height="9" rx="2" fill="#2496f1"/><rect x="2" y="13" width="9" height="9" rx="2" fill="#77afff"/><rect x="13" y="13" width="9" height="9" rx="2" fill="#9aa4b2"/><text x="17.5" y="9.4" text-anchor="middle" font-size="7.5" font-weight="800" fill="#fff" font-family="Segoe UI, sans-serif">1</text><circle cx="17.5" cy="17.5" r="2.6" fill="#111"/><path d="M17.5 13.6v7.8M13.6 17.5h7.8" stroke="#111" stroke-width="1.2"/><circle cx="16.6" cy="16.6" r=".7" fill="#fff"/></svg>
+                </span>
+                <div>
+                    <p class="eyebrow">Ache as bombas</p>
+                    <h1>Campo Minado</h1>
+                </div>
+            </div>
+
+            <div class="settings">
+                <label class="field">
+                    <span>Nível</span>
+                    <select id="opt-level" aria-label="Nível">
+                        <option value="iniciante">Iniciante (9 × 9, 10 bombas)</option>
+                        <option value="intermediario">Intermediário (16 × 16, 40 bombas)</option>
+                        <option value="especialista">Especialista (16 × 30, 99 bombas)</option>
+                        <option value="personalizado">Personalizado</option>
+                    </select>
+                </label>
+                <label class="field custom" data-custom>
+                    <span>Linhas</span>
+                    <input id="opt-rows" type="number" min="2" max="30" inputmode="numeric" aria-label="Linhas">
+                </label>
+                <label class="field custom" data-custom>
+                    <span>Colunas</span>
+                    <input id="opt-cols" type="number" min="2" max="40" inputmode="numeric" aria-label="Colunas">
+                </label>
+                <label class="field custom" data-custom>
+                    <span>Bombas</span>
+                    <input id="opt-mines" type="number" min="1" inputmode="numeric" aria-label="Número de bombas">
+                </label>
+                <label class="field">
+                    <span>Visual</span>
+                    <select id="opt-look" aria-label="Visual das células">
+                        <option value="original">Original (azul)</option>
+                        <option value="cores">Números coloridos</option>
+                    </select>
+                </label>
+            </div>
+        </header>
+
+        <section class="layout">
+            <div class="board-area" id="area">
+                <div class="hud">
+                    <div class="hud-item" title="Bombas que faltam marcar (bombas − bandeiras)"><span>💣</span><b id="mines-left">10</b></div>
+                    <button class="face" id="btn-face" type="button" title="Novo jogo (N)" aria-label="Novo jogo">🙂</button>
+                    <div class="hud-item" title="Tempo"><span>⏱</span><b id="time">00:00</b></div>
+                </div>
+                <div class="board-wrap" id="wrap">
+                    <div class="board" id="board" role="grid" tabindex="0" aria-label="Campo minado"></div>
+                </div>
+                <div class="tools">
+                    <div class="mode" role="group" aria-label="O que o toque faz">
+                        <button class="mode-btn on" id="mode-open" type="button" aria-pressed="true" title="Tocar abre a célula">⛏ Abrir</button>
+                        <button class="mode-btn" id="mode-flag" type="button" aria-pressed="false" title="Tocar põe ou tira a bandeira (F)">🚩 Bandeira</button>
+                    </div>
+                    <span class="cells-left">Células restantes: <b id="cells-left">0/0</b></span>
+                </div>
+            </div>
+
+            <aside class="panel">
+                <div class="status" id="status" aria-live="polite">Toque em qualquer célula para começar. A primeira nunca tem bomba.</div>
+
+                <label class="field name-field">
+                    <span>Nome do jogador</span>
+                    <input id="player" type="text" maxlength="24" autocomplete="nickname" placeholder="Seu nome">
+                </label>
+
+                <div class="actions">
+                    <button class="btn primary" id="btn-new" type="button" title="Novo jogo (N)">Novo jogo</button>
+                    <button class="btn" id="btn-peek" type="button" title="Mostrar todas as células (a partida não vale recorde)">👁 Mostrar</button>
+                    <button class="btn icon" id="btn-sound" type="button" title="Som (M)" aria-label="Ligar/desligar som">🔊</button>
+                </div>
+
+                <div class="card">
+                    <h2>Melhores tempos</h2>
+                    <div class="records" id="records"></div>
+                </div>
+
+                <div class="card history">
+                    <h2>Histórico de partidas <button class="link-btn" id="btn-clear-history" type="button">Limpar</button></h2>
+                    <ol class="history-list" id="history"></ol>
+                </div>
+
+                <details class="card rules">
+                    <summary>Como jogar</summary>
+                    <ul>
+                        <li>Abra todas as células <b>sem bomba</b>. O número diz quantas bombas há nas 8 células em volta; a célula vazia abre as vizinhas sozinha.</li>
+                        <li>A <b>primeira célula</b> nunca tem bomba (nem as vizinhas dela).</li>
+                        <li><b>Bandeira</b> 🚩: botão direito do mouse, <b>toque longo</b> no celular ou o modo <b>🚩 Bandeira</b> embaixo do campo. Tocando de novo vira <b>?</b> (dúvida) e depois some.</li>
+                        <li>Tocando num <b>número</b> que já tem as bandeiras certas em volta, as outras vizinhas abrem de uma vez (também com o botão do meio ou clique duplo).</li>
+                        <li><b>👁 Mostrar</b> mostra o campo todo; <b>Restaurar</b> fecha de novo o que você ainda não abriu. A partida em que você espiou não entra nos melhores tempos.</li>
+                        <li>No <b>Personalizado</b>, escolha as linhas, as colunas e as bombas.</li>
+                        <li>Com o celular em pé, o campo largo do Especialista fica de pé também.</li>
+                    </ul>
+                </details>
+
+                <p class="keys" id="keys">Setas: mover · Espaço/Enter: abrir · F: bandeira · N: novo jogo · M: som</p>
+            </aside>
+        </section>
+    </main>
+
+    <script src="../assets/combobox.js?v=1.133"></script>
+    <script src="game.js?v=1.133"></script>
+</body>
+</html>
