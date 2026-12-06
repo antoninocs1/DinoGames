@@ -188,6 +188,7 @@ body.kb-wide .kb-scroll .device[data-look="teclado"] { flex: 0 0 auto; width: va
 .staff-scroll { flex: 1; min-width: 80px; max-width: 70%; accent-color: var(--accent); }
 .staff-scroll[hidden] { display: none; }
 .staff { touch-action: pan-y; } /* arrastar para os lados rola a partitura; para cima e para baixo, a página */
+body.music-play .staff.pickable .note { cursor: pointer; } /* tocar numa nota põe o cursor do texto nela */
 .staff-figure { margin: 0 0 0 auto; font-size: 11px; color: var(--muted); text-align: right; }
 /* Limpar o pentagrama: só no tocar livre, embaixo à esquerda. */
 .staff-clear {

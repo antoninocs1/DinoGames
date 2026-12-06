@@ -121,7 +121,7 @@ MD:  5F[n1/4]; 5D[n1/4]; 5E[n1/4]; 5C[n1/4];
 ME:  4C[n1/2], 4G[n1/2]; 4C[n1/2], 4G[n1/2];
 
 Compasso 27 (Fá com Dó no baixo):
-MD:  5D[n1/4]; 5C[n1/4]; 5C[n1/4]; 5C[n1/4];
+MD:  5D[n1/4]; 5C[n1/4]; 4A[n1/4]; 5C[n1/4];
 ME:  4C[n1/2], 4F[n1/2]; 4C[n1/2], 4F[n1/2];
 
 Compasso 28 (Dó):
@@ -137,7 +137,7 @@ MD:  5F[n1/4]; 5D[n1/4]; 5E[n1/4]; 5C[n1/4];
 ME:  4C[n1/2], 4G[n1/2]; 4C[n1/2], 4G[n1/2];
 
 Compasso 31 (Fá com Dó no baixo):
-MD:  5D[n1/4]; 5C[n1/4]; 5C[n1/4]; 5C[n1/4];
+MD:  5D[n1/4]; 5C[n1/4]; 4A[n1/4]; 5C[n1/4];
 ME:  4C[n1/2], 4F[n1/2]; 4C[n1/2], 4F[n1/2];
 
 Compasso 32 (Dó — fim):

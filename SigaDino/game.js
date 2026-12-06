@@ -2853,6 +2853,28 @@
     // O botão não tira a marcação do texto (o editor guarda a seleção mesmo sem foco).
     mu.playHere.addEventListener("mousedown", (e) => e.preventDefault());
     mu.playHere.addEventListener("click", () => playSong(true));
+    /**
+     * Tocar numa nota da partitura põe o cursor do texto nela (sem abrir o teclado do celular):
+     * o ⏯ Do cursor toca dali em diante. Tocando a música, ela segue a partir da nota tocada.
+     */
+    staff.onPick((slot) => {
+        if (!isMusic() || practice || !songEvents.length) return;
+        const k = songSlots.findIndex((slots) => (slots || []).includes(slot));
+        const ev = songEvents[k];
+        if (!ev || ev.from == null) return;
+        const playing = songPlaying();
+        if (playing || songPause) stopSong();
+        const ta = mu.text;
+        ta.setSelectionRange(ev.from, ev.from);
+        // Rola o texto até a linha da nota (o editor sem foco não rola sozinho).
+        const line = ta.value.slice(0, ev.from).split("\n").length - 1;
+        const lh = parseFloat(getComputedStyle(ta).lineHeight) || 20;
+        ta.scrollTop = Math.max(0, line * lh - ta.clientHeight / 3);
+        staff.unmarkAll();
+        songEvents.forEach((e, j) => { if (e.at === ev.at) (songSlots[j] || []).forEach((sl) => staff.mark(sl, true)); });
+        if (playing) { playSong(true); return; }
+        setStatus(`📍 Cursor em ${describe(ev)}. Toque em ⏯ Do cursor (ou Ctrl+Enter) para tocar daqui.`, "soft");
+    });
     // ▶ Tocar → ⏸ Pausar → ▶ Continuar (de onde parou); ⏹ Parar volta ao começo.
     const togglePlay = () => {
         if (practice) playSong();

@@ -562,9 +562,35 @@
         let manual = false;      // barra de rolagem / arrastar ligados (opção Rolagem)
         // Arrastar a pauta para os lados (dedo ou mouse) rola a partitura.
         let drag = null;
+        // Toque numa nota (sem arrastar): avisa o jogo qual posição foi escolhida.
+        let onPick = null, tap = null;
+        /** Posição (slot) da coluna mais perto do x tocado, ou -1 (na clave ou sem notas). */
+        const slotAtPoint = (clientX, clientY) => {
+            const m = layer.getScreenCTM();
+            if (!m || !notes.length) return -1;
+            const x = new DOMPoint(clientX, clientY).matrixTransform(m.inverse()).x;
+            if (x < shift + x0 - 14) return -1;
+            let best = -1, gap = Infinity;
+            notes.forEach((n, i) => {
+                if (n.rest && !n.figure) return; // troca de armadura ou de compasso
+                const d = Math.abs(n.x - x);
+                if (d < gap) { gap = d; best = i; }
+            });
+            return best < 0 || gap > DX * 2 ? -1 : first + best;
+        };
         svg.addEventListener("pointerdown", (e) => {
-            if (!manual || e.button > 0 || maxShift() < 1) return;
+            if (e.button > 0) return;
+            tap = { id: e.pointerId, x: e.clientX, y: e.clientY };
+            if (!manual || maxShift() < 1) return;
             drag = { id: e.pointerId, x: e.clientX, shift, moved: false };
+        });
+        svg.addEventListener("pointerup", (e) => {
+            const t = tap;
+            tap = null;
+            if (!onPick || !t || t.id !== e.pointerId || drag?.moved) return;
+            if (Math.hypot(e.clientX - t.x, e.clientY - t.y) > 8) return;
+            const slot = slotAtPoint(e.clientX, e.clientY);
+            if (slot >= 0) onPick(slot);
         });
         svg.addEventListener("pointermove", (e) => {
             if (!drag || e.pointerId !== drag.id) return;
@@ -612,6 +638,8 @@
             refit() { applyView(); emitScroll(); },
             /** Barra de rolagem da partitura: fn(posição, máximo) a cada rolagem. */
             onScroll(fn) { onScroll = fn; },
+            /** fn(slot): tocou numa nota da partitura (sem arrastar). */
+            onPick(fn) { onPick = fn; svg.classList.toggle("pickable", !!fn); },
             /** Rola até a posição px (0 = começo), sem passar do fim. */
             setShift(px) { queueShift(Number(px) || 0); },
             /** Liga a rolagem manual (arrastar a pauta); desligada, a pauta só acompanha a música. */
