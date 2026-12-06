@@ -695,9 +695,12 @@ kbd {
         display: none;
     }
 
+    /* Só o ícone: centralizado no botão quadrado, como os outros botões da barra. */
     .install-btn {
         width: 38px;
         padding: 0;
+        gap: 0;
+        justify-content: center;
     }
 }
 

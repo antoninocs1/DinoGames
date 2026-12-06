@@ -280,6 +280,23 @@ window.DINO_GAMES = [
         ],
     },
     {
+        id: "canhao",
+        title: "Canhão",
+        icon: "cannon",
+        path: "Canhao/index.html",
+        color: "#f59e0b",
+        description: "Acerte o alvo com o canhão: ajuste o ângulo e a força e olhe o vento. Tiro ao alvo com 10 balas ou duelo nos morros contra o computador (3 níveis) ou 2 jogadores.",
+        controls: [
+            ["← →", "Ângulo"],
+            ["↑ ↓", "Força"],
+            ["Espaço", "Atirar"],
+            ["Arrastar e soltar", "Mirar e atirar (mouse ou dedo)"],
+            ["Enter", "Jogar"],
+            ["P / Esc", "Pausar"],
+            ["M", "Som liga/desliga"],
+        ],
+    },
+    {
         id: "cobrinha",
         title: "Cobrinha",
         icon: "snake",
@@ -302,5 +319,5 @@ window.DINO_GAMES = [
 window.DINO_GROUPS = [
     { id: "musica", title: "Memória, música e palavras", games: ["siga-o-dino", "memoria", "palavra"] },
     { id: "tabuleiro", title: "Tabuleiro e cartas", games: ["xadrez", "damas", "domino", "paciencia", "poker", "batalha-naval", "pontos-quadrados"] },
-    { id: "acao", title: "Ação e arcade", games: ["tetris", "space-invaders", "dino-come-come", "cobrinha", "dino-rally", "aerohockey", "labirinto"] },
+    { id: "acao", title: "Ação e arcade", games: ["tetris", "space-invaders", "dino-come-come", "cobrinha", "dino-rally", "aerohockey", "canhao", "labirinto"] },
 ];

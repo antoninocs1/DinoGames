@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0c111b">
+    <title>Canhão</title>
+    <link rel="icon" type="image/svg+xml" href="../assets/dino.svg">
+    <link rel="stylesheet" href="../assets/combobox.css?v=1.132">
+    <link rel="stylesheet" href="style.css?v=1.132">
+</head>
+<body>
+    <main class="app">
+        <header class="bar">
+            <div class="brand">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><rect x="7" y="5.5" width="15" height="5" rx="2" transform="rotate(-32 9 12)" fill="#9aa4b2"/><rect x="19" y="1.6" width="2.2" height="5.4" rx="1" transform="rotate(-32 9 12)" fill="#5b6472"/><path d="M3 21l3-7h8l3 7z" fill="#ef5350"/><circle cx="8" cy="18" r="4" fill="#6b3f22" stroke="#2b1a0e" stroke-width="1"/><circle cx="8" cy="18" r="1.2" fill="#d9a066"/><circle cx="20.5" cy="18.5" r="2.2" fill="#ffd400"/><circle cx="20.5" cy="18.5" r="1.2" fill="#2ecc40"/><circle cx="20.5" cy="18.5" r=".5" fill="#e53935"/></svg>
+                </span>
+                <div>
+                    <p class="eyebrow">Tiro ao alvo</p>
+                    <h1>Canhão</h1>
+                </div>
+            </div>
+
+            <div class="settings">
+                <label class="field">
+                    <span>Modo</span>
+                    <select id="opt-mode" aria-label="Modo de jogo">
+                        <option value="alvo">Tiro ao alvo</option>
+                        <option value="cpu">Duelo contra o computador</option>
+                        <option value="2">Duelo de 2 jogadores</option>
+                    </select>
+                </label>
+                <label class="field">
+                    <span>Nível</span>
+                    <select id="opt-level" aria-label="Nível">
+                        <option value="facil">Fácil</option>
+                        <option value="normal" selected>Normal</option>
+                        <option value="dificil">Difícil</option>
+                    </select>
+                </label>
+                <label class="field">
+                    <span>Vento</span>
+                    <select id="opt-wind" aria-label="Vento">
+                        <option value="0">Sem vento</option>
+                        <option value="1" selected>Fraco</option>
+                        <option value="2">Forte</option>
+                    </select>
+                </label>
+                <label class="field">
+                    <span>Mira</span>
+                    <select id="opt-aim" aria-label="Trajetória da mira">
+                        <option value="curta" selected>Curta</option>
+                        <option value="completa">Completa</option>
+                        <option value="sem">Sem mira</option>
+                    </select>
+                </label>
+                <label class="field">
+                    <span>Ritmo</span>
+                    <select id="opt-pace" aria-label="Velocidade da bala na tela">
+                        <option value="1">Como no original</option>
+                        <option value="1.6" selected>Normal</option>
+                        <option value="2.4">Rápido</option>
+                    </select>
+                </label>
+            </div>
+        </header>
+
+        <section class="layout">
+            <div class="board-area" id="area">
+                <div class="players" id="players">
+                    <div class="player p0"><span class="avatar" id="avatar0">1</span><div class="who"><strong id="name0">Jogador 1</strong><small id="sub0">Pontos</small></div><span class="pts" id="score0">0</span></div>
+                    <div class="player p1"><span class="avatar" id="avatar1">🤖</span><div class="who"><strong id="name1">Computador</strong><small id="sub1">Normal</small></div><span class="pts" id="score1">0</span></div>
+                </div>
+                <div class="board-frame" id="frame">
+                    <canvas class="board" id="board" tabindex="0" aria-label="Campo do Canhão"></canvas>
+                    <div class="overlay" id="overlay">
+                        <div class="overlay-card">
+                            <div class="overlay-icon" id="ov-icon">💥</div>
+                            <h2 id="ov-title">Canhão</h2>
+                            <p id="ov-text">Acerte o alvo com a bala do canhão. Ajuste o ângulo e a força, olhe o vento e atire!</p>
+                            <div class="overlay-actions">
+                                <button class="btn primary" id="ov-play" type="button">Jogar</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="aim-controls" id="aim-controls">
+                    <div class="aim-group">
+                        <span class="aim-label">Ângulo</span>
+                        <button class="btn aim-btn" type="button" data-adj="angle" data-step="-1" aria-label="Diminuir o ângulo">−</button>
+                        <output class="aim-value" id="angle-val">45°</output>
+                        <button class="btn aim-btn" type="button" data-adj="angle" data-step="1" aria-label="Aumentar o ângulo">+</button>
+                    </div>
+                    <div class="aim-group">
+                        <span class="aim-label">Força</span>
+                        <button class="btn aim-btn" type="button" data-adj="power" data-step="-1" aria-label="Diminuir a força">−</button>
+                        <output class="aim-value" id="power-val">100%</output>
+                        <button class="btn aim-btn" type="button" data-adj="power" data-step="1" aria-label="Aumentar a força">+</button>
+                    </div>
+                    <button class="btn primary fire-btn" id="btn-fire" type="button" title="Atirar (Espaço)">💥 Atirar</button>
+                </div>
+            </div>
+
+            <aside class="panel">
+                <div class="status" id="status" aria-live="polite">Toque em Jogar para começar.</div>
+
+                <div class="actions">
+                    <button class="btn primary" id="btn-play" type="button" title="Jogar (Enter)">Jogar</button>
+                    <button class="btn" id="btn-pause" type="button" title="Pausar (P)" disabled>⏸ Pausar</button>
+                    <button class="btn icon" id="btn-sound" type="button" title="Som (M)" aria-label="Ligar/desligar som">🔊</button>
+                </div>
+
+                <div class="card">
+                    <h2>Recordes</h2>
+                    <div class="records" id="records"></div>
+                </div>
+
+                <details class="card rules">
+                    <summary>Como jogar</summary>
+                    <ul>
+                        <li><b>Ângulo</b>: setas <b>← →</b> (a ponta do cano vai para o lado da seta). <b>Força</b>: setas <b>↑ ↓</b>. <b>Espaço</b> atira, como no jogo original.</li>
+                        <li><b>Mouse ou dedo</b>: aperte no campo e arraste — a direção mira o cano e a distância até o canhão dá a força. <b>Solte para atirar</b>; voltando até o canhão, o tiro é cancelado.</li>
+                        <li>Os botões <b>− +</b> embaixo do campo ajustam o ângulo e a força de 1 em 1 (segure para ir mais rápido).</li>
+                        <li><b>Vento</b>: a seta no alto mostra para onde e com que força ele empurra a bala. Ele muda a cada alvo (e a cada rodada no duelo).</li>
+                        <li><b>Mira</b>: os pontinhos mostram o começo do caminho da bala (<b>Completa</b>: o caminho todo). O risco apagado é o tiro anterior, para você corrigir.</li>
+                        <li><b>Tiro ao alvo</b>: 10 balas. Anel amarelo 25 pontos, verde 50 e o centro vermelho 100 — <b>na mosca</b> devolve a bala! Depois vêm alvos no ar, atrás de um muro e se mexendo.</li>
+                        <li><b>Duelo</b>: um canhão de cada lado do morro, cada um na sua vez. Acerte o canhão do outro (a explosão perto também vale) — quem fizer 3 acertos vence. A bala abre crateras no chão.</li>
+                        <li><b>Ritmo</b>: <b>Como no original</b> é a velocidade do jogo em Java; Normal e Rápido só passam o filme mais depressa (o caminho da bala é o mesmo).</li>
+                    </ul>
+                </details>
+
+                <p class="keys" id="keys">← →: ângulo · ↑ ↓: força · Espaço: atirar · Mouse: arrastar e soltar · P: pausa · M: som · Enter: jogar</p>
+            </aside>
+        </section>
+    </main>
+
+    <script src="../assets/combobox.js?v=1.132"></script>
+    <script src="game.js?v=1.132"></script>
+</body>
+</html>
