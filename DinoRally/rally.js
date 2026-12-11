@@ -43,6 +43,10 @@ const DAYS_OPTIONS = [1, 3, 7, 0]; // 0 = sem fim (a meta continua subindo)
 const QUOTA_FACTORS = { leve: 0.7, normal: 1, puxada: 1.3 };
 const DAYS_KEY = "dinogames-rally-days";
 const QUOTA_KEY = "dinogames-rally-quota";
+const TRAFFIC_KEY = "dinogames-rally-traffic";
+const HEAVY_EVERY = 8; // trânsito misto: 1 em cada 8 veículos é caminhão ou ônibus
+const HEAVY_WIDE = 1.3; // caminhão e ônibus são mais largos que um carro
+const PODIUM_TIME = 7; // segundos da cerimônia do pódio antes do menu
 
 // ---------- Corrida ----------
 const KM_PER_UNIT = 0.0055 / 1000; // unidades da pista -> km (mesma conta do odômetro)
@@ -167,6 +171,7 @@ const blendPalette = (a, b, t) => {
 // =====================================================================
 
 const segments = [];
+const HOUSE_COLORS = [[236, 214, 170], [214, 120, 90], [150, 190, 220], [240, 240, 230], [170, 210, 150], [245, 200, 90]];
 
 const buildTrack = () => {
     segments.length = 0;
@@ -196,6 +201,18 @@ const buildTrack = () => {
         if (i % 6 === 0) {
             seg.sprites.push({ type: "post", offset: -1.25 });
             seg.sprites.push({ type: "post", offset: 1.25 });
+        }
+        // De tempos em tempos a pista passa por um vilarejo: casas e postes de luz no lugar das árvores.
+        const village = i > 200 && i % 520 < 150;
+        if (village) {
+            const k = i % 520;
+            if (k % 10 === 0) seg.sprites.push({ type: "lamp", offset: (k / 10) % 2 ? 1.4 : -1.4 });
+            if (k % 7 === 3) {
+                const side = Math.random() < 0.5 ? -1 : 1;
+                seg.sprites.push({ type: "house", offset: side * rand(1.9, 2.9), scale: rand(0.85, 1.2), color: Math.floor(Math.random() * HOUSE_COLORS.length), roof: Math.random() < 0.5 });
+            }
+            if (k % 23 === 0) seg.sprites.push({ type: "tree", offset: (Math.random() < 0.5 ? -1 : 1) * rand(3.2, 3.8), scale: rand(0.8, 1.1) });
+            return;
         }
         if (i % 11 === 0) seg.sprites.push({ type: "tree", offset: -rand(1.6, 3.4), scale: rand(0.8, 1.3) });
         if (i % 13 === 0) seg.sprites.push({ type: "tree", offset: rand(1.6, 3.4), scale: rand(0.8, 1.3) });
@@ -503,6 +520,15 @@ const createCars = () => {
             bump: 0, // segundos balançando depois de uma batida
             lastRel: 0,
         });
+        // Trânsito misto: alguns caminhões e ônibus, mais lentos e mais largos.
+        if (state.mode === "endurance" && state.traffic === "misto" && i % HEAVY_EVERY === 3) {
+            const car = state.cars[state.cars.length - 1];
+            car.kind = (i / HEAVY_EVERY) % 2 < 1 ? "truck" : "bus";
+            car.wide = HEAVY_WIDE;
+            car.cruise = MAX_SPEED * rand(0.2, 0.32);
+            car.accel = 0.08;
+            if (car.kind === "bus") car.rgb = [[230, 180, 40], [60, 130, 210], [220, 70, 60], [240, 240, 240]][Math.floor(Math.random() * 4)];
+        }
     }
     state.cars.forEach((car) => {
         car.speed = car.cruise;
@@ -611,6 +637,7 @@ const resetGame = () => {
         phase: "playing",
         maxDays: settings.days || Infinity,
         quotaLvl: settings.quota,
+        traffic: settings.traffic,
         position: 0,
         playerX: 0,
         speed: 0,
@@ -682,6 +709,18 @@ const update = (dt) => {
         } else if (Math.ceil(state.countdown) !== before) {
             sound.beep(false);
         }
+        return;
+    }
+    if (state.phase === "podium") {
+        // Cerimônia: confete caindo e, depois de alguns segundos, o menu
+        state.podiumT += dt;
+        for (let i = 0; i < 3; i++) {
+            addParticle({
+                kind: "confetti", x: rand(0, view.w), y: -10, vx: rand(-40, 40), vy: rand(90, 190), life: 5,
+                size: rand(3, 6), color: hslToRgb(rand(0, 360), 0.85, 0.6), spin: rand(0, 6),
+            });
+        }
+        if (state.podiumT >= PODIUM_TIME) state.phase = "finished";
         return;
     }
     if (!running) return;
@@ -827,7 +866,7 @@ const nextDay = () => {
     state.quota = quotaFor(state.day);
     state.goalReached = false;
     state.dayResult = null;
-    state.cars.forEach((car) => (car.cruise = Math.min(MAX_SPEED * 0.7, car.cruise * 1.06)));
+    state.cars.forEach((car) => (car.cruise = Math.min(MAX_SPEED * (car.kind ? 0.4 : 0.7), car.cruise * 1.06)));
     state.phase = "playing";
     popup(`DIA ${state.day}`, "#ffd36b");
     sound.newDay();
@@ -842,7 +881,16 @@ const saveBest = () => storage.set(BEST_KEY, JSON.stringify(best));
 
 const finishRace = () => {
     state.finishPos = racePosition();
-    state.phase = "finished";
+    // Os 3 primeiros para o pódio (quem chegou antes e, depois, quem está mais perto da chegada)
+    const me = playerCar();
+    const order = state.cars.map((car) => ({ dist: car.dist, rgb: car.rgb, number: car.number, player: false }));
+    order.push({ dist: playerWorldZ(), rgb: me.rgb, number: me.number, player: true });
+    order.sort((a, b) => b.dist - a.dist);
+    const mine = order.findIndex((o) => o.player);
+    if (mine !== state.finishPos - 1) order.splice(state.finishPos - 1, 0, order.splice(mine, 1)[0]);
+    state.podium = order.slice(0, 3);
+    state.podiumT = 0;
+    state.phase = "podium";
     Object.keys(input).forEach((k) => (input[k] = false));
     pointer.gas = pointer.brake = false;
     if (state.level > best.race) best.race = state.level;
@@ -964,7 +1012,7 @@ const updateCars = (dt) => {
 
         // Colisão
         if (state.crashTimer <= 0 && state.wreck <= 0 && rel > -SEG_LEN * 0.6 && rel < SEG_LEN * 0.9 &&
-            Math.abs(car.offset - state.playerX) < CAR_HALF * 1.8 && state.speed > car.speed) {
+            Math.abs(car.offset - state.playerX) < CAR_HALF * (0.9 + 0.9 * (car.wide || 1)) && state.speed > car.speed) {
             crash(car);
         }
     });
@@ -1629,6 +1677,166 @@ const drawGantry = (x, y, scale, line, pal, alpha) => {
     ctx.restore();
 };
 
+// Casa à beira da pista (janelas acesas à noite)
+const drawHouse = (x, y, w, color, gable, pal, alpha) => {
+    const h = w * 0.62;
+    const shade = darken(pal.light);
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = rgb(HOUSE_COLORS[color].map((c) => c * shade));
+    ctx.fillRect(x - w / 2, y - h, w, h);
+    // telhado
+    ctx.fillStyle = rgb([150, 60, 40].map((c) => c * shade));
+    ctx.beginPath();
+    if (gable) {
+        ctx.moveTo(x - w * 0.58, y - h);
+        ctx.lineTo(x, y - h - w * 0.36);
+        ctx.lineTo(x + w * 0.58, y - h);
+    } else {
+        ctx.moveTo(x - w * 0.56, y - h);
+        ctx.lineTo(x - w * 0.42, y - h - w * 0.22);
+        ctx.lineTo(x + w * 0.42, y - h - w * 0.22);
+        ctx.lineTo(x + w * 0.56, y - h);
+    }
+    ctx.closePath();
+    ctx.fill();
+    if (pal.snowAmount > 0.05) {
+        ctx.fillStyle = `rgba(255, 255, 255, ${0.85 * pal.snowAmount})`;
+        ctx.fillRect(x - w * 0.5, y - h - w * 0.03, w, w * 0.05);
+    }
+    // porta e janelas
+    ctx.fillStyle = rgb([90, 55, 30].map((c) => c * shade));
+    ctx.fillRect(x - w * 0.08, y - h * 0.55, w * 0.16, h * 0.55);
+    const lit = pal.light < 0.5;
+    ctx.fillStyle = lit ? "#ffd66b" : rgb([60, 90, 120].map((c) => c * shade));
+    [-0.3, 0.3].forEach((wx) => ctx.fillRect(x + wx * w - w * 0.09, y - h * 0.72, w * 0.18, h * 0.26));
+    if (lit) {
+        ctx.globalCompositeOperation = "lighter";
+        ctx.fillStyle = "rgba(255, 200, 90, 0.18)";
+        [-0.3, 0.3].forEach((wx) => ctx.fillRect(x + wx * w - w * 0.14, y - h * 0.78, w * 0.28, h * 0.38));
+        ctx.globalCompositeOperation = "source-over";
+    }
+    ctx.globalAlpha = 1;
+};
+
+// Poste de luz: o braço aponta para a pista; à noite a lâmpada acende.
+const drawLamp = (x, y, w, side, pal, alpha) => {
+    const h = w * 7;
+    const arm = -side * w * 1.6;
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = pal.light > 0.35 ? "#5b6470" : "#2f343c";
+    ctx.fillRect(x - w * 0.12, y - h, w * 0.24, h);
+    ctx.fillRect(Math.min(x, x + arm), y - h, Math.abs(arm), w * 0.18);
+    const on = pal.light < 0.55;
+    ctx.fillStyle = on ? "#fff3c4" : "#cfd6de";
+    ctx.fillRect(x + arm - w * 0.3 * Math.sign(arm || 1), y - h + w * 0.1, w * 0.6, w * 0.2);
+    if (on) {
+        ctx.globalCompositeOperation = "lighter";
+        const lx = x + arm, ly = y - h + w * 0.2;
+        const g = ctx.createRadialGradient(lx, ly, 0, lx, ly, w * 3.2);
+        g.addColorStop(0, "rgba(255, 230, 150, 0.55)");
+        g.addColorStop(1, "rgba(255, 230, 150, 0)");
+        ctx.fillStyle = g;
+        ctx.fillRect(lx - w * 3.2, ly - w * 3.2, w * 6.4, w * 6.4);
+        ctx.globalCompositeOperation = "source-over";
+    }
+    ctx.globalAlpha = 1;
+};
+
+// Caminhão (baú) ou ônibus visto de trás
+const drawHeavy = (x, y, w, kind, color, pal, { alpha = 1, tilt = 0 } = {}) => {
+    const h = w * (kind === "bus" ? 0.92 : 1.0);
+    const shade = darken(pal.light);
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.translate(x, y);
+    ctx.transform(1, 0, tilt, 1, 0, 0);
+    ctx.fillStyle = "rgba(0, 0, 0, 0.35)";
+    ctx.beginPath();
+    ctx.ellipse(0, -h * 0.01, w * 0.56, h * 0.06, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // rodas (duplas no caminhão)
+    ctx.fillStyle = "#111";
+    ctx.fillRect(-w * 0.47, -h * 0.13, w * (kind === "truck" ? 0.2 : 0.14), h * 0.13);
+    ctx.fillRect(w * (kind === "truck" ? 0.27 : 0.33), -h * 0.13, w * (kind === "truck" ? 0.2 : 0.14), h * 0.13);
+    if (kind === "truck") {
+        // baú
+        ctx.fillStyle = rgb([225, 228, 232].map((c) => c * shade));
+        ctx.fillRect(-w * 0.5, -h, w, h * 0.84);
+        ctx.strokeStyle = rgb([150, 155, 160].map((c) => c * shade));
+        ctx.lineWidth = Math.max(1, w * 0.012);
+        ctx.strokeRect(-w * 0.47, -h * 0.97, w * 0.94, h * 0.78);
+        ctx.beginPath();
+        ctx.moveTo(0, -h * 0.97);
+        ctx.lineTo(0, -h * 0.19);
+        ctx.stroke();
+        // faixa com a cor do caminhão e para-choque
+        ctx.fillStyle = rgb(color.map((c) => c * shade));
+        ctx.fillRect(-w * 0.5, -h * 0.6, w, h * 0.07);
+        ctx.fillStyle = "#333";
+        ctx.fillRect(-w * 0.5, -h * 0.17, w, h * 0.05);
+    } else {
+        ctx.fillStyle = rgb(color.map((c) => c * shade));
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(-w * 0.5, -h, w, h * 0.88, w * 0.06);
+        else ctx.rect(-w * 0.5, -h, w, h * 0.88);
+        ctx.fill();
+        // vidro traseiro e letreiro
+        ctx.fillStyle = "rgba(20, 30, 50, 0.85)";
+        ctx.fillRect(-w * 0.42, -h * 0.9, w * 0.84, h * 0.32);
+        ctx.fillStyle = pal.light < 0.5 ? "#ffb347" : "#ffd36b";
+        ctx.fillRect(-w * 0.25, -h * 0.97, w * 0.5, h * 0.06);
+        // grade do motor
+        ctx.fillStyle = "rgba(0, 0, 0, 0.35)";
+        for (let i = 0; i < 4; i++) ctx.fillRect(-w * 0.2, -h * (0.5 - i * 0.05), w * 0.4, h * 0.02);
+        ctx.fillStyle = "#333";
+        ctx.fillRect(-w * 0.5, -h * 0.15, w, h * 0.04);
+    }
+    // lanternas
+    const lampOn = pal.light < 0.5;
+    ctx.fillStyle = lampOn ? "#ff3b30" : "#a3241d";
+    ctx.fillRect(-w * 0.48, -h * 0.3, w * 0.1, h * 0.1);
+    ctx.fillRect(w * 0.38, -h * 0.3, w * 0.1, h * 0.1);
+    ctx.fillStyle = "#ffb347";
+    ctx.fillRect(-w * 0.48, -h * 0.36, w * 0.1, h * 0.05);
+    ctx.fillRect(w * 0.38, -h * 0.36, w * 0.1, h * 0.05);
+    ctx.restore();
+};
+
+// Cerimônia do pódio: os 3 primeiros em cima dos degraus, com confete
+const drawPodium = (cont) => {
+    ctx.fillStyle = "rgba(4, 6, 16, 0.88)";
+    ctx.fillRect(0, 0, view.w, view.h);
+    const t = state.podiumT;
+    const hudBottom = view.w >= 760 ? 74 : 146;
+    const size = Math.min(52, view.w / 9);
+    text("PÓDIO", view.w / 2, hudBottom + size * 0.8, size, "#ffd36b", "center", "900");
+    const unit = Math.min(view.w / 3.4, (view.h - hudBottom) / 2.6, 230);
+    const baseY = Math.min(view.h - 70, hudBottom + size * 1.6 + unit * 2.1);
+    const steps = [{ place: 2, dx: -1, hgt: 0.55, color: "#b9c3cf" }, { place: 1, dx: 0, hgt: 0.8, color: "#f5c542" }, { place: 3, dx: 1, hgt: 0.4, color: "#d08a4f" }];
+    steps.forEach(({ place, dx, hgt, color }) => {
+        const who = state.podium && state.podium[place - 1];
+        const cx = view.w / 2 + dx * unit * 1.02;
+        const top = baseY - unit * hgt;
+        // os carros sobem nos degraus um de cada vez: 3º, 2º e, por último, o 1º
+        const appear = clamp((t - (3 - place) * 0.7) / 0.6, 0, 1);
+        ctx.fillStyle = color;
+        ctx.fillRect(cx - unit / 2, top, unit, baseY - top);
+        ctx.fillStyle = "rgba(0, 0, 0, 0.25)";
+        ctx.fillRect(cx - unit / 2, top, unit, unit * 0.06);
+        text(`${place}º`, cx, top + (baseY - top) / 2 + 4, Math.min(40, unit * 0.28), "#1b1b1b", "center", "900");
+        if (!who || appear <= 0) return;
+        ctx.save();
+        ctx.globalAlpha = appear;
+        const carW = unit * 0.78;
+        const lift = (1 - appear) * unit * 0.5;
+        drawCar(cx, top - lift, carW, who.rgb, { light: 1 }, { player: who.player, number: who.number, alpha: appear });
+        ctx.restore();
+        text(`${MEDALS[place].icon} ${who.player ? "VOCÊ" : `nº ${who.number}`}`, cx, top - carW * 0.62 - lift, Math.min(18, unit * 0.12), who.player ? "#7dffb0" : "#ffffff", "center", "bold");
+    });
+    if (t > 2.4) text(cont, view.w / 2, Math.min(view.h - 24, baseY + 34), 15, "#d6e6f5", "center", "normal");
+    overlayBottom = baseY;
+};
+
 const drawSprites = (visible, pal) => {
     // Lista de tudo que aparece na pista, desenhado de trás para frente
     const items = [];
@@ -1677,7 +1885,8 @@ const drawSprites = (visible, pal) => {
         if (item.car) {
             const w = CAR_W * scale * (view.w / 2);
             const tilt = item.car.bump > 0 ? Math.sin(state.time * 40) * 0.1 * (item.car.bump / 0.6) : 0;
-            drawCar(x, y, w, item.car.rgb, pal, { alpha, tilt, number: item.car.number });
+            if (item.car.kind) drawHeavy(x, y, w * item.car.wide, item.car.kind, item.car.rgb, pal, { alpha, tilt });
+            else drawCar(x, y, w, item.car.rgb, pal, { alpha, tilt, number: item.car.number });
         } else if (item.gantry) {
             drawGantry(roadX, y, scale, item.gantry, pal, alpha);
         } else {
@@ -1685,6 +1894,8 @@ const drawSprites = (visible, pal) => {
             if (s.type === "tree") drawTree(x, y, 700 * (s.scale || 1) * scale * (view.w / 2), pal, alpha);
             else if (s.type === "post") drawPost(x, y, 90 * scale * (view.w / 2), pal, alpha);
             else if (s.type === "sign") drawSign(x, y, 260 * scale * (view.w / 2), s.dir, pal, alpha);
+            else if (s.type === "house") drawHouse(x, y, 1100 * (s.scale || 1) * scale * (view.w / 2), s.color, s.roof, pal, alpha);
+            else if (s.type === "lamp") drawLamp(x, y, 110 * scale * (view.w / 2), Math.sign(s.offset), pal, alpha);
         }
     });
 };
@@ -1737,7 +1948,14 @@ const drawNitroFlames = (p) => {
 const drawParticles = () => {
     state.particles.forEach((p) => {
         const a = clamp(p.life * 2, 0, 1);
-        if (p.kind === "spark") {
+        if (p.kind === "confetti") {
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.spin + p.life * 4);
+            ctx.fillStyle = rgb(p.color, Math.min(1, p.life));
+            ctx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
+            ctx.restore();
+        } else if (p.kind === "spark") {
             ctx.save();
             ctx.globalCompositeOperation = "lighter";
             ctx.fillStyle = rgb(p.color, a);
@@ -2048,7 +2266,7 @@ const drawHud = (pal) => {
     panel(10, 10, pw, 64);
     if (race) {
         text(`CORRIDA ${state.level}`, 22, 18, big, "#ffd36b");
-        const pos = state.phase === "finished" ? state.finishPos : racePosition();
+        const pos = state.phase === "finished" || state.phase === "podium" ? state.finishPos : racePosition();
         text(`🏆 ${pos}º de ${N_RIVALS + 1}`, 22, 44, small, "#ffffff");
     } else {
         text(`DIA ${dayOf(state.day)}`, 22, 18, big, "#ffd36b");
@@ -2268,6 +2486,8 @@ const render = () => {
             `Você percorreu ${state.km.toFixed(1)} km.`,
             `Recorde: ${best.km.toFixed(1)} km · dia ${best.day}`,
         ], "#ff6b5a", oy);
+    } else if (state.phase === "podium") {
+        drawPodium(cont);
     } else if (state.phase === "finished") {
         const pos = state.finishPos;
         const medal = MEDALS[pos];
@@ -2310,7 +2530,14 @@ const settings = {
     damage: DAMAGE_LEVELS.includes(Number(storage.get(DAMAGE_KEY))) ? Number(storage.get(DAMAGE_KEY)) : 0,
     days: storage.get(DAYS_KEY) !== null && DAYS_OPTIONS.includes(Number(storage.get(DAYS_KEY))) ? Number(storage.get(DAYS_KEY)) : MAX_DAYS,
     quota: QUOTA_FACTORS[storage.get(QUOTA_KEY)] ? storage.get(QUOTA_KEY) : "normal",
+    traffic: storage.get(TRAFFIC_KEY) === "carros" ? "carros" : "misto",
 };
+const trafficSel = document.getElementById("traffic");
+trafficSel.value = settings.traffic;
+trafficSel.addEventListener("change", () => {
+    settings.traffic = trafficSel.value === "carros" ? "carros" : "misto";
+    storage.set(TRAFFIC_KEY, settings.traffic);
+});
 const daysSel = document.getElementById("days");
 const quotaSel = document.getElementById("quota");
 daysSel.value = String(settings.days);
@@ -2399,6 +2626,7 @@ const syncMenu = () => {
     lapsSel.closest(".field").hidden = !race;
     daysSel.closest(".field").hidden = race;
     quotaSel.closest(".field").hidden = race;
+    trafficSel.closest(".field").hidden = race;
     touch.classList.toggle("menu-open", open);
     btnStart.textContent = nextIsHarder() ? `Próxima corrida (${state.level + 1}) ▶`
         : state.phase === "start" ? "Correr ▶" : "Correr de novo ▶";
@@ -2433,6 +2661,7 @@ const confirm = () => {
     if (MENU_PHASES.has(state.phase)) primaryAction();
     else if (state.phase === "paused") state.phase = state.resumePhase;
     else if (state.phase === "dayDone") nextDay();
+    else if (state.phase === "podium") state.phase = "finished";
 };
 
 const pause = () => {

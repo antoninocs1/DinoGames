@@ -6,8 +6,8 @@
     <meta name="theme-color" content="#0b0d26">
     <title>Dino Rally</title>
     <link rel="icon" type="image/svg+xml" href="../assets/dino.svg">
-    <link rel="stylesheet" href="../assets/combobox.css?v=1.135">
-    <link rel="stylesheet" href="style.css?v=1.135">
+    <link rel="stylesheet" href="../assets/combobox.css?v=1.136">
+    <link rel="stylesheet" href="style.css?v=1.136">
 </head>
 <body>
     <main class="stage">
@@ -34,9 +34,16 @@
                 <label class="field">
                     <span>Meta de carros</span>
                     <select id="quota" aria-label="Meta de carros por dia">
-                        <option value="leve">Leve</option>
-                        <option value="normal">Normal</option>
-                        <option value="puxada">Puxada</option>
+                        <option value="leve">Leve (28)</option>
+                        <option value="normal">Normal (40)</option>
+                        <option value="puxada">Puxada (52)</option>
+                    </select>
+                </label>
+                <label class="field">
+                    <span>Trânsito</span>
+                    <select id="traffic" aria-label="Trânsito na prova de resistência">
+                        <option value="misto">Misto (caminhões e ônibus)</option>
+                        <option value="carros">Só carros de passeio</option>
                     </select>
                 </label>
                 <label class="field">
@@ -103,7 +110,7 @@
         </div>
     </main>
 
-    <script src="../assets/combobox.js?v=1.135"></script>
-    <script src="rally.js?v=1.135"></script>
+    <script src="../assets/combobox.js?v=1.136"></script>
+    <script src="rally.js?v=1.136"></script>
 </body>
 </html>
