@@ -38,7 +38,7 @@ class Obstacle {
 // Parede de blocos no lugar da barra fixa: cada bloco aguenta 2 tiros
 // (no 1º racha e escurece, no 2º some), dos inimigos ou seus.
 export class BrickWall {
-    constructor(x, y, cols, rows, brickW, brickH, color = [110, 180, 70]) {
+    constructor(x, y, cols, rows, brickW, brickH, color = [220, 20, 60]) {
         this.position = { x, y };
         this.cols = cols;
         this.rows = rows;
@@ -66,8 +66,13 @@ export class BrickWall {
                 const k = hp === 2 ? 1 : 0.62;
                 ctx.fillStyle = `rgb(${this.color[0] * k}, ${this.color[1] * k}, ${this.color[2] * k})`;
                 ctx.fillRect(x, y, w, h);
+                // relevo: luz em cima, sombra embaixo
+                ctx.fillStyle = `rgba(255, 255, 255, ${hp === 2 ? 0.28 : 0.12})`;
+                ctx.fillRect(x + line, y + line, w - line * 2, Math.max(1, h * 0.18));
+                ctx.fillStyle = "rgba(0, 0, 0, 0.25)";
+                ctx.fillRect(x + line, y + h - line - Math.max(1, h * 0.16), w - line * 2, Math.max(1, h * 0.16));
                 // contorno escuro de cada bloco
-                ctx.strokeStyle = "#1c2a14";
+                ctx.strokeStyle = "#3a0612";
                 ctx.lineWidth = line;
                 ctx.strokeRect(x + line / 2, y + line / 2, w - line, h - line);
                 if (hp === 1) {

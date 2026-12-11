@@ -480,7 +480,7 @@ const checkShootObstacles = () => {
         const crumble = () => {
             // pedacinhos do bloco voando (mais quando ele quebra)
             const h = obstacle.lastHit;
-            if (obstacle instanceof BrickWall && h) createExplosion({ x: h.x, y: h.y }, h.broke ? 10 : 4, "#6eb446");
+            if (obstacle instanceof BrickWall && h) createExplosion({ x: h.x, y: h.y }, h.broke ? 10 : 4, "crimson");
         };
         for (let index = playerProjectiles.length - 1; index >= 0; index -= 1) {
             if (obstacle.hit(playerProjectiles[index])) {
