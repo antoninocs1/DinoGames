@@ -160,19 +160,19 @@ const particles = [];
 const obstacles = [];
 const bossLevel = { active: false, boss: null };
 
-// Barreiras: abrigos que se desfazem (1 ou 2 fileiras), barras fixas (antigo) ou nenhuma.
-const BARRIER_MODES = ["abrigos", "abrigos2", "fixas", "nenhuma"];
+// Barreiras: barras fixas (padrão), abrigos que se desfazem (1 ou 2 fileiras) ou nenhuma.
+const BARRIER_MODES = ["fixas", "abrigos", "abrigos2", "nenhuma"];
 let barrierMode = (() => {
     try {
         const saved = localStorage.getItem(BARRIER_KEY);
-        return BARRIER_MODES.includes(saved) ? saved : "abrigos";
+        return BARRIER_MODES.includes(saved) ? saved : "fixas";
     } catch {
-        return "abrigos";
+        return "fixas";
     }
 })();
 selectBarrier.value = barrierMode;
 selectBarrier.addEventListener("change", () => {
-    barrierMode = BARRIER_MODES.includes(selectBarrier.value) ? selectBarrier.value : "abrigos";
+    barrierMode = BARRIER_MODES.includes(selectBarrier.value) ? selectBarrier.value : "fixas";
     try { localStorage.setItem(BARRIER_KEY, barrierMode); } catch { /* sem armazenamento */ }
     obstacles.length = 0;
     initObstacles();
