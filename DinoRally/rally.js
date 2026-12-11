@@ -70,7 +70,7 @@ const DAMAGE_LEVELS = [0, 3, 5, 8, 10];
 const WRECK_TIME = 2.8; // segundos do carro parando e soltando fumaça antes do fim
 // Sensibilidade da direção (botões, teclas e dedo): 1 = normal; menor = o carro vira mais devagar.
 const STEER_LEVELS = [0.5, 0.75, 1, 1.3, 1.6];
-let steerSens = 1;
+let steerSens = 1.6; // padrão: Muito rápida
 
 // ---------- Nitro ----------
 const NITRO_MAX_SPEED = MAX_SPEED * 1.3; // com nitro passa da velocidade máxima
@@ -2587,10 +2587,10 @@ carSel.addEventListener("change", () => {
 });
 {
     const saved = Number(storage.get(STEER_KEY));
-    steerSens = STEER_LEVELS.includes(saved) ? saved : 1;
+    steerSens = STEER_LEVELS.includes(saved) ? saved : 1.6;
     steerSel.value = String(steerSens);
     steerSel.addEventListener("change", () => {
-        steerSens = STEER_LEVELS.includes(Number(steerSel.value)) ? Number(steerSel.value) : 1;
+        steerSens = STEER_LEVELS.includes(Number(steerSel.value)) ? Number(steerSel.value) : 1.6;
         storage.set(STEER_KEY, String(steerSens));
     });
 }
