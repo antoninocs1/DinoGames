@@ -158,6 +158,32 @@ canvas.pointer-steer {
     flex-wrap: wrap;
 }
 
+/* Opções menos usadas: no celular ficam recolhidas em "Mais opções" */
+.more > summary {
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #8fe3ff;
+    padding: 2px 0;
+    list-style: none;
+}
+
+.more > summary::-webkit-details-marker {
+    display: none;
+}
+
+.more > summary::after {
+    content: " ▾";
+}
+
+.more[open] > summary::after {
+    content: " ▴";
+}
+
+.more[open] > summary {
+    margin-bottom: 8px;
+}
+
 .menu .field[hidden] {
     display: none;
 }
@@ -266,4 +292,40 @@ canvas.pointer-steer {
 
 .menu.tight .menu-actions button {
     padding: 7px 12px;
+}
+
+/* Celular: menu compacto (duas colunas sempre, campos mais baixos) para não cobrir o texto */
+@media (max-width: 760px), (pointer: coarse) {
+    .menu {
+        padding: 10px;
+        gap: 8px;
+        max-height: 58%;
+    }
+
+    .menu-fields {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 7px 8px;
+    }
+
+    .menu .field {
+        gap: 2px;
+        font-size: 0.72rem;
+    }
+
+    .menu select {
+        padding: 6px 8px;
+        font-size: 0.88rem;
+    }
+
+    .menu-actions button {
+        padding: 8px 12px;
+        font-size: 0.95rem;
+    }
+}
+
+/* PC: todas as opções à vista (sem o "Mais opções") */
+@media (pointer: fine) and (min-width: 761px) {
+    .more > summary {
+        display: none;
+    }
 }

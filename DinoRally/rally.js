@@ -2369,22 +2369,35 @@ const drawOverlay = (title, lines, color, top = 0.36) => {
     ctx.fillText(title, view.w / 2, ty);
     ctx.shadowBlur = 0;
     // Linhas compridas quebram em várias para caber em telas estreitas
-    const fs = view.w < 560 || compact ? 14 : 16;
+    let fs = view.w < 560 || compact ? 14 : 16;
     const lineH = compact ? 1.45 : 1.55;
-    ctx.font = `normal ${fs}px ui-monospace, Consolas, monospace`;
     const maxW = view.w - 24;
-    const wrapped = [];
-    lines.forEach((line) => {
-        let cur = "";
-        line.split(" ").forEach((word) => {
-            const next = cur ? `${cur} ${word}` : word;
-            if (cur && ctx.measureText(next).width > maxW) {
-                wrapped.push(cur);
-                cur = word === "·" ? "" : word;
-            } else cur = next;
+    const wrap = () => {
+        ctx.font = `normal ${fs}px ui-monospace, Consolas, monospace`;
+        const out = [];
+        lines.forEach((line) => {
+            let cur = "";
+            line.split(" ").forEach((word) => {
+                const next = cur ? `${cur} ${word}` : word;
+                if (cur && ctx.measureText(next).width > maxW) {
+                    out.push(cur);
+                    cur = word === "·" ? "" : word;
+                } else cur = next;
+            });
+            if (cur) out.push(cur);
         });
-        if (cur) wrapped.push(cur);
-    });
+        return out;
+    };
+    let wrapped = wrap();
+    // Celular: o menu fica embaixo; se o texto não couber acima dele, a letra diminui até caber.
+    const menuEl = document.getElementById("menu");
+    if (compact && menuEl && !menuEl.hidden && !menuEl.style.top && canvas.clientHeight) {
+        const limit = (menuEl.offsetTop / canvas.clientHeight) * view.h - 6;
+        while (fs > 10 && ty + size * 0.75 + wrapped.length * fs * lineH > limit) {
+            fs--;
+            wrapped = wrap();
+        }
+    }
     wrapped.forEach((line, i) => text(line.replace(/ ·$/, ""), view.w / 2, ty + size * 0.75 + i * fs * lineH, fs, "#d6e6f5", "center", "normal"));
     overlayBottom = ty + size * 0.75 + wrapped.length * fs * lineH;
 };
@@ -2635,6 +2648,12 @@ const syncMenu = () => {
 
 // No PC o menu sobe para ficar entre o texto e o carro; no celular fica embaixo (CSS)
 const desktopMenu = window.matchMedia("(pointer: fine)");
+// "Mais opções": sempre aberto no PC (o resumo fica escondido); no celular começa fechado
+const moreOpts = document.getElementById("more-opts");
+const syncMoreOpts = () => { if (desktopMenu.matches && window.innerWidth >= 761) moreOpts.open = true; };
+syncMoreOpts();
+window.addEventListener("resize", syncMoreOpts);
+moreOpts.addEventListener("toggle", () => { menuTop = "__"; });
 let menuTop = "";
 const positionMenu = () => {
     let top = "";

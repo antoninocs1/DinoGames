@@ -6,8 +6,8 @@
     <meta name="theme-color" content="#0b0d26">
     <title>Dino Rally</title>
     <link rel="icon" type="image/svg+xml" href="../assets/dino.svg">
-    <link rel="stylesheet" href="../assets/combobox.css?v=1.144">
-    <link rel="stylesheet" href="style.css?v=1.144">
+    <link rel="stylesheet" href="../assets/combobox.css?v=1.145">
+    <link rel="stylesheet" href="style.css?v=1.145">
 </head>
 <body>
     <main class="stage">
@@ -59,34 +59,39 @@
                     <span>Seu carro</span>
                     <select id="car" aria-label="Seu carro"></select>
                 </label>
-                <label class="field">
-                    <span>Direção</span>
-                    <select id="steer" aria-label="Sensibilidade da direção (botões, teclas e dedo)">
-                        <option value="0.5">Muito suave</option>
-                        <option value="0.75">Suave</option>
-                        <option value="1">Normal</option>
-                        <option value="1.3">Rápida</option>
-                        <option value="1.6">Muito rápida</option>
-                    </select>
-                </label>
-                <label class="field">
-                    <span>Batidas até quebrar</span>
-                    <select id="damage" aria-label="Batidas até quebrar: o carro amassa a cada batida e, na última, quebra (fim de jogo)">
-                        <option value="0">Desligado</option>
-                        <option value="3">3 batidas</option>
-                        <option value="5">5 batidas</option>
-                        <option value="8">8 batidas</option>
-                        <option value="10">10 batidas</option>
-                    </select>
-                </label>
-                <label class="field">
-                    <span>Minimapa</span>
-                    <select id="minimap" aria-label="Minimapa">
-                        <option value="1">Ligado</option>
-                        <option value="0">Desligado</option>
-                    </select>
-                </label>
             </div>
+            <details class="more" id="more-opts">
+                <summary>⚙ Mais opções</summary>
+                <div class="menu-fields">
+                    <label class="field">
+                        <span>Direção</span>
+                        <select id="steer" aria-label="Sensibilidade da direção (botões, teclas e dedo)">
+                            <option value="0.5">Muito suave</option>
+                            <option value="0.75">Suave</option>
+                            <option value="1">Normal</option>
+                            <option value="1.3">Rápida</option>
+                            <option value="1.6">Muito rápida</option>
+                        </select>
+                    </label>
+                    <label class="field">
+                        <span>Batidas até quebrar</span>
+                        <select id="damage" aria-label="Batidas até quebrar: o carro amassa a cada batida e, na última, quebra (fim de jogo)">
+                            <option value="0">Desligado</option>
+                            <option value="3">3 batidas</option>
+                            <option value="5">5 batidas</option>
+                            <option value="8">8 batidas</option>
+                            <option value="10">10 batidas</option>
+                        </select>
+                    </label>
+                    <label class="field">
+                        <span>Minimapa</span>
+                        <select id="minimap" aria-label="Minimapa">
+                            <option value="1">Ligado</option>
+                            <option value="0">Desligado</option>
+                        </select>
+                    </label>
+                </div>
+            </details>
             <div class="menu-actions">
                 <button type="button" id="btn-start" class="primary">Correr ▶</button>
                 <button type="button" id="btn-retry" hidden>Repetir corrida</button>
@@ -110,7 +115,7 @@
         </div>
     </main>
 
-    <script src="../assets/combobox.js?v=1.144"></script>
-    <script src="rally.js?v=1.144"></script>
+    <script src="../assets/combobox.js?v=1.145"></script>
+    <script src="rally.js?v=1.145"></script>
 </body>
 </html>
