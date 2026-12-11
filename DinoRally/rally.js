@@ -68,6 +68,13 @@ const DAMAGE_KEY = "dinogames-rally-damage";
 // Batidas até quebrar (opção do menu): 0 = desligado (o carro nunca quebra).
 const DAMAGE_LEVELS = [0, 3, 5, 8, 10];
 const WRECK_TIME = 2.8; // segundos do carro parando e soltando fumaça antes do fim
+// Oficinas à beira da pista (só com Batidas até quebrar): entrando devagar no pátio, o carro é consertado.
+// Ficam fora dos vilarejos, alternando o lado (1 = direita, -1 = esquerda).
+const PITS = [{ at: 400, side: 1 }, { at: 1260, side: -1 }, { at: 1900, side: 1 }, { at: 2420, side: -1 }];
+const PIT_LEN = 36; // segmentos do pátio
+const PIT_RAMP = 6; // segmentos da entrada e da saída (o pátio vai alargando)
+const PIT_WIDE = 1.2; // largura do pátio além da pista (em meias larguras)
+const PIT_SPEED = MAX_SPEED * (100 / KMH_AT_MAX); // conserta abaixo de 100 km/h
 // Sensibilidade da direção (botões, teclas e dedo): 1 = normal; menor = o carro vira mais devagar.
 const STEER_LEVELS = [0.5, 0.75, 1, 1.3, 1.6];
 let steerSens = 1.6; // padrão: Muito rápida
@@ -194,12 +201,12 @@ const buildTrack = () => {
     while (segments.length < TRACK_SEGS) add(0);
     segments.length = TRACK_SEGS; // a última curva pode passar do tamanho da pista
 
-    placeScenery(false);
+    placeScenery(false, false);
 };
 
 // Objetos à beira da pista. Com trânsito misto a pista passa de tempos em tempos por um vilarejo:
 // casas e prédios de 2 ou 3 andares bem afastados da pista e postes de luz no lugar das árvores.
-const placeScenery = (village) => {
+const placeScenery = (village, pits) => {
     segments.forEach((seg, i) => {
         seg.sprites = [];
         if (i < 10) return;
@@ -223,6 +230,28 @@ const placeScenery = (village) => {
         if (i % 13 === 0) seg.sprites.push({ type: "tree", offset: rand(1.6, 3.4), scale: rand(0.8, 1.3) });
         if (i % 97 === 0) seg.sprites.push({ type: "sign", offset: Math.random() < 0.5 ? -1.6 : 1.6, dir: Math.sign(segments[Math.min(i + 30, segments.length - 1)].curve) });
     });
+    segments.forEach((seg) => (seg.pit = 0));
+    if (!pits) return;
+    PITS.forEach(({ at, side }) => {
+        // tira árvores, postes e placas do lado da oficina
+        for (let i = at - 8; i < at + PIT_LEN + 8; i++) {
+            const seg = segments[i];
+            seg.sprites = seg.sprites.filter((sp) => Math.sign(sp.offset) !== side);
+            if (i >= at && i < at + PIT_LEN) seg.pit = side;
+        }
+        segments[at - 130].sprites.push({ type: "pitSign", offset: side * 1.5 });
+        segments[at + Math.round(PIT_LEN * 0.55)].sprites.push({ type: "garage", offset: side * 2.75 });
+    });
+};
+
+/** Largura do pátio da oficina no segmento i (0 fora dela; cresce na entrada e diminui na saída). */
+const pitWidth = (i) => {
+    const seg = segments[i % TRACK_SEGS];
+    if (!seg.pit) return 0;
+    const pit = PITS.find((pt) => seg.pit === pt.side && i >= pt.at && i < pt.at + PIT_LEN);
+    if (!pit) return 0;
+    const k = Math.min(1, (i - pit.at + 1) / PIT_RAMP, (pit.at + PIT_LEN - i) / PIT_RAMP);
+    return PIT_WIDE * k;
 };
 
 // =====================================================================
@@ -422,6 +451,11 @@ const sound = {
     gameOver() {
         [392, 330, 262, 196].forEach((f, i) => this.tone(f, 0.45, 0.12, i * 0.2));
     },
+    repair() {
+        // chave catraca e um sininho
+        for (let i = 0; i < 4; i++) this.tone(900, 0.04, 0.05, i * 0.08, "square");
+        [659, 880, 1175].forEach((f, i) => this.tone(f, 0.25, 0.1, 0.36 + i * 0.09));
+    },
     wreck() {
         // estouro do motor e o chiado do vapor saindo
         this.noise(0.5, 300, 0.5, 1, "lowpass");
@@ -598,6 +632,7 @@ const resetCommon = () => {
         dayResult: null,
         nitro: 0,
         nitroOn: false,
+        pitWarn: 0,
     });
 };
 
@@ -622,7 +657,7 @@ const startRace = (level) => {
         passed: 0,
         goalReached: false,
     });
-    placeScenery(false);
+    placeScenery(false, settings.damage > 0);
     createRivals(level);
     state.finishZ = state.startZ + state.raceUnits;
     // Linhas pintadas na pista: largada, uma por volta e chegada (todas no mesmo ponto no modo voltas)
@@ -658,7 +693,7 @@ const resetGame = () => {
         particles: [],
         popups: [],
     });
-    placeScenery(state.traffic === "misto");
+    placeScenery(state.traffic === "misto", settings.damage > 0);
     state.quota = quotaFor(1);
     createCars();
     state.cars.forEach((car) => (car.lastRel = relZ(car.z - (state.position + PLAYER_Z))));
@@ -767,7 +802,10 @@ const update = (dt) => {
     else if (braking()) state.speed += BRAKE * dt;
     else state.speed += DECEL * dt;
 
-    const offroad = Math.abs(state.playerX) > 1;
+    // No pátio da oficina o chão é asfaltado: não perde velocidade como na grama.
+    const pitW = pitWidth(playerSeg.index);
+    const onPit = pitW > 0 && state.playerX * playerSeg.pit > 1 && Math.abs(state.playerX) < 1 + pitW + CAR_HALF;
+    const offroad = Math.abs(state.playerX) > 1 && !onPit;
     if (offroad && state.speed > OFFROAD_LIMIT) state.speed += OFFROAD_DECEL * dt;
     // Acabando o nitro, a velocidade volta ao normal aos poucos
     const cap = state.nitroOn ? NITRO_MAX_SPEED : Math.max(MAX_SPEED, prevSpeed - MAX_SPEED * 0.4 * dt);
@@ -810,6 +848,20 @@ const update = (dt) => {
     }
 
     emitDamageSmoke(carScreen, dt);
+
+    // Oficina: entrando devagar no pátio, desamassa e conserta o carro.
+    state.pitWarn = Math.max(0, state.pitWarn - dt);
+    if (onPit && !wrecked && state.hits > 0) {
+        if (state.speed <= PIT_SPEED) {
+            state.hits = 0;
+            state.dents = [];
+            popup("CARRO CONSERTADO!", "#7dffb0");
+            sound.repair();
+        } else if (state.pitWarn <= 0) {
+            popup("DEVAGAR PARA CONSERTAR!", "#ffb347");
+            state.pitWarn = 1.5;
+        }
+    }
 
     updateCars(dt);
     state.shake = Math.max(0, state.shake - dt * 30);
@@ -1348,6 +1400,13 @@ const drawRoad = (pal) => {
         ctx.fillStyle = f(alt ? pal.grass1 : pal.grass2);
         ctx.fillRect(0, p2.y, view.w, p1.y - p2.y + 1);
 
+        // Pátio da oficina (asfalto mais claro do lado da pista)
+        if (seg.pit) {
+            const w1 = pitWidth(seg.index), w2 = pitWidth(seg.index + 1);
+            const sd = seg.pit, apron = f(pal.road1.map((c) => Math.min(255, c * 1.25 + 14)));
+            poly(p1.x + sd * p1.w, p1.y, p1.x + sd * p1.w * (1 + w1), p1.y, p2.x + sd * p2.w * (1 + w2), p2.y, p2.x + sd * p2.w, p2.y, apron);
+        }
+
         const r1 = p1.w / 6, r2 = p2.w / 6;
         poly(p1.x - p1.w - r1, p1.y, p1.x - p1.w, p1.y, p2.x - p2.w, p2.y, p2.x - p2.w - r2, p2.y, f(alt ? pal.rumble1 : pal.rumble2));
         poly(p1.x + p1.w + r1, p1.y, p1.x + p1.w, p1.y, p2.x + p2.w, p2.y, p2.x + p2.w + r2, p2.y, f(alt ? pal.rumble1 : pal.rumble2));
@@ -1766,6 +1825,90 @@ const drawBuilding = (x, y, w, floors, color, pal, alpha) => {
     ctx.globalAlpha = 1;
 };
 
+// Ícone de chave de boca (placa e fachada da oficina)
+const drawWrench = (cx, cy, s, color, bg) => {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(-Math.PI / 4);
+    ctx.fillStyle = color;
+    ctx.fillRect(-s * 0.09, -s * 0.38, s * 0.18, s * 0.76);
+    ctx.beginPath();
+    ctx.arc(0, -s * 0.4, s * 0.2, 0, Math.PI * 2);
+    ctx.arc(0, s * 0.4, s * 0.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = bg; // abertura da boca nas duas pontas
+    ctx.fillRect(-s * 0.07, -s * 0.66, s * 0.14, s * 0.3);
+    ctx.fillRect(-s * 0.07, s * 0.36, s * 0.14, s * 0.3);
+    ctx.restore();
+};
+
+// Placa azul avisando que a oficina vem logo à frente
+const drawPitSign = (x, y, w, pal, alpha) => {
+    const h = w * 1.5;
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = "#555";
+    ctx.fillRect(x - w * 0.05, y - h, w * 0.1, h);
+    const dim = pal.light > 0.35 ? 1 : 0.7;
+    ctx.fillStyle = rgb([30 * dim, 90 * dim, 200 * dim]);
+    ctx.fillRect(x - w * 0.5, y - h - w * 0.75, w, w * 0.8);
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(x - w * 0.44, y - h - w * 0.69, w * 0.88, w * 0.68);
+    const blue = rgb([30 * dim, 90 * dim, 200 * dim]);
+    ctx.fillStyle = blue;
+    ctx.fillRect(x - w * 0.4, y - h - w * 0.65, w * 0.8, w * 0.6);
+    drawWrench(x, y - h - w * 0.35, w * 0.5, "#ffffff", blue);
+    ctx.globalAlpha = 1;
+};
+
+// Oficina: galpão com a porta aberta e o letreiro aceso à noite
+const drawGarage = (x, y, w, pal, alpha) => {
+    const h = w * 0.5;
+    const shade = darken(pal.light);
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = rgb([225, 225, 215].map((c) => c * shade));
+    ctx.fillRect(x - w / 2, y - h, w, h);
+    // faixa azul e telhado
+    ctx.fillStyle = rgb([40, 90, 190].map((c) => c * shade));
+    ctx.fillRect(x - w / 2, y - h * 0.62, w, h * 0.06);
+    ctx.fillStyle = rgb([110, 110, 118].map((c) => c * shade));
+    ctx.fillRect(x - w * 0.53, y - h - w * 0.04, w * 1.06, w * 0.06);
+    if (pal.snowAmount > 0.05) {
+        ctx.fillStyle = `rgba(255, 255, 255, ${0.85 * pal.snowAmount})`;
+        ctx.fillRect(x - w * 0.53, y - h - w * 0.06, w * 1.06, w * 0.03);
+    }
+    // duas portas abertas (boxes), iluminadas por dentro
+    const lit = pal.light < 0.5;
+    [-0.22, 0.22].forEach((bx) => {
+        ctx.fillStyle = lit ? "#6b5a3a" : rgb([45, 45, 52].map((c) => c * shade));
+        ctx.fillRect(x + bx * w - w * 0.17, y - h * 0.54, w * 0.34, h * 0.54);
+        ctx.fillStyle = rgb([200, 200, 200].map((c) => c * shade));
+        for (let k = 0; k < 3; k++) ctx.fillRect(x + bx * w - w * 0.17, y - h * 0.54 + k * h * 0.04, w * 0.34, h * 0.015); // porta de enrolar
+    });
+    // letreiro
+    const sw = w * 0.7, sh = h * 0.3, sy = y - h - w * 0.04 - sh;
+    ctx.fillStyle = "#555";
+    ctx.fillRect(x - sw * 0.3, sy + sh, w * 0.02, w * 0.04);
+    ctx.fillRect(x + sw * 0.3, sy + sh, w * 0.02, w * 0.04);
+    const board = lit ? "#ffd23f" : rgb([245, 200, 40].map((c) => c * shade));
+    ctx.fillStyle = board;
+    ctx.fillRect(x - sw / 2, sy, sw, sh);
+    drawWrench(x - sw * 0.36, sy + sh / 2, sh * 0.8, "#1f2a44", board);
+    ctx.fillStyle = "#1f2a44";
+    ctx.save();
+    ctx.font = `900 ${sh * 0.62}px system-ui, sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("OFICINA", x + sw * 0.08, sy + sh * 0.54, sw * 0.7);
+    ctx.restore();
+    if (lit) {
+        ctx.globalCompositeOperation = "lighter";
+        ctx.fillStyle = "rgba(255, 210, 90, 0.2)";
+        ctx.fillRect(x - sw * 0.6, sy - sh * 0.3, sw * 1.2, sh * 1.6);
+        ctx.globalCompositeOperation = "source-over";
+    }
+    ctx.globalAlpha = 1;
+};
+
 // Poste de luz: o braço aponta para a pista; à noite a lâmpada acende.
 const drawLamp = (x, y, w, side, pal, alpha) => {
     const h = w * 7;
@@ -1944,6 +2087,8 @@ const drawSprites = (visible, pal) => {
             else if (s.type === "sign") drawSign(x, y, 260 * scale * (view.w / 2), s.dir, pal, alpha);
             else if (s.type === "house") drawHouse(x, y, 1100 * (s.scale || 1) * scale * (view.w / 2), s.color, s.roof, pal, alpha);
             else if (s.type === "building") drawBuilding(x, y, 1300 * (s.scale || 1) * scale * (view.w / 2), s.floors, s.color, pal, alpha);
+            else if (s.type === "garage") drawGarage(x, y, 1500 * scale * (view.w / 2), pal, alpha);
+            else if (s.type === "pitSign") drawPitSign(x, y, 300 * scale * (view.w / 2), pal, alpha);
             else if (s.type === "lamp") drawLamp(x, y, 110 * scale * (view.w / 2), Math.sign(s.offset), pal, alpha);
         }
     });
@@ -2250,6 +2395,20 @@ const drawMinimap = (x0, y0, size) => {
     ctx.lineWidth = 4;
     ctx.stroke();
 
+    // oficinas (chave azul no começo do pátio)
+    if (segments[PITS[0].at].pit) {
+        PITS.forEach((pit) => {
+            const segs = (((pit.at - bi) % TRACK_SEGS) + TRACK_SEGS) % TRACK_SEGS;
+            if (segs > MAP_AHEAD) return;
+            const [px, py] = at(pointAt(segs));
+            ctx.fillStyle = "#1e5ac8";
+            ctx.beginPath();
+            ctx.arc(px, py, Math.max(4, size * 0.05), 0, Math.PI * 2);
+            ctx.fill();
+            drawWrench(px, py, Math.max(5, size * 0.06), "#ffffff", "#1e5ac8");
+        });
+    }
+
     // linhas da corrida (largada, voltas, chegada)
     if (state.mode === "race") {
         state.lines.forEach((line) => {
@@ -2513,6 +2672,7 @@ const render = () => {
                     : "Resistência sem fim: bata a meta de cada dia e vá o mais longe que puder.",
             isTouch ? "Arraste o dedo sobre o carro para dirigir · 🔥 nitro · ⇄ troca o lado dos botões" : "←→ dirigir · ↑ acelerar · ↓ frear · N nitro · P pausa · M som",
             isTouch ? "" : "Mouse: mova para dirigir · botão esquerdo acelera · direito freia",
+            settings.damage ? "🔧 Oficina na beira da pista: entre devagar no pátio para consertar o carro." : "",
             race ? (best.race > 0 ? `Recorde: corrida ${best.race} concluída` : "")
                 : (best.km > 0 ? `Recorde: ${best.km.toFixed(1)} km · dia ${best.day}` : ""),
         ].filter(Boolean), "#34cca3", oy);
