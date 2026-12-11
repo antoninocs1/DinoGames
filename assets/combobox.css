@@ -18,6 +18,11 @@
     -webkit-user-select: none;
 }
 
+/* Tudo dentro da lista usa a fonte dela, mesmo em jogos com fonte própria (ex.: pixelada). */
+.dg-combo-lista * {
+    font-family: inherit;
+}
+
 .dg-combo-titulo {
     font-size: 0.88rem;
     font-weight: 700;
