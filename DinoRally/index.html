@@ -6,8 +6,8 @@
     <meta name="theme-color" content="#0b0d26">
     <title>Dino Rally</title>
     <link rel="icon" type="image/svg+xml" href="../assets/dino.svg">
-    <link rel="stylesheet" href="../assets/combobox.css?v=1.134">
-    <link rel="stylesheet" href="style.css?v=1.134">
+    <link rel="stylesheet" href="../assets/combobox.css?v=1.135">
+    <link rel="stylesheet" href="style.css?v=1.135">
 </head>
 <body>
     <main class="stage">
@@ -18,8 +18,25 @@
                 <label class="field">
                     <span>Modo de jogo</span>
                     <select id="mode" aria-label="Modo de jogo">
-                        <option value="endurance">Resistência (7 dias)</option>
+                        <option value="endurance">Resistência</option>
                         <option value="race">Corrida</option>
+                    </select>
+                </label>
+                <label class="field">
+                    <span>Duração</span>
+                    <select id="days" aria-label="Duração da prova de resistência">
+                        <option value="1">1 dia</option>
+                        <option value="3">3 dias</option>
+                        <option value="7">7 dias</option>
+                        <option value="0">Sem fim</option>
+                    </select>
+                </label>
+                <label class="field">
+                    <span>Meta de carros</span>
+                    <select id="quota" aria-label="Meta de carros por dia">
+                        <option value="leve">Leve</option>
+                        <option value="normal">Normal</option>
+                        <option value="puxada">Puxada</option>
                     </select>
                 </label>
                 <label class="field">
@@ -86,7 +103,7 @@
         </div>
     </main>
 
-    <script src="../assets/combobox.js?v=1.134"></script>
-    <script src="rally.js?v=1.134"></script>
+    <script src="../assets/combobox.js?v=1.135"></script>
+    <script src="rally.js?v=1.135"></script>
 </body>
 </html>

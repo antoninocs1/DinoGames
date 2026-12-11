@@ -351,7 +351,9 @@
         if (prefs.mode === "desafio") { puzzleHint(); return; }
         const token = aiToken;
         ui.hint.disabled = true;
-        const uci = await think(cur(), "medio", game.keys.slice(-12));
+        setStatus("💡 Procurando o melhor lance…", "pensando");
+        // A dica é sempre pelo menos tão forte quanto o computador escolhido.
+        const uci = await think(cur(), prefs.mode === "cpu" && prefs.level === "mestre" ? "dicaMestre" : "dica", game.keys.slice(-12));
         ui.hint.disabled = false;
         if (token !== aiToken || !uci) return;
         const m = E.parseMove(cur(), uci);

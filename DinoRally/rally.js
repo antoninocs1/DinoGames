@@ -38,7 +38,11 @@ const PHASE_LEN = 22; // segundos por fase do dia
 const BLEND = 4; // segundos de transição entre fases
 const BASE_QUOTA = 40;
 const QUOTA_STEP = 10;
-const MAX_DAYS = 7; // completar o 7º dia vence o modo resistência
+const MAX_DAYS = 7; // padrão: completar o 7º dia vence o modo resistência
+const DAYS_OPTIONS = [1, 3, 7, 0]; // 0 = sem fim (a meta continua subindo)
+const QUOTA_FACTORS = { leve: 0.7, normal: 1, puxada: 1.3 };
+const DAYS_KEY = "dinogames-rally-days";
+const QUOTA_KEY = "dinogames-rally-quota";
 
 // ---------- Corrida ----------
 const KM_PER_UNIT = 0.0055 / 1000; // unidades da pista -> km (mesma conta do odômetro)
@@ -537,7 +541,11 @@ const createRivals = (level) => {
     }
 };
 
-const quotaFor = (day) => BASE_QUOTA + QUOTA_STEP * (day - 1);
+const quotaFor = (day) => Math.round((BASE_QUOTA + QUOTA_STEP * (day - 1)) * (QUOTA_FACTORS[state.quotaLvl] || 1));
+// Dias da prova de resistência (Infinity = sem fim) e texto "dia X de Y".
+const totalDays = () => state.maxDays || settings.days || Infinity;
+const dayOf = (d) => (Number.isFinite(totalDays()) ? `${d}/${totalDays()}` : `${d}`);
+const dayOfLong = (d) => (Number.isFinite(totalDays()) ? `dia ${d} de ${totalDays()}` : `dia ${d}`);
 
 const resetCommon = () => {
     Object.assign(state, {
@@ -601,6 +609,8 @@ const resetGame = () => {
     Object.assign(state, {
         mode: "endurance",
         phase: "playing",
+        maxDays: settings.days || Infinity,
+        quotaLvl: settings.quota,
         position: 0,
         playerX: 0,
         speed: 0,
@@ -615,6 +625,7 @@ const resetGame = () => {
         particles: [],
         popups: [],
     });
+    state.quota = quotaFor(1);
     createCars();
     state.cars.forEach((car) => (car.lastRel = relZ(car.z - (state.position + PLAYER_Z))));
     popup("DIA 1", "#ffd36b");
@@ -790,7 +801,7 @@ const update = (dt) => {
     }
     if (state.dayTime >= DAY_LEN) {
         if (!state.goalReached) endGame();
-        else if (state.day >= MAX_DAYS) winEndurance();
+        else if (state.day >= totalDays()) winEndurance();
         else {
             // Dia completo: pausa com o resumo e o que vem no próximo dia
             state.dayResult = { day: state.day, passed: state.passed, quota: state.quota };
@@ -844,7 +855,7 @@ const finishRace = () => {
 
 const winEndurance = () => {
     state.phase = "victory";
-    best.day = MAX_DAYS;
+    best.day = Math.max(best.day, state.day);
     best.km = Math.max(best.km, state.km);
     saveBest();
     sound.goal();
@@ -2040,7 +2051,7 @@ const drawHud = (pal) => {
         const pos = state.phase === "finished" ? state.finishPos : racePosition();
         text(`🏆 ${pos}º de ${N_RIVALS + 1}`, 22, 44, small, "#ffffff");
     } else {
-        text(`DIA ${state.day}/${MAX_DAYS}`, 22, 18, big, "#ffd36b");
+        text(`DIA ${dayOf(state.day)}`, 22, 18, big, "#ffd36b");
         if (state.goalReached) {
             const extra = state.passed - state.quota;
             text(extra > 0 ? `🏁 META OK +${extra}` : "🏁 META OK", 22, 44, small, "#7dffb0");
@@ -2218,7 +2229,8 @@ const render = () => {
         const race = settings.mode === "race";
         drawOverlay("DINO RALLY", [
             race ? "Corrida: largue no verde e cruze a chegada em 1º lugar."
-                : `Resistência: bata a meta de carros de cada dia, por ${MAX_DAYS} dias.`,
+                : settings.days ? `Resistência: bata a meta de carros de cada dia, por ${settings.days} ${settings.days > 1 ? "dias" : "dia"}.`
+                    : "Resistência sem fim: bata a meta de cada dia e vá o mais longe que puder.",
             isTouch ? "Arraste o dedo sobre o carro para dirigir · 🔥 nitro · ⇄ troca o lado dos botões" : "←→ dirigir · ↑ acelerar · ↓ frear · N nitro · P pausa · M som",
             isTouch ? "" : "Mouse: mova para dirigir · botão esquerdo acelera · direito freia",
             race ? (best.race > 0 ? `Recorde: corrida ${best.race} concluída` : "")
@@ -2231,27 +2243,28 @@ const render = () => {
         const next = r.day + 1;
         drawOverlay(`DIA ${r.day} COMPLETO!`, [
             `Você ultrapassou ${r.passed} carros (meta: ${r.quota}).`,
-            `Próximo: dia ${next} de ${MAX_DAYS} · meta de ${quotaFor(next)} carros.`,
+            `Próximo: ${dayOfLong(next)} · meta de ${quotaFor(next)} carros.`,
             next % 2 === 0 ? "Atenção: neve no meio-dia, a pista fica escorregadia."
                 : "Os outros carros ficam um pouco mais rápidos.",
-            next === MAX_DAYS ? "É o último dia: complete e vença o Dino Rally!" : `Faltam ${MAX_DAYS - r.day} dias para terminar.`,
+            !Number.isFinite(totalDays()) ? `Recorde: dia ${Math.max(best.day, r.day)} · ${best.km.toFixed(1)} km.`
+                : next === totalDays() ? "É o último dia: complete e vença o Dino Rally!" : `Faltam ${totalDays() - r.day} dias para terminar.`,
             cont,
         ], "#7dffb0", oy);
     } else if (state.phase === "victory") {
         drawOverlay("CAMPEÃO!", [
-            `Você completou os ${MAX_DAYS} dias e percorreu ${state.km.toFixed(1)} km.`,
+            `Você completou ${state.day > 1 ? `os ${state.day} dias` : "o dia"} e percorreu ${state.km.toFixed(1)} km.`,
             `Recorde: ${best.km.toFixed(1)} km`,
         ], "#ffd36b", oy);
     } else if (state.phase === "over" && state.overReason === "wreck") {
         drawOverlay("CARRO QUEBRADO", [
             `Foram ${state.hits} batidas: o motor não aguentou.`,
             state.mode === "race" ? `Corrida ${state.level}: você percorreu ${state.km.toFixed(1)} km.`
-                : `Dia ${state.day} de ${MAX_DAYS} · você percorreu ${state.km.toFixed(1)} km.`,
+                : `${dayOfLong(state.day).replace("dia", "Dia")} · você percorreu ${state.km.toFixed(1)} km.`,
             "Dica: freie antes de chegar nos carros e ultrapasse pelos lados.",
         ], "#ff6b5a", oy);
     } else if (state.phase === "over") {
         drawOverlay("FIM DA CORRIDA", [
-            `Faltaram ${Math.max(0, state.quota - state.passed)} carros no dia ${state.day} de ${MAX_DAYS}.`,
+            `Faltaram ${Math.max(0, state.quota - state.passed)} carros no ${dayOfLong(state.day)}.`,
             `Você percorreu ${state.km.toFixed(1)} km.`,
             `Recorde: ${best.km.toFixed(1)} km · dia ${best.day}`,
         ], "#ff6b5a", oy);
@@ -2295,7 +2308,25 @@ const settings = {
     car: PLAYER_CARS.some((c) => c.id === storage.get(CAR_KEY)) ? storage.get(CAR_KEY) : PLAYER_CARS[0].id,
     minimap: storage.get(MINIMAP_KEY) !== "0",
     damage: DAMAGE_LEVELS.includes(Number(storage.get(DAMAGE_KEY))) ? Number(storage.get(DAMAGE_KEY)) : 0,
+    days: storage.get(DAYS_KEY) !== null && DAYS_OPTIONS.includes(Number(storage.get(DAYS_KEY))) ? Number(storage.get(DAYS_KEY)) : MAX_DAYS,
+    quota: QUOTA_FACTORS[storage.get(QUOTA_KEY)] ? storage.get(QUOTA_KEY) : "normal",
 };
+const daysSel = document.getElementById("days");
+const quotaSel = document.getElementById("quota");
+daysSel.value = String(settings.days);
+state.quotaLvl = settings.quota;
+state.quota = quotaFor(1);
+quotaSel.value = settings.quota;
+daysSel.addEventListener("change", () => {
+    settings.days = DAYS_OPTIONS.includes(Number(daysSel.value)) ? Number(daysSel.value) : MAX_DAYS;
+    storage.set(DAYS_KEY, String(settings.days));
+    if (state.phase === "start") state.maxDays = settings.days || Infinity;
+});
+quotaSel.addEventListener("change", () => {
+    settings.quota = QUOTA_FACTORS[quotaSel.value] ? quotaSel.value : "normal";
+    storage.set(QUOTA_KEY, settings.quota);
+    if (state.phase === "start") { state.quotaLvl = settings.quota; state.quota = quotaFor(1); }
+});
 function playerCar() {
     return PLAYER_CARS.find((c) => c.id === settings.car) || PLAYER_CARS[0];
 }
@@ -2366,6 +2397,8 @@ const syncMenu = () => {
     menu.hidden = !open;
     const race = settings.mode === "race";
     lapsSel.closest(".field").hidden = !race;
+    daysSel.closest(".field").hidden = race;
+    quotaSel.closest(".field").hidden = race;
     touch.classList.toggle("menu-open", open);
     btnStart.textContent = nextIsHarder() ? `Próxima corrida (${state.level + 1}) ▶`
         : state.phase === "start" ? "Correr ▶" : "Correr de novo ▶";

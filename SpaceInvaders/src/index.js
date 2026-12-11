@@ -5,6 +5,7 @@ import Particle from "./classes/Particle.js";
 import Player from "./classes/Player.js";
 import Projectile from "./classes/Projectile.js";
 import SoundEffects from "./classes/SoundEffects.js";
+import Planet, { PLANETS, PLANET_KEY } from "./classes/Planet.js";
 import Star from "./classes/Star.js";
 import { BOSS_LEVEL_INTERVAL, GameState, NUMBER_STARS, PATH_INVADER_IMAGE, getScale } from "./utils/constants.js";
 
@@ -28,6 +29,7 @@ const buttonResume = document.querySelector(".button-resume");
 const exitModal = document.querySelector(".exit-modal");
 const exitBtnYes = document.querySelector(".exit-btn-yes");
 const exitBtnNo = document.querySelector(".exit-btn-no");
+const selectPlanet = document.querySelector(".select-planet");
 
 gameOverScreen.remove();
 
@@ -132,6 +134,25 @@ const togglePause = () => {
 const player = new Player(canvas.width, canvas.height);
 
 const stars = [];
+const planet = new Planet();
+const loadPlanet = () => {
+    const fromUrl = new URLSearchParams(location.search).get("fundo");
+    if (fromUrl && (PLANETS[fromUrl] || fromUrl === "nenhum")) return fromUrl;
+    try {
+        const saved = localStorage.getItem(PLANET_KEY);
+        return saved && (PLANETS[saved] || saved === "nenhum") ? saved : "terra";
+    } catch {
+        return "terra";
+    }
+};
+planet.kind = loadPlanet();
+planet.resize(canvas.width, canvas.height);
+selectPlanet.value = planet.kind;
+selectPlanet.addEventListener("change", () => {
+    planet.setKind(selectPlanet.value);
+    try { localStorage.setItem(PLANET_KEY, selectPlanet.value); } catch { /* sem armazenamento */ }
+    selectPlanet.blur();
+});
 const playerProjectiles = [];
 const invadersProjectiles = [];
 const particles = [];
@@ -680,6 +701,7 @@ const gameLoop = (timestamp = performance.now()) => {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
     drawStars();
+    planet.draw(ctx);
 
     if (currentState === GameState.PAUSED) {
         drawProjectiles();
@@ -1004,6 +1026,7 @@ addEventListener("resize", () => {
     player.position.x = Math.min(canvas.width - player.width, Math.max(0, player.position.x + (canvas.width - oldWidth) / 2));
     player.position.y = canvas.height - player.height - 30;
     stars.forEach((star) => star.resize(oldWidth, oldHeight, canvas.width, canvas.height));
+    planet.resize(canvas.width, canvas.height);
     obstacles.length = 0;
     initObstacles();
 });

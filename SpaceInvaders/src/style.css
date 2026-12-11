@@ -54,6 +54,31 @@ canvas {
     margin-top: auto;
 }
 
+.planet-choice {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 24px;
+}
+
+.screen .planet-choice span {
+    margin: 0;
+    font-size: 0.7rem;
+    color: #ddd;
+    text-decoration: none;
+}
+
+.select-planet {
+    font-size: 0.7rem;
+    padding: 8px 10px;
+    border-radius: 5px;
+    border: 1px solid #555;
+    background: #1d1d24;
+    color: #fff;
+    cursor: pointer;
+}
+
 .button-play,
 .button-restart,
 .button-exit {

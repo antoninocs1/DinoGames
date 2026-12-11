@@ -264,6 +264,7 @@
         }
 
         const tt = new Map();
+        const hist = new Int32Array(N * N * N * N); // lances que já cortaram a busca vêm antes
         const start = Date.now();
         let nodes = 0;
 
@@ -288,8 +289,8 @@
                 const i = moves.findIndex((m) => moveKey(m) === entry.best);
                 if (i > 0) moves.unshift(moves.splice(i, 1)[0]);
             } else if (!forced) {
-                // Promoções primeiro: costumam ser os melhores lances.
-                moves.sort((x, y) => promotes(y) - promotes(x));
+                // Promoções primeiro (costumam ser os melhores lances), depois os que já cortaram a busca.
+                moves.sort((x, y) => (promotes(y) - promotes(x)) * 1e9 + hist[y.from * 64 + y.to] - hist[x.from * 64 + x.to]);
             }
 
             let best = -Infinity, bestKey = null;
@@ -300,7 +301,10 @@
                 unmakeMove(b, m, undo);
                 if (score > best) { best = score; bestKey = moveKey(m); }
                 if (best > alpha) alpha = best;
-                if (alpha >= beta) break;
+                if (alpha >= beta) {
+                    if (!forced && depth > 0) hist[m.from * 64 + m.to] += depth * depth;
+                    break;
+                }
             }
             if (tt.size > 400000) tt.clear();
             tt.set(key, {
@@ -345,7 +349,9 @@
         medio: { maxDepth: 4, timeMs: 700, noise: 18 },
         dificil: { maxDepth: 9, timeMs: 1200 },
         mestre: { maxDepth: 40, timeMs: 3000 },
-        dica: { maxDepth: 12, timeMs: 900 },
+        // Dica: o mais forte que der em ~2,5 s (sem sorteio).
+        dica: { maxDepth: 40, timeMs: 2500 },
+        dicaMestre: { maxDepth: 40, timeMs: 4500 },
     };
 
     function bestMove(board, color, level) {

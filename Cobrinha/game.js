@@ -20,10 +20,11 @@
 
     const SIZES = { p: [17, 11], m: [25, 15], g: [33, 19] };
     const SPEEDS = {
-        facil: { ms: 140, accel: 1.5, min: 85 },
-        normal: { ms: 110, accel: 2, min: 62 },
-        dificil: { ms: 82, accel: 2.2, min: 48 },
-        turbo: { ms: 60, accel: 1.2, min: 40 },
+        muitolenta: { ms: 280, accel: 1, min: 200 },
+        facil: { ms: 190, accel: 1.5, min: 120 },
+        normal: { ms: 125, accel: 2, min: 72 },
+        dificil: { ms: 85, accel: 1.6, min: 52 },
+        turbo: { ms: 58, accel: 0.8, min: 40 },
     };
     const MODES = {
         classico: "Clássico", tempo: "Contra o tempo", zen: "Zen", obstaculos: "Obstáculos", diario: "Desafio do dia",
@@ -349,7 +350,7 @@
         const options = neighbors(head.x, head.y).filter((n) => n.d !== OPP(p.dir));
         if (!options.length) return p.dir;
         const need = p.cells.length + 2;
-        const mistakes = { facil: 0.12, normal: 0.04, dificil: 0, turbo: 0 }[ui.diff.value];
+        const mistakes = { muitolenta: 0.18, facil: 0.12, normal: 0.04, dificil: 0, turbo: 0 }[ui.diff.value];
         if (S.rng() < mistakes) return options[Math.floor(Math.random() * options.length)].d;
 
         // busca em largura até a fruta mais próxima
@@ -1060,6 +1061,12 @@
                 if (name === "skin") {
                     S.players[0].skin = SKINS[sel.value];
                     renderPlayers();
+                } else if (name === "diff") {
+                    // A velocidade muda na hora, mesmo no meio da partida.
+                    S.speed = SPEEDS[sel.value];
+                    updateInterval();
+                    renderPanel();
+                    setStatus(`Velocidade: ${sel.options[sel.selectedIndex].text}.`, "");
                 } else {
                     setStatus("A mudança vale na próxima partida.", "");
                 }

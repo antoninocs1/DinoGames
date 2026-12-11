@@ -282,36 +282,147 @@
             -30, -10, 30, 40, 40, 30, -10, -30, -30, -10, 20, 30, 30, 20, -10, -30, -30, -30, 0, 0, 0, 0, -30, -30, -50, -30, -30, -30, -30, -30, -30, -50],
     };
     /** Avaliação do ponto de vista de quem joga. */
+    const PASSED = [0, 10, 15, 25, 45, 75, 120, 0]; // bônus do peão passado por casas avançadas
     const evaluate = (st) => {
-        let score = 0, material = 0;
-        for (const p of st.board) if (p && p.toLowerCase() !== "p" && p.toLowerCase() !== "k") material += VAL[p.toLowerCase()];
+        const board = st.board;
+        let material = 0;
+        let mg = 0; // termos que só valem no meio-jogo (segurança do rei)
+        let score = 0;
+        const pawnsW = [0, 0, 0, 0, 0, 0, 0, 0], pawnsB = [0, 0, 0, 0, 0, 0, 0, 0];
+        let bishopsW = 0, bishopsB = 0, kW = -1, kB = -1;
+        for (let i = 0; i < 64; i++) {
+            const p = board[i];
+            if (!p) continue;
+            if (p === "P") pawnsW[i & 7]++;
+            else if (p === "p") pawnsB[i & 7]++;
+            else if (p === "K") kW = i;
+            else if (p === "k") kB = i;
+            else {
+                material += VAL[p.toLowerCase()];
+                if (p === "B") bishopsW++;
+                else if (p === "b") bishopsB++;
+            }
+        }
         const endgame = material <= 2600;
         for (let i = 0; i < 64; i++) {
-            const p = st.board[i];
+            const p = board[i];
             if (!p) continue;
             const t = p.toLowerCase();
             const white = p !== t;
-            const idx = white ? i : (7 - (i >> 3)) * 8 + (i & 7); // espelha para as pretas
-            const v = VAL[t] + (t === "k" && endgame ? PST.kEnd : PST[t])[idx];
+            const r = i >> 3, f = i & 7;
+            const idx = white ? i : (7 - r) * 8 + f; // espelha para as pretas
+            let v = VAL[t] + (t === "k" && endgame ? PST.kEnd : PST[t])[idx];
+            if (t === "p") {
+                const own = white ? pawnsW : pawnsB, opp = white ? pawnsB : pawnsW;
+                if (own[f] > 1) v -= 12; // dobrado
+                if ((f === 0 || !own[f - 1]) && (f === 7 || !own[f + 1])) v -= 14; // isolado
+                // Passado: nenhum peão adversário à frente nesta coluna nem nas vizinhas.
+                let passed = true;
+                for (let ff = Math.max(0, f - 1); ff <= Math.min(7, f + 1) && passed; ff++) {
+                    if (!opp[ff]) continue;
+                    for (let rr = white ? r - 1 : r + 1; rr >= 0 && rr < 8; rr += white ? -1 : 1) {
+                        if (board[rr * 8 + ff] === (white ? "p" : "P")) { passed = false; break; }
+                    }
+                }
+                if (passed) {
+                    const adv = white ? 7 - r : r;
+                    v += endgame ? PASSED[adv] * 1.5 : PASSED[adv];
+                }
+            } else if (t === "r") {
+                const own = white ? pawnsW : pawnsB, opp = white ? pawnsB : pawnsW;
+                if (!own[f]) v += opp[f] ? 10 : 20; // coluna semiaberta / aberta
+            }
             score += white ? v : -v;
         }
-        return st.turn === "w" ? score : -score;
+        if (bishopsW >= 2) score += 30;
+        if (bishopsB >= 2) score -= 30;
+        // Rei no meio-jogo: falta de peões na frente dele custa caro.
+        if (!endgame) {
+            const shield = (k, white) => {
+                if (k < 0) return 0;
+                const r = k >> 3, f = k & 7;
+                let miss = 0;
+                for (let ff = Math.max(0, f - 1); ff <= Math.min(7, f + 1); ff++) {
+                    const r1 = white ? r - 1 : r + 1, r2 = white ? r - 2 : r + 2;
+                    const P = white ? "P" : "p";
+                    const has = (r1 >= 0 && r1 < 8 && board[r1 * 8 + ff] === P) || (r2 >= 0 && r2 < 8 && board[r2 * 8 + ff] === P);
+                    if (!has) miss++;
+                }
+                return miss * 14;
+            };
+            mg = -shield(kW, true) + shield(kB, false);
+            score += mg;
+        }
+        return (st.turn === "w" ? score : -score) + 10; // +10: vantagem de ter a vez
     };
     const orderScore = (m) => (m.captured ? 10 * VAL[m.captured.toLowerCase()] - VAL[m.piece.toLowerCase()] + 10000 : 0) + (m.promo ? 8000 : 0);
 
+    // ---------------- Busca ----------------
+    // Chave Zobrist da posição (número de 53 bits): bem mais rápida que o FEN.
+    const PIDX = { P: 0, N: 1, B: 2, R: 3, Q: 4, K: 5, p: 6, n: 7, b: 8, r: 9, q: 10, k: 11 };
+    const ZA = new Int32Array(800), ZB = new Int32Array(800);
+    {
+        let s = 0x9e3779b9;
+        const rnd = () => { s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t ^= t + Math.imul(t ^ (t >>> 7), 61 | t); return (t ^ (t >>> 14)) | 0; };
+        for (let i = 0; i < 800; i++) { ZA[i] = rnd(); ZB[i] = rnd(); }
+    }
+    const castleBits = (c) => (c.includes("K") ? 1 : 0) | (c.includes("Q") ? 2 : 0) | (c.includes("k") ? 4 : 0) | (c.includes("q") ? 8 : 0);
+    const hashOf = (st) => {
+        let a = 0, b = 0;
+        const board = st.board;
+        for (let i = 0; i < 64; i++) {
+            const p = board[i];
+            if (p) { const k = PIDX[p] * 64 + i; a ^= ZA[k]; b ^= ZB[k]; }
+        }
+        const cb = 768 + castleBits(st.castling || "");
+        a ^= ZA[cb]; b ^= ZB[cb];
+        if (st.ep >= 0) { a ^= ZA[784 + (st.ep & 7)]; b ^= ZB[784 + (st.ep & 7)]; }
+        if (st.turn === "b") { a ^= ZA[792]; b ^= ZB[792]; }
+        return (a >>> 0) * 2097152 + (b & 0x1fffff);
+    };
+    const keyHash = (key) => { try { return hashOf(parseFen(`${key} 0 1`)); } catch { return -1; } };
+    /** Material insuficiente (versão rápida para a busca). */
+    const fastInsufficient = (board) => {
+        let n = 0, minor = 0;
+        for (let i = 0; i < 64; i++) {
+            const p = board[i];
+            if (!p || p === "K" || p === "k") continue;
+            if (++n > 1) return false;
+            if ("bnBN".includes(p)) minor++;
+        }
+        return n === 0 || minor === 1;
+    };
+    const hasPieces = (board, turn) => {
+        for (let i = 0; i < 64; i++) {
+            const p = board[i];
+            if (p && colorOf(p) === turn && p.toLowerCase() !== "p" && p.toLowerCase() !== "k") return true;
+        }
+        return false;
+    };
+
+    const EXACT = 0, LOWER = 1, UPPER = 2;
     const search = (root, { depth = 3, timeMs = 1500, noise = 0, history = [] } = {}) => {
         const t0 = Date.now();
         let nodes = 0, stop = false;
         const MATE = 100000;
+        const tt = new Map();
+        const killers = [];
+        const hist = new Int32Array(64 * 64);
+        const path = history.map(keyHash).filter((h) => h >= 0); // posições já vistas (repetição = empate)
         const timeUp = () => { if ((++nodes & 1023) === 0 && Date.now() - t0 > timeMs) stop = true; return stop; };
+        const sameMove = (a, b) => a && b && a.from === b.from && a.to === b.to && a.promo === b.promo;
+
         const quiesce = (st, alpha, beta, ply) => {
             if (timeUp()) return 0;
             const stand = evaluate(st);
             if (stand >= beta) return beta;
             if (stand > alpha) alpha = stand;
-            if (ply > 8) return alpha;
-            const caps = pseudoMoves(st).filter((m) => m.captured || m.promo).sort((a, b) => orderScore(b) - orderScore(a));
+            if (ply > 10) return alpha;
+            const caps = pseudoMoves(st).filter((m) => m.captured || m.promo === "Q" || m.promo === "q");
+            caps.sort((a, b) => orderScore(b) - orderScore(a));
             for (const m of caps) {
+                // Poda delta: nem ganhando a peça chega perto de alpha.
+                if (!m.promo && stand + VAL[m.captured.toLowerCase()] + 200 < alpha) continue;
                 const next = makeMove(st, m);
                 if (inCheck(next, st.turn)) continue;
                 const s = -quiesce(next, -beta, -alpha, ply + 1);
@@ -321,29 +432,82 @@
             }
             return alpha;
         };
-        const negamax = (st, d, alpha, beta, ply, seen) => {
+
+        const negamax = (st, d, alpha, beta, ply, allowNull) => {
             if (timeUp()) return 0;
-            if (st.half >= 100 || insufficient(st.board)) return 0;
-            if (ply && seen.includes(posKey(st))) return 0; // repetição = empate
-            if (d <= 0) return quiesce(st, alpha, beta, 0);
-            const moves = legalMoves(st);
-            if (!moves.length) return inCheck(st) ? -MATE + ply : 0;
-            moves.sort((a, b) => orderScore(b) - orderScore(a));
-            const key = posKey(st);
-            for (const m of moves) {
-                const next = makeMove(st, m);
-                const ext = inCheck(next) && ply < 6 ? 1 : 0; // xeque: olha um pouco mais longe
-                const s = -negamax(next, d - 1 + ext, -beta, -alpha, ply + 1, seen.concat(key));
+            if (st.half >= 100 || fastInsufficient(st.board)) return 0;
+            const h = hashOf(st);
+            if (path.includes(h)) return 0; // repetição = empate
+            const chk = inCheck(st);
+            if (d <= 0 && !chk) return quiesce(st, alpha, beta, 0);
+            if (d < 0) d = 0;
+            const alpha0 = alpha;
+            const e = tt.get(h);
+            if (e && e.d >= d) {
+                if (e.f === EXACT) return e.s;
+                if (e.f === LOWER && e.s >= beta) return e.s;
+                if (e.f === UPPER && e.s <= alpha) return e.s;
+            }
+            // Lance nulo: se mesmo passando a vez a posição já passa de beta, corta.
+            if (allowNull && !chk && d >= 3 && beta < MATE / 2 && hasPieces(st.board, st.turn) && evaluate(st) >= beta) {
+                const nul = { board: st.board, turn: other(st.turn), castling: st.castling, ep: -1, half: st.half + 1, full: st.full };
+                path.push(h);
+                const s = -negamax(nul, d - 3, -beta, -beta + 1, ply + 1, false);
+                path.pop();
                 if (stop) return 0;
                 if (s >= beta) return beta;
-                if (s > alpha) alpha = s;
             }
-            return alpha;
+            const moves = pseudoMoves(st);
+            const ttMove = e && e.m;
+            const k = killers[ply] || [];
+            for (const m of moves) {
+                m.o = sameMove(m, ttMove) ? 1e9
+                    : m.captured || m.promo ? 1e6 + orderScore(m)
+                    : sameMove(m, k[0]) ? 9e5 : sameMove(m, k[1]) ? 8e5
+                    : hist[m.from * 64 + m.to];
+            }
+            moves.sort((a, b) => b.o - a.o);
+            path.push(h);
+            let legal = 0, best = -Infinity, bestMove = null;
+            for (const m of moves) {
+                const next = makeMove(st, m);
+                if (inCheck(next, st.turn)) continue;
+                legal++;
+                const givesCheck = inCheck(next);
+                const ext = givesCheck && ply < 12 ? 1 : 0;
+                const quiet = !m.captured && !m.promo;
+                let s;
+                if (legal === 1) {
+                    s = -negamax(next, d - 1 + ext, -beta, -alpha, ply + 1, true);
+                } else {
+                    // Lances tardios e quietos: olha mais raso primeiro.
+                    const r = legal > 3 && d >= 3 && quiet && !chk && !ext ? (legal > 8 ? 2 : 1) : 0;
+                    s = -negamax(next, d - 1 + ext - r, -alpha - 1, -alpha, ply + 1, true);
+                    if (!stop && s > alpha && (r || s < beta)) s = -negamax(next, d - 1 + ext, -beta, -alpha, ply + 1, true);
+                }
+                if (stop) { path.pop(); return 0; }
+                if (s > best) { best = s; bestMove = m; }
+                if (s > alpha) alpha = s;
+                if (alpha >= beta) {
+                    if (quiet) {
+                        if (!sameMove(m, k[0])) killers[ply] = [m, k[0]];
+                        hist[m.from * 64 + m.to] += d * d;
+                    }
+                    break;
+                }
+            }
+            path.pop();
+            if (!legal) return chk ? -MATE + ply : 0;
+            if (tt.size > 400000) tt.clear();
+            tt.set(h, { d, s: best, f: best <= alpha0 ? UPPER : best >= beta ? LOWER : EXACT, m: bestMove });
+            return best;
         };
+
         const moves = legalMoves(root);
         if (!moves.length) return null;
         let ranked = moves.map((m) => ({ m, s: orderScore(m) }));
         let best = ranked[0];
+        path.push(hashOf(root));
         // Aprofundamento iterativo: termina a profundidade que der dentro do tempo.
         for (let d = 1; d <= depth; d++) {
             ranked.sort((a, b) => b.s - a.s);
@@ -351,7 +515,15 @@
             let alpha = -Infinity;
             for (const r of ranked) {
                 const next = makeMove(root, r.m);
-                const s = -negamax(next, d - 1, -Infinity, -alpha + (noise ? noise : 0), 1, history.concat(posKey(root)));
+                const ext = inCheck(next) ? 1 : 0;
+                let s;
+                if (noise || !results.length) {
+                    // Níveis com sorteio precisam do valor (quase) exato de cada lance.
+                    s = -negamax(next, d - 1 + ext, -Infinity, -alpha + (noise || 0), 1, true);
+                } else {
+                    s = -negamax(next, d - 1 + ext, -alpha - 1, -alpha, 1, true);
+                    if (!stop && s > alpha) s = -negamax(next, d - 1 + ext, -Infinity, -alpha, 1, true);
+                }
                 if (stop) break;
                 results.push({ m: r.m, s });
                 if (s > alpha) alpha = s;
@@ -366,7 +538,7 @@
             ranked = results;
             ranked.sort((a, b) => b.s - a.s);
             best = ranked[0];
-            if (Math.abs(best.s) > MATE / 2) break; // achou mate
+            if (best.s > MATE / 2) break; // achou mate
         }
         // Níveis mais fáceis: escolhe entre os lances quase tão bons quanto o melhor.
         if (noise && ranked.length > 1 && ranked[0].s !== undefined) {
@@ -380,8 +552,11 @@
         iniciante: { depth: 1, timeMs: 300, noise: 220 },
         facil: { depth: 2, timeMs: 600, noise: 90 },
         medio: { depth: 3, timeMs: 1200, noise: 25 },
-        dificil: { depth: 5, timeMs: 2500, noise: 0 },
-        mestre: { depth: 6, timeMs: 4500, noise: 0 },
+        dificil: { depth: 6, timeMs: 2500, noise: 0 },
+        mestre: { depth: 9, timeMs: 4500, noise: 0 },
+        // Dica: o melhor lance que der para achar em ~3 s (sem sorteio).
+        dica: { depth: 12, timeMs: 3000, noise: 0 },
+        dicaMestre: { depth: 14, timeMs: 5000, noise: 0 },
     };
     const bestMove = (st, level = "medio", history = []) => {
         const legal = legalMoves(st);

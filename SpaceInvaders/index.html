@@ -3,7 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="src/style.css?v=1.134">
+    <link rel="stylesheet" href="../assets/combobox.css?v=1.135">
+    <link rel="stylesheet" href="src/style.css?v=1.135">
     <meta name="theme-color" content="#121212">
     <meta name="description" content="Defenda a Terra neste jogo arcade inspirado em Space Invaders.">
     <title>Space Invaders</title>
@@ -28,6 +29,16 @@
         <div>
             <h1>Space Invaders</h1>
             <p class="instructions">Mova-se com ←/→ (ou A/D) ou com o mouse e atire com Espaço ou clique. P pausa, M liga/desliga o som e Enter reinicia a partida.<br><br>No celular: arraste o dedo para mover e mantenha pressionado para atirar.</p>
+            <label class="planet-choice">
+                <span>Fundo</span>
+                <select class="select-planet" aria-label="Planeta no fundo">
+                    <option value="terra">Terra</option>
+                    <option value="lua">Lua</option>
+                    <option value="marte">Marte</option>
+                    <option value="netuno">Netuno</option>
+                    <option value="nenhum">Só estrelas</option>
+                </select>
+            </label>
             <button class="button-play">Jogar</button>
         </div>
 
@@ -65,6 +76,7 @@
 
     <canvas></canvas>
 
-    <script type="module" src="src/index.js?v=1.134"></script>
+    <script src="../assets/combobox.js?v=1.135"></script>
+    <script type="module" src="src/index.js?v=1.135"></script>
 </body>
 </html>

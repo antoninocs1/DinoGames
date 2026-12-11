@@ -1,6 +1,6 @@
 // Service worker do DinoGames: deixa os jogos disponíveis offline e permite instalar como app.
 // Ao alterar arquivos do projeto, aumente CACHE_VERSION para que os usuários recebam a atualização.
-const CACHE_VERSION = "dinogames-v1.134";
+const CACHE_VERSION = "dinogames-v1.135";
 
 // As músicas do Siga o Dino (os .txt) vêm da lista dele: incluir uma música não mexe aqui.
 importScripts("SigaDino/musicas/lista.js");
@@ -41,6 +41,7 @@ const APP_FILES = [
     "SpaceInvaders/src/classes/AudioEngine.js",
     "SpaceInvaders/src/classes/Enemy.js",
     "SpaceInvaders/src/classes/Grid.js",
+    "SpaceInvaders/src/classes/Planet.js",
     "SpaceInvaders/src/classes/Invader.js",
     "SpaceInvaders/src/classes/Obstacle.js",
     "SpaceInvaders/src/classes/Particle.js",

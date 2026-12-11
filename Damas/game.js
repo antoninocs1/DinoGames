@@ -418,7 +418,7 @@
         busy = true;
         setFlash("Procurando um bom lance…", 5000);
         render();
-        const move = matchLegal(await think("dica", turn));
+        const move = matchLegal(await think(level === "mestre" ? "dicaMestre" : "dica", turn));
         busy = false;
         if (token !== aiToken || !move) return render();
         hint = move;
