@@ -194,7 +194,12 @@ const buildTrack = () => {
     while (segments.length < TRACK_SEGS) add(0);
     segments.length = TRACK_SEGS; // a última curva pode passar do tamanho da pista
 
-    // Objetos à beira da pista
+    placeScenery(false);
+};
+
+// Objetos à beira da pista. Com trânsito misto a pista passa de tempos em tempos por um vilarejo:
+// casas e prédios de 2 ou 3 andares bem afastados da pista e postes de luz no lugar das árvores.
+const placeScenery = (village) => {
     segments.forEach((seg, i) => {
         seg.sprites = [];
         if (i < 10) return;
@@ -202,16 +207,16 @@ const buildTrack = () => {
             seg.sprites.push({ type: "post", offset: -1.25 });
             seg.sprites.push({ type: "post", offset: 1.25 });
         }
-        // De tempos em tempos a pista passa por um vilarejo: casas e postes de luz no lugar das árvores.
-        const village = i > 200 && i % 520 < 150;
-        if (village) {
+        if (village && i > 200 && i % 520 < 150) {
             const k = i % 520;
             if (k % 10 === 0) seg.sprites.push({ type: "lamp", offset: (k / 10) % 2 ? 1.4 : -1.4 });
             if (k % 7 === 3) {
                 const side = Math.random() < 0.5 ? -1 : 1;
-                seg.sprites.push({ type: "house", offset: side * rand(1.9, 2.9), scale: rand(0.85, 1.2), color: Math.floor(Math.random() * HOUSE_COLORS.length), roof: Math.random() < 0.5 });
+                const color = Math.floor(Math.random() * HOUSE_COLORS.length);
+                if (Math.random() < 0.35) seg.sprites.push({ type: "building", offset: side * rand(3.4, 4.3), floors: Math.random() < 0.5 ? 2 : 3, scale: rand(0.9, 1.1), color });
+                else seg.sprites.push({ type: "house", offset: side * rand(2.9, 3.9), scale: rand(0.85, 1.2), color, roof: Math.random() < 0.5 });
             }
-            if (k % 23 === 0) seg.sprites.push({ type: "tree", offset: (Math.random() < 0.5 ? -1 : 1) * rand(3.2, 3.8), scale: rand(0.8, 1.1) });
+            if (k % 23 === 0) seg.sprites.push({ type: "tree", offset: (Math.random() < 0.5 ? -1 : 1) * rand(4.6, 5.2), scale: rand(0.8, 1.1) });
             return;
         }
         if (i % 11 === 0) seg.sprites.push({ type: "tree", offset: -rand(1.6, 3.4), scale: rand(0.8, 1.3) });
@@ -617,6 +622,7 @@ const startRace = (level) => {
         passed: 0,
         goalReached: false,
     });
+    placeScenery(false);
     createRivals(level);
     state.finishZ = state.startZ + state.raceUnits;
     // Linhas pintadas na pista: largada, uma por volta e chegada (todas no mesmo ponto no modo voltas)
@@ -652,6 +658,7 @@ const resetGame = () => {
         particles: [],
         popups: [],
     });
+    placeScenery(state.traffic === "misto");
     state.quota = quotaFor(1);
     createCars();
     state.cars.forEach((car) => (car.lastRel = relZ(car.z - (state.position + PLAYER_Z))));
@@ -1718,6 +1725,47 @@ const drawHouse = (x, y, w, color, gable, pal, alpha) => {
     ctx.globalAlpha = 1;
 };
 
+// Prédio de 2 ou 3 andares (janelas acesas à noite)
+const drawBuilding = (x, y, w, floors, color, pal, alpha) => {
+    const fh = w * 0.4; // altura de um andar
+    const h = fh * floors + w * 0.06;
+    const shade = darken(pal.light);
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = rgb(HOUSE_COLORS[color].map((c) => c * shade * 0.92));
+    ctx.fillRect(x - w / 2, y - h, w, h);
+    // platibanda no topo
+    ctx.fillStyle = rgb([120, 120, 125].map((c) => c * shade));
+    ctx.fillRect(x - w * 0.53, y - h - w * 0.04, w * 1.06, w * 0.07);
+    if (pal.snowAmount > 0.05) {
+        ctx.fillStyle = `rgba(255, 255, 255, ${0.85 * pal.snowAmount})`;
+        ctx.fillRect(x - w * 0.53, y - h - w * 0.06, w * 1.06, w * 0.03);
+    }
+    // porta no térreo
+    ctx.fillStyle = rgb([90, 55, 30].map((c) => c * shade));
+    ctx.fillRect(x - w * 0.09, y - fh * 0.7, w * 0.18, fh * 0.7);
+    const lit = pal.light < 0.5;
+    const cols = [-0.34, -0.12, 0.12, 0.34];
+    const windows = [];
+    for (let f = 0; f < floors; f++) {
+        const wy = y - fh * (f + 1) + fh * 0.25;
+        cols.forEach((wx, c) => {
+            if (f === 0 && (c === 1 || c === 2)) return; // espaço da porta
+            windows.push([x + wx * w - w * 0.07, wy, w * 0.14, fh * 0.42, (f * 7 + c * 3 + color) % 4 !== 0]);
+        });
+    }
+    windows.forEach(([wx, wy, ww, wh, on]) => {
+        ctx.fillStyle = lit && on ? "#ffd66b" : rgb([60, 90, 120].map((c) => c * shade));
+        ctx.fillRect(wx, wy, ww, wh);
+    });
+    if (lit) {
+        ctx.globalCompositeOperation = "lighter";
+        ctx.fillStyle = "rgba(255, 200, 90, 0.18)";
+        windows.forEach(([wx, wy, ww, wh, on]) => on && ctx.fillRect(wx - ww * 0.3, wy - wh * 0.2, ww * 1.6, wh * 1.4));
+        ctx.globalCompositeOperation = "source-over";
+    }
+    ctx.globalAlpha = 1;
+};
+
 // Poste de luz: o braço aponta para a pista; à noite a lâmpada acende.
 const drawLamp = (x, y, w, side, pal, alpha) => {
     const h = w * 7;
@@ -1895,6 +1943,7 @@ const drawSprites = (visible, pal) => {
             else if (s.type === "post") drawPost(x, y, 90 * scale * (view.w / 2), pal, alpha);
             else if (s.type === "sign") drawSign(x, y, 260 * scale * (view.w / 2), s.dir, pal, alpha);
             else if (s.type === "house") drawHouse(x, y, 1100 * (s.scale || 1) * scale * (view.w / 2), s.color, s.roof, pal, alpha);
+            else if (s.type === "building") drawBuilding(x, y, 1300 * (s.scale || 1) * scale * (view.w / 2), s.floors, s.color, pal, alpha);
             else if (s.type === "lamp") drawLamp(x, y, 110 * scale * (view.w / 2), Math.sign(s.offset), pal, alpha);
         }
     });
