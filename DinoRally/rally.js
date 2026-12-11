@@ -2530,12 +2530,12 @@ const settings = {
     damage: DAMAGE_LEVELS.includes(Number(storage.get(DAMAGE_KEY))) ? Number(storage.get(DAMAGE_KEY)) : 0,
     days: storage.get(DAYS_KEY) !== null && DAYS_OPTIONS.includes(Number(storage.get(DAYS_KEY))) ? Number(storage.get(DAYS_KEY)) : MAX_DAYS,
     quota: QUOTA_FACTORS[storage.get(QUOTA_KEY)] ? storage.get(QUOTA_KEY) : "normal",
-    traffic: storage.get(TRAFFIC_KEY) === "carros" ? "carros" : "misto",
+    traffic: storage.get(TRAFFIC_KEY) === "misto" ? "misto" : "carros",
 };
 const trafficSel = document.getElementById("traffic");
 trafficSel.value = settings.traffic;
 trafficSel.addEventListener("change", () => {
-    settings.traffic = trafficSel.value === "carros" ? "carros" : "misto";
+    settings.traffic = trafficSel.value === "misto" ? "misto" : "carros";
     storage.set(TRAFFIC_KEY, settings.traffic);
 });
 const daysSel = document.getElementById("days");
