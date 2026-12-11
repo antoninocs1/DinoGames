@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="../assets/combobox.css?v=1.136">
-    <link rel="stylesheet" href="src/style.css?v=1.136">
+    <link rel="stylesheet" href="../assets/combobox.css?v=1.137">
+    <link rel="stylesheet" href="src/style.css?v=1.137">
     <meta name="theme-color" content="#121212">
     <meta name="description" content="Defenda a Terra neste jogo arcade inspirado em Space Invaders.">
     <title>Space Invaders</title>
@@ -37,6 +37,15 @@
                     <option value="marte">Marte</option>
                     <option value="netuno">Netuno</option>
                     <option value="nenhum">Só estrelas</option>
+                </select>
+            </label>
+            <label class="planet-choice">
+                <span>Barreiras</span>
+                <select class="select-barrier" aria-label="Barreiras">
+                    <option value="abrigos">Abrigos (1 fileira)</option>
+                    <option value="abrigos2">Abrigos (2 fileiras)</option>
+                    <option value="fixas">Barras fixas</option>
+                    <option value="nenhuma">Sem barreiras</option>
                 </select>
             </label>
             <button class="button-play">Jogar</button>
@@ -76,7 +85,7 @@
 
     <canvas></canvas>
 
-    <script src="../assets/combobox.js?v=1.136"></script>
-    <script type="module" src="src/index.js?v=1.136"></script>
+    <script src="../assets/combobox.js?v=1.137"></script>
+    <script type="module" src="src/index.js?v=1.137"></script>
 </body>
 </html>

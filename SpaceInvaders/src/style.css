@@ -59,7 +59,12 @@ canvas {
     align-items: center;
     justify-content: center;
     gap: 12px;
-    margin-top: 24px;
+    margin-top: 18px;
+}
+
+.planet-choice > span {
+    min-width: 7.5em;
+    text-align: right;
 }
 
 .screen .planet-choice span {
@@ -69,7 +74,9 @@ canvas {
     text-decoration: none;
 }
 
-.select-planet {
+.select-planet,
+.select-barrier {
+    width: 15em;
     font-size: 0.7rem;
     padding: 8px 10px;
     border-radius: 5px;
