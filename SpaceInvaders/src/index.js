@@ -1,6 +1,6 @@
 import AudioEngine from "./classes/AudioEngine.js";
 import Grid from "./classes/Grid.js";
-import Obstacle, { BARRIER_KEY, BUNKER_COLS, BUNKER_ROWS, Bunker } from "./classes/Obstacle.js";
+import Obstacle, { BARRIER_KEY, BrickWall } from "./classes/Obstacle.js";
 import Particle from "./classes/Particle.js";
 import Player from "./classes/Player.js";
 import Projectile from "./classes/Projectile.js";
@@ -160,8 +160,9 @@ const particles = [];
 const obstacles = [];
 const bossLevel = { active: false, boss: null };
 
-// Barreiras: barras fixas (padrão), abrigos que se desfazem (1 ou 2 fileiras) ou nenhuma.
-const BARRIER_MODES = ["fixas", "abrigos", "abrigos2", "nenhuma"];
+// Barreiras: barras fixas (padrão), paredes de blocos que se desfazem (1 a 3 fileiras) ou nenhuma.
+const BARRIER_MODES = ["fixas", "blocos1", "blocos2", "blocos3", "nenhuma"];
+const brickRows = () => Number((/^blocos(\d)$/.exec(barrierMode) || [])[1]) || 0;
 let barrierMode = (() => {
     try {
         const saved = localStorage.getItem(BARRIER_KEY);
@@ -179,30 +180,22 @@ selectBarrier.addEventListener("change", () => {
     selectBarrier.blur();
 });
 
-const initBunkers = (rows) => {
-    const scale = getScale();
-    const cell = Math.max(2, Math.round(4 * scale));
-    const bw = BUNKER_COLS * cell, bh = BUNKER_ROWS * cell;
-    const n = canvas.width < 520 ? 3 : 4;
-    const bottom = canvas.height - player.height - 30 - 34 * scale; // fica um pouco acima da nave
-    const placeRow = (count, top, color) => {
-        for (let i = 0; i < count; i++) {
-            const cx = ((i + 1) * canvas.width) / (count + 1);
-            obstacles.push(new Bunker(Math.round(cx - bw / 2), Math.round(top), cell, color));
-        }
-    };
-    placeRow(n, bottom - bh, "#3ddc84");
-    // 2ª fileira: mais acima e desencontrada, para cobrir os vãos da primeira
-    if (rows > 1) placeRow(n - 1, bottom - bh * 2 - 30 * scale, "#7fe0a8");
-};
-
 const initObstacles = () => {
     if (barrierMode === "nenhuma") return;
-    if (barrierMode === "abrigos" || barrierMode === "abrigos2") {
-        initBunkers(barrierMode === "abrigos2" ? 2 : 1);
+    const scale = getScale();
+    const rows = brickRows();
+    if (rows) {
+        // Paredes de blocos no mesmo lugar das barras fixas, crescendo para cima.
+        const cols = 8;
+        const brickW = Math.round(20 * scale), brickH = Math.round(14 * scale);
+        const wallW = cols * brickW;
+        const bottom = canvas.height - player.height - 30 - 110 * scale + 20 * scale;
+        const offset = canvas.width * 0.2;
+        [-offset, offset].forEach((dx) => {
+            obstacles.push(new BrickWall(Math.round(canvas.width / 2 - wallW / 2 + dx), Math.round(bottom - rows * brickH), cols, rows, brickW, brickH));
+        });
         return;
     }
-    const scale = getScale();
     const width = 100 * scale;
     const x = canvas.width / 2 - width / 2;
     const y = canvas.height - player.height - 30 - 110 * scale;
@@ -484,21 +477,21 @@ const checkShootPlayer = () => {
 
 const checkShootObstacles = () => {
     obstacles.forEach((obstacle) => {
-        const bunker = obstacle instanceof Bunker;
-        const crumble = (projectile) => {
-            // pedacinhos do abrigo voando
-            if (bunker) createExplosion({ x: projectile.position.x, y: projectile.position.y + (projectile.velocity > 0 ? projectile.height : 0) }, 4, obstacle.color);
+        const crumble = () => {
+            // pedacinhos do bloco voando (mais quando ele quebra)
+            const h = obstacle.lastHit;
+            if (obstacle instanceof BrickWall && h) createExplosion({ x: h.x, y: h.y }, h.broke ? 10 : 4, "#6eb446");
         };
         for (let index = playerProjectiles.length - 1; index >= 0; index -= 1) {
             if (obstacle.hit(playerProjectiles[index])) {
-                crumble(playerProjectiles[index]);
+                crumble();
                 playerProjectiles.splice(index, 1);
             }
         }
 
         for (let index = invadersProjectiles.length - 1; index >= 0; index -= 1) {
             if (obstacle.hit(invadersProjectiles[index])) {
-                crumble(invadersProjectiles[index]);
+                crumble();
                 invadersProjectiles.splice(index, 1);
             }
         }
@@ -513,7 +506,7 @@ const checkInvadersCollidedObstacles = () => {
         const o = obstacles[i];
         // Invasor que desce até a barreira vai apagando os blocos por onde passa (a barra fixa some inteira).
         const touched = grid.invaders.filter((inv) => o.erase(inv.position.x, inv.position.y, inv.width, inv.height)).length > 0;
-        if ((touched && !(o instanceof Bunker)) || o.empty) obstacles.splice(i, 1);
+        if ((touched && !(o instanceof BrickWall)) || o.empty) obstacles.splice(i, 1);
     }
 };
 
@@ -703,8 +696,8 @@ const spawnGrid = () => {
             return;
         }
 
-        // Abrigos novos a cada nível; as barras fixas só voltam se tiverem sumido.
-        if (obstacles.length === 0 || barrierMode === "abrigos" || barrierMode === "abrigos2") {
+        // Paredes de blocos novas a cada nível; as barras fixas só voltam se tiverem sumido.
+        if (obstacles.length === 0 || brickRows()) {
             obstacles.length = 0;
             initObstacles();
         }

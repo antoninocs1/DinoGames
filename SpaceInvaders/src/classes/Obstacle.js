@@ -35,30 +35,20 @@ class Obstacle {
     }
 }
 
-// Abrigo feito de blocos pequenos: cada tiro (dos inimigos ou seu) arranca um pedaço.
-const COLS = 22;
-const ROWS = 16;
-
-export class Bunker {
-    constructor(x, y, cell, color = "#3ddc84") {
-        this.cell = cell;
+// Parede de blocos no lugar da barra fixa: cada bloco aguenta 2 tiros
+// (no 1º racha e escurece, no 2º some), dos inimigos ou seus.
+export class BrickWall {
+    constructor(x, y, cols, rows, brickW, brickH, color = [110, 180, 70]) {
         this.position = { x, y };
-        this.width = COLS * cell;
-        this.height = ROWS * cell;
+        this.cols = cols;
+        this.rows = rows;
+        this.brickW = brickW;
+        this.brickH = brickH;
+        this.width = cols * brickW;
+        this.height = rows * brickH;
         this.color = color;
-        this.cells = new Uint8Array(COLS * ROWS);
-        for (let r = 0; r < ROWS; r++) {
-            for (let c = 0; c < COLS; c++) {
-                const fromEdge = Math.min(c, COLS - 1 - c);
-                const cornerCut = r < 4 && fromEdge < 4 - r; // cantos de cima chanfrados
-                // arco embaixo, no meio
-                const dx = (c - (COLS - 1) / 2) / 4.2;
-                const dy = (ROWS - r) / 6;
-                const arch = r >= ROWS - 6 && dx * dx + dy * dy * 0.6 < 1;
-                this.cells[r * COLS + c] = cornerCut || arch ? 0 : 1;
-            }
-        }
-        this.alive = this.cells.reduce((s, v) => s + v, 0);
+        this.hp = new Uint8Array(cols * rows).fill(2);
+        this.alive = cols * rows;
     }
 
     get empty() {
@@ -66,81 +56,80 @@ export class Bunker {
     }
 
     draw(ctx) {
-        const { cell } = this;
-        ctx.fillStyle = this.color;
-        ctx.beginPath();
-        for (let r = 0; r < ROWS; r++) {
-            for (let c = 0; c < COLS; c++) {
-                if (this.cells[r * COLS + c]) ctx.rect(this.position.x + c * cell, this.position.y + r * cell, cell + 0.4, cell + 0.4);
+        const { brickW: w, brickH: h } = this;
+        const line = Math.max(1, Math.round(w / 14));
+        for (let r = 0; r < this.rows; r++) {
+            for (let c = 0; c < this.cols; c++) {
+                const hp = this.hp[r * this.cols + c];
+                if (!hp) continue;
+                const x = this.position.x + c * w, y = this.position.y + r * h;
+                const k = hp === 2 ? 1 : 0.62;
+                ctx.fillStyle = `rgb(${this.color[0] * k}, ${this.color[1] * k}, ${this.color[2] * k})`;
+                ctx.fillRect(x, y, w, h);
+                // contorno escuro de cada bloco
+                ctx.strokeStyle = "#1c2a14";
+                ctx.lineWidth = line;
+                ctx.strokeRect(x + line / 2, y + line / 2, w - line, h - line);
+                if (hp === 1) {
+                    // rachadura
+                    ctx.beginPath();
+                    ctx.moveTo(x + w * 0.2, y + h * 0.25);
+                    ctx.lineTo(x + w * 0.45, y + h * 0.55);
+                    ctx.lineTo(x + w * 0.35, y + h * 0.8);
+                    ctx.moveTo(x + w * 0.45, y + h * 0.55);
+                    ctx.lineTo(x + w * 0.75, y + h * 0.4);
+                    ctx.stroke();
+                }
             }
         }
-        ctx.fill();
     }
 
-    /** Faixa de blocos que o retângulo cobre (ou null se estiver fora). */
+    /** Blocos que o retângulo cobre (ou null se estiver fora). */
     range(x, y, w, h) {
-        const c0 = Math.max(0, Math.floor((x - this.position.x) / this.cell));
-        const c1 = Math.min(COLS - 1, Math.floor((x + w - this.position.x) / this.cell));
-        const r0 = Math.max(0, Math.floor((y - this.position.y) / this.cell));
-        const r1 = Math.min(ROWS - 1, Math.floor((y + h - this.position.y) / this.cell));
+        const c0 = Math.max(0, Math.floor((x - this.position.x) / this.brickW));
+        const c1 = Math.min(this.cols - 1, Math.floor((x + w - this.position.x) / this.brickW));
+        const r0 = Math.max(0, Math.floor((y - this.position.y) / this.brickH));
+        const r1 = Math.min(this.rows - 1, Math.floor((y + h - this.position.y) / this.brickH));
         return c0 > c1 || r0 > r1 ? null : { c0, c1, r0, r1 };
     }
 
-    /** O tiro bateu num bloco? Se bateu, abre um buraco irregular em volta do ponto. */
+    /** O tiro acertou um bloco? O tiro inimigo pega primeiro a fileira de cima; o seu, a de baixo. */
     hit(projectile) {
         const p = projectile.position;
-        const box = this.range(p.x - 1, p.y, projectile.width + 2, projectile.height);
+        const box = this.range(p.x, p.y, projectile.width, projectile.height);
         if (!box) return false;
-        const down = projectile.velocity > 0; // tiro inimigo desce, o seu sobe
+        const down = projectile.velocity > 0;
         for (let i = 0; i <= box.r1 - box.r0; i++) {
             const r = down ? box.r0 + i : box.r1 - i;
-            for (let c = box.c0; c <= box.c1; c++) {
-                if (!this.cells[r * COLS + c]) continue;
-                this.blast(c, r, down);
+            // coluna mais perto do meio do tiro primeiro
+            const mid = Math.min(box.c1, Math.max(box.c0, Math.floor((p.x + projectile.width / 2 - this.position.x) / this.brickW)));
+            for (const c of [mid, ...Array.from({ length: box.c1 - box.c0 + 1 }, (_, k) => box.c0 + k).filter((c) => c !== mid)]) {
+                const idx = r * this.cols + c;
+                if (!this.hp[idx]) continue;
+                this.hp[idx]--;
+                if (!this.hp[idx]) this.alive--;
+                this.lastHit = { x: this.position.x + (c + 0.5) * this.brickW, y: this.position.y + (r + 0.5) * this.brickH, broke: !this.hp[idx] };
                 return true;
             }
         }
         return false;
     }
 
-    blast(c, r, down) {
-        // Buraco com bordas irregulares, avançando um pouco na direção do tiro.
-        const depth = down ? 1 : -1;
-        for (let dr = -2; dr <= 3; dr++) {
-            for (let dc = -2; dc <= 2; dc++) {
-                const rr = r + dr * depth, cc = c + dc;
-                if (rr < 0 || rr >= ROWS || cc < 0 || cc >= COLS) continue;
-                const dist = Math.hypot(dc, dr * 0.8);
-                const chance = dist < 1.2 ? 1 : dist < 2.2 ? 0.6 : 0.25;
-                if (Math.random() < chance) this.kill(rr * COLS + cc);
-            }
-        }
-    }
-
-    kill(i) {
-        if (this.cells[i]) {
-            this.cells[i] = 0;
-            this.alive--;
-        }
-    }
-
-    /** Apaga os blocos tocados por um invasor que desceu até aqui. Devolve se tocou em algum. */
+    /** Invasor que desce até a parede derruba os blocos em que encosta. */
     erase(x, y, w, h) {
         const box = this.range(x, y, w, h);
         if (!box) return false;
         let touched = false;
         for (let r = box.r0; r <= box.r1; r++) {
             for (let c = box.c0; c <= box.c1; c++) {
-                const i = r * COLS + c;
-                if (this.cells[i]) { this.kill(i); touched = true; }
+                const idx = r * this.cols + c;
+                if (this.hp[idx]) { this.hp[idx] = 0; this.alive--; touched = true; }
             }
         }
         return touched;
     }
 }
 
-export const BUNKER_COLS = COLS;
-export const BUNKER_ROWS = ROWS;
 export const BARRIER_KEY = "space-invaders-barreiras";
 
 export default Obstacle;
