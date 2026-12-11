@@ -36,14 +36,14 @@ canvas {
     max-width: 720px;
     margin: 24px auto 0;
     padding: 0 20px;
-    color: #bbb;
+    color: #c8d2dc;
     text-align: center;
-    font-size: 0.65rem;
-    line-height: 1.8;
+    font-size: 0.95rem;
+    line-height: 1.6;
 }
 
 .screen span {
-    font-size: 0.6rem;
+    font-size: 0.85rem;
     color: #aaa;
     margin-top: auto;
     margin-bottom: 20px;
@@ -54,36 +54,63 @@ canvas {
     margin-top: auto;
 }
 
-.planet-choice {
+/* Textos e opções com fonte limpa (a fonte pixelada fica no título, placar e botões). */
+.instructions,
+.screen span,
+.options,
+.options *,
+.pause-overlay small,
+.exit-modal-content p {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    width: min(460px, calc(100vw - 40px));
+    margin: 22px auto 0;
+    padding: 14px 16px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(10, 12, 22, 0.66);
+}
+
+.option {
     display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 12px;
-    margin-top: 18px;
+    flex-direction: column;
+    gap: 6px;
+    text-align: left;
+    min-width: 0;
 }
 
-.planet-choice > span {
-    min-width: 7.5em;
-    text-align: right;
-}
-
-.screen .planet-choice span {
+.screen .option span {
     margin: 0;
-    font-size: 0.7rem;
-    color: #ddd;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #9fb3c8;
     text-decoration: none;
 }
 
 .select-planet,
 .select-barrier {
-    width: 15em;
-    font-size: 0.7rem;
-    padding: 8px 10px;
-    border-radius: 5px;
-    border: 1px solid #555;
-    background: #1d1d24;
+    width: 100%;
+    font-size: 1rem;
+    font-weight: 600;
+    padding: 9px 10px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    background: #161a28;
     color: #fff;
     cursor: pointer;
+}
+
+.select-planet:focus-visible,
+.select-barrier:focus-visible {
+    outline: 2px solid #3ddc84;
+    outline-offset: 2px;
 }
 
 .button-play,
@@ -156,7 +183,7 @@ canvas {
 }
 
 .pause-overlay small {
-    font-size: 0.65rem;
+    font-size: 0.9rem;
     opacity: 0.75;
 }
 
@@ -307,8 +334,17 @@ canvas {
     }
 
     .exit-modal-content p {
-        font-size: 0.75rem;
-        line-height: 1.8;
+        font-size: 1rem;
+        line-height: 1.6;
+    }
+
+    .options {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .instructions {
+        font-size: 0.88rem;
     }
 }
 
