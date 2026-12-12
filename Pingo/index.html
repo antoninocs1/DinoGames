@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0c111b">
+    <title>Pingo</title>
+    <link rel="icon" type="image/svg+xml" href="../assets/dino.svg">
+    <link rel="stylesheet" href="../assets/combobox.css?v=1.149">
+    <link rel="stylesheet" href="style.css?v=1.149">
+</head>
+<body>
+    <main class="app">
+        <header class="bar">
+            <div class="brand">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M12 1.5s-3 3.4-3 5.6a3 3 0 0 0 6 0c0-2.2-3-5.6-3-5.6z" fill="#4fc3f7"/><path d="M10.8 6.6a1.3 1.3 0 0 0 1 1.3" stroke="#fff" stroke-width=".9" fill="none" stroke-linecap="round"/><path d="M3.5 12h17l-2 9a1.6 1.6 0 0 1-1.6 1.3H7.1A1.6 1.6 0 0 1 5.5 21z" fill="#c9d3e2"/><ellipse cx="12" cy="12" rx="8.5" ry="1.8" fill="#5d6a7e"/><ellipse cx="12" cy="12.3" rx="7" ry="1.1" fill="#4fc3f7"/><circle cx="9.3" cy="16" r="1" fill="#1c2638"/><circle cx="14.7" cy="16" r="1" fill="#1c2638"/><path d="M10.5 18.3q1.5 1.2 3 0" stroke="#1c2638" stroke-width=".9" fill="none" stroke-linecap="round"/></svg>
+                </span>
+                <div>
+                    <p class="eyebrow">Pegue a chuva</p>
+                    <h1>Pingo</h1>
+                </div>
+            </div>
+
+            <div class="settings">
+                <label class="field">
+                    <span>Modo</span>
+                    <select id="opt-mode" aria-label="Modo de jogo">
+                        <option value="classico">Clássico (5 vidas)</option>
+                        <option value="tempo">Contra o tempo (60 s)</option>
+                        <option value="zen">Zen (sem perder)</option>
+                    </select>
+                </label>
+                <label class="field">
+                    <span>Nível</span>
+                    <select id="opt-level" aria-label="Nível">
+                        <option value="facil">Fácil</option>
+                        <option value="normal" selected>Normal</option>
+                        <option value="dificil">Difícil (tempestade)</option>
+                    </select>
+                </label>
+                <label class="field">
+                    <span>Balde</span>
+                    <select id="opt-bucket" aria-label="Tamanho do balde">
+                        <option value="normal" selected>Normal</option>
+                        <option value="grande">Grande</option>
+                    </select>
+                </label>
+                <label class="field">
+                    <span>Cenário</span>
+                    <select id="opt-scene" aria-label="Cenário">
+                        <option value="tarde" selected>Fim de tarde</option>
+                        <option value="garoa">Dia de garoa</option>
+                        <option value="noite">Noite</option>
+                    </select>
+                </label>
+            </div>
+        </header>
+
+        <section class="layout">
+            <div class="board-area" id="area">
+                <div class="hud" id="hud">
+                    <div class="stat"><small>Pontos</small><strong id="hud-score">0</strong></div>
+                    <div class="stat"><small id="hud-life-label">Vidas</small><strong id="hud-life">♥♥♥♥♥</strong></div>
+                    <div class="stat"><small>Nível</small><strong id="hud-level">1</strong></div>
+                    <div class="stat"><small>Sequência</small><strong id="hud-combo">0</strong></div>
+                </div>
+                <div class="board-frame" id="frame">
+                    <canvas class="board" id="board" tabindex="0" aria-label="Varanda com chuva: pegue as gotas com o balde"></canvas>
+                    <div class="overlay" id="overlay">
+                        <div class="overlay-card">
+                            <div class="overlay-icon" id="ov-icon">💧</div>
+                            <h2 id="ov-title">Pingo</h2>
+                            <p id="ov-text">Está chovendo na varanda! Pegue as gotas com o balde antes que caiam no chão.</p>
+                            <div class="overlay-actions">
+                                <button class="btn primary" id="ov-play" type="button">Jogar</button>
+                                <button class="btn" id="ov-end" type="button" hidden>Encerrar</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <aside class="panel">
+                <div class="status" id="status" aria-live="polite">Toque em Jogar para começar.</div>
+
+                <div class="actions">
+                    <button class="btn primary" id="btn-play" type="button" title="Jogar (Enter)">Jogar</button>
+                    <button class="btn" id="btn-pause" type="button" title="Pausar (P)" disabled>⏸ Pausar</button>
+                    <button class="btn icon" id="btn-sound" type="button" title="Som (M)" aria-label="Ligar/desligar som">🔊</button>
+                </div>
+
+                <div class="card">
+                    <h2 id="rec-title">Recordes</h2>
+                    <div class="records" id="records"></div>
+                </div>
+
+                <details class="card rules">
+                    <summary>Como jogar</summary>
+                    <ul class="legend">
+                        <li><span class="ic drop"></span><b>Gota</b>: 1 ponto. Se cair no chão, perde uma vida (no Clássico).</li>
+                        <li><span class="ic gold"></span><b>Gota dourada</b>: 5 pontos.</li>
+                        <li><span class="ic rainbow"></span><b>Gota arco-íris</b>: o balde fica largo por alguns segundos.</li>
+                        <li><span class="ic hail"></span><b>Granizo</b>: desvie! Amassa o balde e tira uma vida (ou 5 segundos no Contra o tempo).</li>
+                        <li><span class="ic heart">♥</span><b>Coração</b> (Clássico): devolve uma vida. <span class="ic clock">⏱</span><b>Relógio</b> (Contra o tempo): +5 segundos.</li>
+                    </ul>
+                    <ul>
+                        <li>Pegue gotas seguidas para subir a <b>sequência</b>: a cada 10 os pontos multiplicam (até ×4).</li>
+                        <li>A cada 20 gotas o balde enche e transborda: <b>+10 pontos</b> (vezes a sequência).</li>
+                        <li>A chuva aperta a cada nível. No <b>Difícil</b> tem tempestade, com vento e raios.</li>
+                        <li><b>Mouse ou dedo</b>: o balde segue a sua mão. <b>Teclado</b>: setas ← → ou A e D.</li>
+                    </ul>
+                </details>
+
+                <p class="keys" id="keys">← → / A D: mover · Mouse/dedo: arrastar o balde · P: pausa · M: som · Enter: jogar</p>
+            </aside>
+        </section>
+    </main>
+
+    <script src="../assets/combobox.js?v=1.149"></script>
+    <script src="game.js?v=1.149"></script>
+</body>
+</html>

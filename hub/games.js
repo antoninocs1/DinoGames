@@ -280,6 +280,21 @@ window.DINO_GAMES = [
         ],
     },
     {
+        id: "pingo",
+        title: "Pingo",
+        icon: "pingo",
+        path: "Pingo/index.html",
+        color: "#4fc3f7",
+        description: "Está chovendo na varanda: pegue as gotas com o balde! Gotas douradas e arco-íris, granizo para desviar, sequências e balde que transborda. Clássico com vidas, contra o tempo ou Zen; 3 níveis e 3 cenários.",
+        controls: [
+            ["Mouse / dedo", "Mover o balde"],
+            ["← → / A D", "Mover o balde"],
+            ["Enter", "Jogar"],
+            ["P / Esc", "Pausar"],
+            ["M", "Som liga/desliga"],
+        ],
+    },
+    {
         id: "campo-minado",
         title: "Campo Minado",
         icon: "mine",
@@ -336,5 +351,5 @@ window.DINO_GAMES = [
 window.DINO_GROUPS = [
     { id: "musica", title: "Memória, música e palavras", games: ["siga-o-dino", "memoria", "palavra"] },
     { id: "tabuleiro", title: "Tabuleiro e cartas", games: ["xadrez", "damas", "domino", "paciencia", "poker", "batalha-naval", "pontos-quadrados", "campo-minado"] },
-    { id: "acao", title: "Ação e arcade", games: ["tetris", "space-invaders", "dino-come-come", "cobrinha", "dino-rally", "aerohockey", "canhao", "labirinto"] },
+    { id: "acao", title: "Ação e arcade", games: ["tetris", "space-invaders", "dino-come-come", "cobrinha", "dino-rally", "aerohockey", "canhao", "pingo", "labirinto"] },
 ];
