@@ -140,7 +140,7 @@
     let reqId = 0;
     try {
         worker = new Worker(`engine.js${VERSION ? `?v=${VERSION}` : ""}`);
-        worker.onmessage = (e) => { const done = pending.get(e.data.id); pending.delete(e.data.id); done?.(e.data.move); };
+        worker.onmessage = (e) => { const done = pending.get(e.data.id); pending.delete(e.data.id); done?.(e.data.move, e.data); };
         worker.onerror = (e) => {
             e.preventDefault?.();
             worker = null;
@@ -158,6 +158,17 @@
         done.fallback = fallback;
         pending.set(id, done);
         worker.postMessage({ id, fen, level, history });
+    });
+    /** Análise de uma posição: { move (uci), score (centipeões do lado de quem joga) }. */
+    const analyzeReq = (st, history) => new Promise((resolve) => {
+        const fen = E.toFen(st);
+        const fallback = () => setTimeout(() => resolve(E.analyze(E.parseFen(fen), 250, history)), 0);
+        if (!worker) return fallback();
+        const id = ++reqId;
+        const done = (move, data) => resolve({ move: data?.move ?? move, score: data?.score ?? 0 });
+        done.fallback = fallback;
+        pending.set(id, done);
+        worker.postMessage({ id, fen, history, analyze: true, timeMs: 280 });
     });
 
     // =================================================================
@@ -187,6 +198,7 @@
         viewIdx = game.states.length - 1;
         liveIds = freshIds(cur());
         selected = null; hint = null; promoPending = null;
+        marks.arrows = []; marks.circles = []; pendingCaps.length = 0;
         ui.promo.hidden = true;
         ui.overlay.hidden = true;
         clock = opts.clock === undefined ? parseClock(prefs.clock) : opts.clock;
@@ -229,6 +241,11 @@
             clock.running = E.other(mover);
             clock.since = performance.now();
         }
+        // Efeitos: a peça capturada voa até a faixa de quem capturou (só com o tabuleiro no lance atual).
+        const wasLive = live() && !reduceMotion;
+        const capSq = m.captured ? (m.flag === "ep" ? m.to + (mover === "w" ? 8 : -8) : m.to) : -1;
+        const capEl = wasLive && capSq >= 0 ? pieceEl(liveIds[capSq]) : null;
+        const capRect = capEl ? cellEl(capSq)?.getBoundingClientRect() : null;
         // Ids: a peça que anda leva o id junto (a animação usa isso).
         const ids = liveIds.slice();
         ids[m.to] = ids[m.from];
@@ -237,6 +254,13 @@
         if (m.flag === "K") { ids[m.to - 1] = ids[m.to + 1]; ids[m.to + 1] = 0; }
         if (m.flag === "Q") { ids[m.to + 1] = ids[m.to - 2]; ids[m.to - 2] = 0; }
         liveIds = ids;
+        if (wasLive) {
+            liftPiece(ids[m.to], justDropped ? "pousou" : "andando");
+            if (m.flag === "K") liftPiece(ids[m.to - 1], "andando depois");
+            if (m.flag === "Q") liftPiece(ids[m.to + 1], "andando depois");
+            capEl?.classList.add("levado");
+        }
+        marks.arrows = []; marks.circles = [];
         const after = pushMove(m);
         if (timed()) game.moves[game.moves.length - 1].ms = spent;
         turnStart = performance.now();
@@ -253,6 +277,7 @@
         if (prefs.mode === "desafio" && by === "human") puzzleMove(after, st);
         if (st.over) finish(st.result, st.reason);
         render();
+        if (capRect) flyCapture(m.captured, capRect, mover);
         save();
         if (prefs.mode === "online" && by === "human" && !remote) net.send({ type: "move", uci: E.uciOf(m) });
         if (!game.result) maybeComputer();
@@ -300,7 +325,7 @@
         const total = game.moves.reduce((s, m) => s + (m.ms || 0), 0);
         const times = timed() && total ? ` Duração: ${fmtUp(total)} (brancas ${fmtUp(usedMs("w"))}, pretas ${fmtUp(usedMs("b"))}).` : "";
         ui.overlayText.textContent = `${text} (${result})${times}`;
-        setTimeout(() => { if (game.result) ui.overlay.hidden = false; }, 700);
+        setTimeout(() => { if (game.result) ui.overlay.hidden = false; }, reason === "xeque-mate" && !reduceMotion ? 2300 : 700); // dá tempo de ver o mate
     }
 
     function newGame() {
@@ -443,9 +468,26 @@
         }
         let layer = ui.board.querySelector(".pieces");
         if (!layer || resetPieces) { layer = document.createElement("div"); layer.className = "pieces"; }
-        ui.board.replaceChildren(...cells, layer);
+        arrowLayer = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        arrowLayer.setAttribute("class", "setas");
+        arrowLayer.setAttribute("viewBox", "0 0 8 8");
+        arrowLayer.setAttribute("aria-hidden", "true");
+        ui.board.replaceChildren(...cells, layer, arrowLayer);
     }
     const cellEl = (sq) => ui.board.querySelector(`.cell[data-sq="${sq}"]`);
+    const pieceEl = (id) => (id ? ui.board.querySelector(`.piece[data-id="${id}"]`) : null);
+    let arrowLayer = null;
+    /** Levanta a peça enquanto anda e assenta com um quique (no roque a torre vai logo depois do rei). */
+    function liftPiece(id, cls) {
+        const el = pieceEl(id);
+        if (!el) return;
+        const list = cls.split(" ");
+        el.classList.remove("andando", "pousou", "depois");
+        void el.offsetWidth;
+        el.classList.add(...list);
+        setTimeout(() => el.classList.remove(...list), 650);
+    }
+    let justDropped = false;
     const placeEl = (el, sq) => { const v = view(sq); el.style.transform = `translate(${(v % 8) * 100}%, ${(v >> 3) * 100}%)`; };
 
     let shownMode = "live";
@@ -478,7 +520,16 @@
                 el.dataset.p = p;
                 el.setAttribute("aria-label", `${P.NAMES[p.toLowerCase()]} ${E.colorOf(p) === "w" ? "branco" : "preto"} em ${E.sqName(sq)}`);
             }
-            if (Number(id) === promotedId && promotedId) { el.classList.add("promovida"); promotedId = 0; setTimeout(() => el.classList.remove("promovida"), 900); }
+            if (Number(id) === promotedId && promotedId) {
+                promotedId = 0;
+                if (!reduceMotion) {
+                    el.insertAdjacentHTML("beforeend", `<span class="fantasma">${P.svgFor(E.colorOf(p) === "w" ? "P" : "p")}</span>`);
+                    el.classList.add("promovida");
+                    const at = sq;
+                    setTimeout(() => fxAt(at, "coroa", "<i></i><b></b>", 1400), 230);
+                    setTimeout(() => { el.classList.remove("promovida"); el.querySelector(".fantasma")?.remove(); }, 1150);
+                }
+            }
             placeEl(el, sq);
         }
         layer.querySelectorAll(".piece").forEach((el) => {
@@ -507,7 +558,67 @@
             }
         }
         if (hint) { add(hint.from, "dica-de"); add(hint.to, "dica-para"); }
+        // Iniciante e Fácil: avisa da peça sua que está atacada e sem defesa suficiente.
+        ui.board.querySelectorAll(".perigo-badge").forEach((b) => b.remove());
+        if (dangerOn()) hangingSquares(cur(), cur().turn).forEach((sq) => {
+            const c = cellEl(sq);
+            c?.insertAdjacentHTML("beforeend", `<span class="perigo-badge" title="Cuidado: esta peça pode ser capturada">!</span>`);
+        });
         ui.frame.classList.toggle("revendo", !live());
+        renderArrows();
+    }
+    const dangerOn = () => prefs.mode === "cpu" && (prefs.level === "iniciante" || prefs.level === "facil") && humanCanMove() && !game.result;
+    /** Casas das peças de `me` (sem rei e peões) atacadas e sem defesa, ou atacadas por peça mais barata. */
+    function hangingSquares(st, me) {
+        const enemy = E.other(me);
+        const enemyMoves = E.legalMoves({ ...st, turn: enemy, ep: -1 });
+        const out = [];
+        st.board.forEach((p, sq) => {
+            if (!p || E.colorOf(p) !== me) return;
+            const t = p.toLowerCase();
+            if (t === "k" || t === "p") return;
+            const caps = enemyMoves.filter((m) => m.to === sq);
+            if (!caps.length) return;
+            const cheapest = Math.min(...caps.map((m) => E.VAL[m.piece.toLowerCase()]));
+            if (!E.attacked(st.board, sq, me) || cheapest < E.VAL[t]) out.push(sq);
+        });
+        return out;
+    }
+
+    // =================================================================
+    // Setas e marcas (botão direito: arrastar = seta, clicar = círculo)
+    // Shift = vermelho, Ctrl = azul, Alt = amarelo; a dica e a análise também viram seta.
+    // =================================================================
+    const marks = { arrows: [], circles: [] };
+    const ARROW_COLORS = { verde: "#3fae49", vermelho: "#e0463b", azul: "#3d86e0", amarelo: "#e8b730", dica: "#5294fa", melhor: "#3fae49" };
+    const markColor = (e) => (e.shiftKey ? "vermelho" : e.ctrlKey || e.metaKey ? "azul" : e.altKey ? "amarelo" : "verde");
+    function arrowSvg(a) {
+        const v1 = view(a.from), v2 = view(a.to);
+        const x1 = (v1 & 7) + 0.5, y1 = (v1 >> 3) + 0.5, x2 = (v2 & 7) + 0.5, y2 = (v2 >> 3) + 0.5;
+        const adx = Math.abs(x2 - x1), ady = Math.abs(y2 - y1);
+        const knight = (adx === 1 && ady === 2) || (adx === 2 && ady === 1);
+        const pts = knight ? (ady > adx ? [[x1, y1], [x1, y2], [x2, y2]] : [[x1, y1], [x2, y1], [x2, y2]]) : [[x1, y1], [x2, y2]];
+        const [px, py] = pts[pts.length - 2];
+        const L = Math.hypot(x2 - px, y2 - py) || 1, ux = (x2 - px) / L, uy = (y2 - py) / L;
+        const [qx, qy] = pts[1];
+        const L0 = Math.hypot(qx - x1, qy - y1) || 1;
+        const sx = x1 + ((qx - x1) / L0) * 0.22, sy = y1 + ((qy - y1) / L0) * 0.22;
+        const hx = x2 - ux * 0.46, hy = y2 - uy * 0.46, tx = x2 - ux * 0.08, ty = y2 - uy * 0.08;
+        const mid = knight ? `L${pts[1][0]} ${pts[1][1]}` : "";
+        const col = ARROW_COLORS[a.color] || ARROW_COLORS.verde;
+        return `<g class="seta ${a.color}" fill="${col}" stroke="${col}"><path d="M${sx} ${sy}${mid}L${hx} ${hy}" fill="none" stroke-width=".17" stroke-linejoin="round"/>`
+            + `<polygon points="${tx},${ty} ${hx - uy * 0.27},${hy + ux * 0.27} ${hx + uy * 0.27},${hy - ux * 0.27}" stroke="none"/></g>`;
+    }
+    function renderArrows() {
+        if (!arrowLayer || !game) return;
+        const list = [...marks.arrows];
+        if (hint) list.push({ from: hint.from, to: hint.to, color: "dica" });
+        const best = bestArrow();
+        if (best) list.push(best);
+        arrowLayer.innerHTML = marks.circles.map((c) => {
+            const v = view(c.sq);
+            return `<circle cx="${(v & 7) + 0.5}" cy="${(v >> 3) + 0.5}" r=".44" fill="none" stroke="${ARROW_COLORS[c.color]}" stroke-width=".07" opacity=".85"/>`;
+        }).join("") + list.map(arrowSvg).join("");
     }
 
     const AVATAR = (c) => P.svgFor(c === "w" ? "K" : "k");
@@ -547,7 +658,7 @@
         let caps = "";
         for (const t of ["q", "r", "b", "n", "p"]) {
             const n = Math.max(0, START_COUNT[t] - (have[t] || 0));
-            for (let k = 0; k < n; k++) caps += P.svgFor(enemy === "w" ? t.toUpperCase() : t);
+            for (let k = 0; k < n; k++) caps += P.svgFor(enemy === "w" ? t.toUpperCase() : t).replace("<svg ", `<svg data-t="${t}" `);
         }
         const material = (color) => st.board.reduce((s, p) => s + (p && E.colorOf(p) === color ? E.VAL[p.toLowerCase()] : 0), 0);
         const adv = Math.round((material(c) - material(enemy)) / 100);
@@ -560,6 +671,57 @@
             ${netDot}
             ${prefs.mode === "desafio" ? "" : `<span class="caps">${caps}${adv > 0 ? `<span class="adv">+${adv}</span>` : ""}</span>`}
             ${timeBox(c)}`;
+        // Peças ainda voando para cá: ficam escondidas até chegarem.
+        pendingCaps.filter((f) => f.color === c).forEach((f) => {
+            const list = [...el.querySelectorAll(`.caps svg[data-t="${f.t}"]:not(.esperando)`)];
+            list.pop()?.classList.add("esperando");
+        });
+    }
+    function renderStrips() {
+        const bottom = flipped ? "b" : "w";
+        stripHtml(E.other(bottom), ui.stripTop);
+        stripHtml(bottom, ui.stripBottom);
+    }
+    const pendingCaps = [];
+    /** A peça capturada sai da casa em arco e pousa na faixa de quem capturou. */
+    function flyCapture(pc, from, mover) {
+        const strip = mover === (flipped ? "b" : "w") ? ui.stripBottom : ui.stripTop;
+        const t = pc.toLowerCase();
+        const fly = { color: mover, t };
+        pendingCaps.push(fly);
+        renderStrips();
+        const target = [...strip.querySelectorAll(`.caps svg[data-t="${t}"]`)].pop();
+        const to = (target || strip).getBoundingClientRect();
+        const el = document.createElement("div");
+        el.className = "voando";
+        el.innerHTML = P.svgFor(pc);
+        Object.assign(el.style, { left: `${from.left}px`, top: `${from.top}px`, width: `${from.width}px`, height: `${from.height}px` });
+        document.body.append(el);
+        const dx = to.left + to.width / 2 - (from.left + from.width / 2);
+        const dy = to.top + to.height / 2 - (from.top + from.height / 2);
+        const k = Math.max(0.2, to.width / from.width);
+        const lift = -Math.min(110, Math.abs(dy) * 0.3 + 40);
+        const spin = mover === "w" ? -28 : 28;
+        let landed = false;
+        const land = () => {
+            if (landed) return;
+            landed = true;
+            el.remove();
+            const i = pendingCaps.indexOf(fly);
+            if (i < 0) return;
+            pendingCaps.splice(i, 1);
+            renderStrips();
+            [...strip.querySelectorAll(`.caps svg[data-t="${t}"]`)].pop()?.classList.add("chegou");
+        };
+        if (!el.animate) { land(); return; }
+        const anim = el.animate([
+            { transform: "translate(0, 0) scale(1) rotate(0deg)" },
+            { transform: `translate(${dx * 0.45}px, ${dy * 0.45 + lift}px) scale(${(1 + k) / 2 + 0.2}) rotate(${spin}deg)`, offset: 0.45 },
+            { transform: `translate(${dx}px, ${dy}px) scale(${k}) rotate(0deg)` },
+        ], { duration: 760, easing: "cubic-bezier(.4, .1, .35, 1)" });
+        anim.onfinish = land;
+        anim.oncancel = land;
+        setTimeout(land, 1200);
     }
 
     function renderMoves() {
@@ -568,7 +730,8 @@
             const a = game.moves[i], b = game.moves[i + 1];
             const firstBlack = i === 0 && a.color === "b";
             const t = (m) => (m.ms != null && timed() ? `<small class="t">${fmtUp(m.ms)}</small>` : "");
-            const cell = (m, ply) => (m ? `<span data-ply="${ply}" class="${viewIdx === ply ? "atual" : ""}">${sanPt(m.san)}${t(m)}</span>` : "<span></span>");
+            const q = (ply) => { const mk = analysisOk() && analysis.marks[ply - 1]; return mk && QUAL[mk.cls].sym ? `<b class="q ${mk.cls}" title="${QUAL[mk.cls].label}">${QUAL[mk.cls].sym}</b>` : ""; };
+            const cell = (m, ply) => (m ? `<span data-ply="${ply}" class="${viewIdx === ply ? "atual" : ""}">${sanPt(m.san)}${q(ply)}${t(m)}</span>` : "<span></span>");
             if (firstBlack) rows.push(`<li><span class="num">1.</span><span>…</span>${cell(a, 1)}</li>`);
             else rows.push(`<li><span class="num">${Math.floor(i / 2) + 1}.</span>${cell(a, i + 1)}${cell(b, i + 2)}</li>`);
             if (firstBlack) i--;
@@ -595,6 +758,8 @@
             setStatus(puzzle.status || `${chk}${puzzleGoal()}`, puzzle.tone || (chk ? "captura" : ""));
             return;
         }
+        const an = analysisStatus();
+        if (an) { setStatus(an.text, an.tone); return; }
         if (game.result) {
             const r = game.result;
             const winner = r.result === "1-0" ? "brancas" : r.result === "0-1" ? "pretas" : null;
@@ -627,9 +792,7 @@
         if (!game) return;
         renderPieces();
         renderCells();
-        const bottom = flipped ? "b" : "w";
-        stripHtml(E.other(bottom), ui.stripTop);
-        stripHtml(bottom, ui.stripBottom);
+        renderStrips();
         renderMoves();
         renderStatus();
         renderScore();
@@ -648,6 +811,8 @@
         renderOnline();
         renderPuzzle();
         renderHeaderClock();
+        renderAnalysis();
+        $("overlay-analyze").hidden = !canAnalyze() || analysisOk();
     }
 
     // =================================================================
@@ -695,7 +860,16 @@
 
     let drag = null;
     const cellAt = (x, y) => document.elementFromPoint(x, y)?.closest?.(".cell");
+    let markStart = null;
+    ui.board.addEventListener("contextmenu", (e) => e.preventDefault());
     ui.board.addEventListener("pointerdown", (e) => {
+        if (e.button === 2) {
+            const c = e.target.closest(".cell");
+            if (c) markStart = { sq: Number(c.dataset.sq), color: markColor(e) };
+            e.preventDefault();
+            return;
+        }
+        if (e.button === 0 && (marks.arrows.length || marks.circles.length)) { marks.arrows = []; marks.circles = []; renderArrows(); }
         if (e.button !== 0 || drag) return;
         audio.ensure();
         const cell = e.target.closest(".cell");
@@ -736,10 +910,30 @@
         if (!d.moved) { if (d.wasSelected) { selected = null; renderCells(); } return; }
         const target = dropped && cellAt(e.clientX, e.clientY);
         const sq = target ? Number(target.dataset.sq) : -1;
-        if (sq >= 0 && sq !== d.sq && target.classList.contains("alvo")) onSquare(sq);
+        if (sq >= 0 && sq !== d.sq && target.classList.contains("alvo")) { justDropped = true; onSquare(sq); justDropped = false; }
         else { if (sq >= 0 && sq !== d.sq) audio.illegal(); renderPieces(); }
     };
-    ui.board.addEventListener("pointerup", (e) => endDrag(e, true));
+    ui.board.addEventListener("pointerup", (e) => {
+        if (e.button === 2 && markStart) {
+            const c = cellAt(e.clientX, e.clientY);
+            const st = markStart;
+            markStart = null;
+            if (!c) return;
+            const to = Number(c.dataset.sq);
+            if (to === st.sq) {
+                const i = marks.circles.findIndex((x) => x.sq === to);
+                if (i >= 0 && marks.circles[i].color === st.color) marks.circles.splice(i, 1);
+                else { if (i >= 0) marks.circles.splice(i, 1); marks.circles.push({ sq: to, color: st.color }); }
+            } else {
+                const i = marks.arrows.findIndex((x) => x.from === st.sq && x.to === to);
+                if (i >= 0 && marks.arrows[i].color === st.color) marks.arrows.splice(i, 1);
+                else { if (i >= 0) marks.arrows.splice(i, 1); marks.arrows.push({ from: st.sq, to, color: st.color }); }
+            }
+            renderArrows();
+            return;
+        }
+        endDrag(e, true);
+    });
     ui.board.addEventListener("pointercancel", (e) => endDrag(e, false));
 
     // Lance digitado (e2e4, Cf3, Nf3, O-O…)
@@ -762,6 +956,7 @@
         if (!game) return;
         viewIdx = Math.max(0, Math.min(game.states.length - 1, i));
         selected = null;
+        marks.arrows = []; marks.circles = [];
         render();
     };
     ui.navFirst.addEventListener("click", () => goTo(0));
@@ -855,8 +1050,164 @@
             setTimeout(() => fxAt(m.to, "onda mate", "", 1400), 220);
             const id = liveIds[kSq];
             setTimeout(() => ui.board.querySelector(`.piece[data-id="${id}"]`)?.classList.add("caido"), 380);
+            const v = view(kSq);
+            const dark = document.createElement("div");
+            dark.className = "fx-escuro";
+            dark.style.background = `radial-gradient(circle at ${((v & 7) + 0.5) * 12.5}% ${((v >> 3) + 0.5) * 12.5}%, transparent 0 8%, rgba(4, 7, 14, .66) 19%)`;
+            ui.board.appendChild(dark);
+            setTimeout(() => dark.classList.add("sumindo"), 3400);
+            setTimeout(() => dark.remove(), 4100);
+            const lit = [pieceEl(id)];
+            new Set(E.legalMoves({ ...after, turn: mover, ep: -1 }).filter((x) => x.to === kSq).map((x) => x.from))
+                .forEach((sq) => lit.push(pieceEl(liveIds[sq])));
+            lit.forEach((el, i) => { if (!el) return; el.classList.add(i ? "mata" : "rei-mate"); setTimeout(() => el.classList.remove("mata", "rei-mate"), 4100); });
         } else if (st.check) fxAt(kSq, "onda xeque", "", 1000);
     }
+
+    // =================================================================
+    // Análise da partida: cada lance comparado com o melhor do motor
+    // =================================================================
+    const QUAL = {
+        brilhante: { sym: "!!", label: "Brilhante", icon: "✨" },
+        melhor: { sym: "", label: "Melhor lance", icon: "★" },
+        bom: { sym: "", label: "Bom lance", icon: "✓" },
+        impreciso: { sym: "?!", label: "Imprecisão", icon: "?!" },
+        erro: { sym: "?", label: "Erro", icon: "?" },
+        grave: { sym: "??", label: "Erro grave", icon: "??" },
+    };
+    let analysis = null;   // { game, n, raw: [{ move, white }], marks: [{ cls, loss, best, bestSan }], acc, counts }
+    let analyzing = null;  // { g, done, total }
+    const analysisOk = () => !!analysis && analysis.game === game && analysis.n === game.moves.length;
+    const canAnalyze = () => !!game && prefs.mode !== "desafio" && game.moves.length >= 2 && (!!game.result || prefs.mode === "two");
+    /** Chance de vitória (0–100) pelo valor em centipeões, como no Lichess. */
+    const winPct = (cp) => 50 + 50 * (2 / (1 + Math.exp(-0.00368208 * cp)) - 1);
+    const clampCp = (cp) => (Math.abs(cp) > 50000 ? Math.sign(cp) * 3000 : Math.max(-3000, Math.min(3000, cp)));
+
+    /** Lance que deixa uma peça (cavalo ou maior) para ser tomada: sacrifício. */
+    function isSacrifice(after, m, mover) {
+        const p = after.board[m.to];
+        if (!p || m.promo) return false;
+        const val = E.VAL[p.toLowerCase()];
+        if (val < 300) return false;
+        if ((m.captured ? E.VAL[m.captured.toLowerCase()] : 0) >= val - 100) return false;
+        const takers = E.legalMoves(after).filter((x) => x.to === m.to);
+        if (!takers.length) return false;
+        const cheapest = Math.min(...takers.map((x) => E.VAL[x.piece.toLowerCase()]));
+        return !E.attacked(after.board, m.to, mover) || cheapest < val - 50;
+    }
+
+    async function runAnalysis() {
+        if (!canAnalyze() || analyzing || analysisOk()) return;
+        const g = game, n = g.moves.length;
+        analyzing = { g, done: 0, total: n + 1 };
+        renderAnalysis();
+        const raw = [];
+        for (let i = 0; i <= n; i++) {
+            const st = g.states[i];
+            const stat = E.status(st, g.keys.slice(0, i + 1));
+            let r;
+            if (stat.over) r = { move: null, score: stat.reason === "xeque-mate" ? -E.MATE_SCORE : 0 };
+            else r = await analyzeReq(st, g.keys.slice(Math.max(0, i - 11), i + 1));
+            if (game !== g || analyzing?.g !== g) { if (analyzing?.g === g) analyzing = null; return; }
+            raw.push({ move: r.move, white: clampCp(st.turn === "w" ? r.score : -r.score) });
+            analyzing.done = i + 1;
+            renderAnalysis();
+        }
+        const marksOut = [], accs = { w: [], b: [] }, counts = { w: {}, b: {} };
+        for (let i = 0; i < n; i++) {
+            const m = g.moves[i], c = m.color, sgn = c === "w" ? 1 : -1;
+            const wb = winPct(sgn * raw[i].white), wa = winPct(sgn * raw[i + 1].white);
+            const loss = Math.max(0, wb - wa);
+            const same = raw[i].move === m.uci;
+            let cls;
+            if ((same || loss < 1) && wa >= 35 && isSacrifice(g.states[i + 1], m, c)) cls = "brilhante";
+            else if (same || loss < 0.6) cls = "melhor";
+            else if (loss < 5) cls = "bom";
+            else if (loss < 10) cls = "impreciso";
+            else if (loss < 20) cls = "erro";
+            else cls = "grave";
+            let bestSan = "";
+            const bm = raw[i].move && E.parseMove(g.states[i], raw[i].move);
+            if (bm) bestSan = sanPt(E.toSan(g.states[i], bm));
+            marksOut.push({ cls, loss, best: bm ? { from: bm.from, to: bm.to } : null, bestSan });
+            accs[c].push(Math.max(0, Math.min(100, 103.1668 * Math.exp(-0.04354 * loss) - 3.1669)));
+            counts[c][cls] = (counts[c][cls] || 0) + 1;
+        }
+        const avg = (a) => (a.length ? Math.round(a.reduce((x, y) => x + y, 0) / a.length) : 0);
+        analysis = { game: g, n, raw, marks: marksOut, acc: { w: avg(accs.w), b: avg(accs.b) }, counts };
+        analyzing = null;
+        audio.hint();
+        toast("Análise pronta! Toque nos lances ou no gráfico para ver cada um.");
+        render();
+    }
+    /** Lance analisado que está na tela (o que levou à posição mostrada). */
+    const shownMark = () => (analysisOk() && viewIdx > 0 ? analysis.marks[viewIdx - 1] : null);
+    function bestArrow() {
+        const mk = shownMark();
+        if (!mk || !mk.best || !["impreciso", "erro", "grave"].includes(mk.cls)) return null;
+        return { from: mk.best.from, to: mk.best.to, color: "melhor" };
+    }
+    function analysisStatus() {
+        const mk = shownMark();
+        if (!mk || live()) return null;
+        const m = game.moves[viewIdx - 1], st = game.states[viewIdx - 1];
+        const num = `${st.full}${m.color === "w" ? "." : "…"} ${sanPt(m.san)}`;
+        const q = QUAL[mk.cls];
+        const better = ["impreciso", "erro", "grave"].includes(mk.cls) && mk.bestSan ? ` Melhor era ${mk.bestSan} (seta verde).` : "";
+        return { text: `${num} — ${q.icon} ${q.label}.${better}`, tone: ["erro", "grave"].includes(mk.cls) ? "captura" : mk.cls === "impreciso" ? "pensando" : "fim" };
+    }
+    function renderAnalysis() {
+        const box = $("analise");
+        if (!box || !game) return;
+        const ok = analysisOk();
+        box.hidden = !(ok || analyzing?.g === game || canAnalyze());
+        if (box.hidden) return;
+        const btn = $("btn-analyze"), prog = $("analise-prog"), res = $("analise-res");
+        btn.hidden = ok;
+        btn.disabled = !!analyzing;
+        if (analyzing?.g === game) {
+            btn.textContent = `🔍 Analisando… ${analyzing.done}/${analyzing.total}`;
+            prog.hidden = false;
+            prog.firstElementChild.style.width = `${(analyzing.done / analyzing.total) * 100}%`;
+        } else { btn.textContent = "🔍 Analisar partida"; prog.hidden = true; }
+        if (!ok) { res.innerHTML = ""; return; }
+        const row = (c) => {
+            const k = analysis.counts[c];
+            const chip = (cls) => (k[cls] ? `<span class="q-chip ${cls}" title="${QUAL[cls].label}">${QUAL[cls].icon} ${k[cls]}</span>` : "");
+            const who = playerName(c), color = cap1(COLOR_NAME[c]);
+            return `<div class="an-row"><span class="an-who">${who}${who === color ? "" : `<small>${color}</small>`}</span>
+                <span class="an-acc" title="Precisão: quanto os lances ficaram perto dos melhores">${analysis.acc[c]}%</span>
+                <span class="an-chips">${["brilhante", "melhor", "bom", "impreciso", "erro", "grave"].map(chip).join("")}</span></div>`;
+        };
+        // Gráfico: área clara = chance das brancas (acima do meio, brancas melhor).
+        const n = analysis.n, W = 300, H = 64;
+        const pts = analysis.raw.map((r, i) => [(i / n) * W, H - (winPct(r.white) / 100) * H]);
+        const line = pts.map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`).join("");
+        const dots = analysis.marks.map((mk, i) => (["brilhante", "impreciso", "erro", "grave"].includes(mk.cls)
+            ? `<circle class="dot ${mk.cls}" cx="${pts[i + 1][0].toFixed(1)}" cy="${pts[i + 1][1].toFixed(1)}" r="3.2"/>` : "")).join("");
+        const cx = ((viewIdx / n) * W).toFixed(1);
+        res.innerHTML = `${row("w")}${row("b")}
+            <svg class="an-graph" id="an-graph" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Gráfico da partida">
+                <rect width="${W}" height="${H}" class="fundo"/>
+                <path d="${line}L${W} ${H}L0 ${H}Z" class="area"/>
+                <line x1="0" y1="${H / 2}" x2="${W}" y2="${H / 2}" class="meio"/>
+                <line x1="${cx}" y1="0" x2="${cx}" y2="${H}" class="cursor"/>
+                ${dots}
+            </svg>
+            <p class="an-dica">Toque num lance (ou no gráfico) para ver: ?! imprecisão · ? erro · ?? erro grave · !! brilhante. A seta verde mostra o melhor lance.</p>`;
+    }
+    $("btn-analyze").addEventListener("click", runAnalysis);
+    $("analise-res").addEventListener("click", (e) => {
+        const g = e.target.closest("#an-graph");
+        if (!g || !analysisOk()) return;
+        const r = g.getBoundingClientRect();
+        goTo(Math.round(((e.clientX - r.left) / r.width) * analysis.n));
+    });
+    $("overlay-analyze").addEventListener("click", () => {
+        ui.overlay.hidden = true;
+        runAnalysis();
+        $("analise").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
 
     // =================================================================
     // Relógio do cabeçalho (HH:MM:SS): duração da partida ou do desafio

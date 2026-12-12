@@ -6,8 +6,8 @@
     <meta name="theme-color" content="#151b26">
     <title>Xadrez</title>
     <link rel="icon" type="image/svg+xml" href="../assets/dino.svg">
-    <link rel="stylesheet" href="../assets/combobox.css?v=1.149">
-    <link rel="stylesheet" href="style.css?v=1.149">
+    <link rel="stylesheet" href="../assets/combobox.css?v=1.150">
+    <link rel="stylesheet" href="style.css?v=1.150">
 </head>
 <body data-board="madeira" data-mode="cpu">
     <main class="app">
@@ -95,6 +95,7 @@
                             <p id="overlay-text"></p>
                             <div class="overlay-actions">
                                 <button class="btn primary" id="overlay-new" type="button">Nova partida</button>
+                                <button class="btn" id="overlay-analyze" type="button" hidden>🔍 Analisar</button>
                                 <button class="btn" id="overlay-close" type="button">Ver tabuleiro</button>
                             </div>
                         </div>
@@ -174,6 +175,11 @@
                         <input id="move-input" type="text" placeholder="Digite o lance: e2e4 ou Cf3" autocomplete="off" aria-label="Digitar lance">
                         <button class="btn" type="submit">Jogar</button>
                     </form>
+                    <div class="analise" id="analise" hidden>
+                        <button class="btn" id="btn-analyze" type="button">🔍 Analisar partida</button>
+                        <div class="an-prog" id="analise-prog" hidden><i></i></div>
+                        <div class="an-res" id="analise-res"></div>
+                    </div>
                 </div>
 
                 <div class="card score cpu-only">
@@ -192,6 +198,9 @@
                         <li>No relógio, quem deixar o tempo acabar perde.</li>
                         <li><strong>Online:</strong> funciona com o DinoGames rodando no <code>npm start</code> (mesma rede). <strong>Por link</strong> funciona em qualquer lugar, até no GitHub Pages.</li>
                         <li><strong>Desafios de mate:</strong> ache o lance que dá xeque-mate (em 1 ou 2 lances). A 💡 Dica mostra primeiro a ideia e depois o lance; resolver sem erro e sem dica vale ⭐.</li>
+                        <li><strong>Setas:</strong> no computador, arraste com o botão direito para desenhar uma seta e clique com ele para marcar a casa (Shift vermelho, Ctrl azul, Alt amarelo). Um clique normal apaga.</li>
+                        <li><strong>Análise:</strong> no fim da partida, 🔍 Analisar compara cada lance com o melhor do computador (!! brilhante, ?! imprecisão, ? erro, ?? erro grave), mostra a precisão de cada lado e o gráfico da partida.</li>
+                        <li>Nos níveis <strong>Iniciante</strong> e <strong>Fácil</strong>, um <strong>!</strong> vermelho avisa quando uma peça sua pode ser capturada de graça.</li>
                         <li>Na notação: R rei, D dama, T torre, B bispo, C cavalo (o campo de digitar aceita também K Q R B N e e2e4).</li>
                     </ul>
                 </details>
@@ -203,10 +212,10 @@
 
     <div class="confetti" id="confetti" aria-hidden="true"></div>
 
-    <script src="../assets/combobox.js?v=1.149"></script>
-    <script src="engine.js?v=1.149"></script>
-    <script src="pieces.js?v=1.149"></script>
-    <script src="desafios.js?v=1.149"></script>
-    <script src="game.js?v=1.149"></script>
+    <script src="../assets/combobox.js?v=1.150"></script>
+    <script src="engine.js?v=1.150"></script>
+    <script src="pieces.js?v=1.150"></script>
+    <script src="desafios.js?v=1.150"></script>
+    <script src="game.js?v=1.150"></script>
 </body>
 </html>

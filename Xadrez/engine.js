@@ -401,7 +401,7 @@
     };
 
     const EXACT = 0, LOWER = 1, UPPER = 2;
-    const search = (root, { depth = 3, timeMs = 1500, noise = 0, history = [] } = {}) => {
+    const search = (root, { depth = 3, timeMs = 1500, noise = 0, history = [], scored = false } = {}) => {
         const t0 = Date.now();
         let nodes = 0, stop = false;
         const MATE = 100000;
@@ -545,7 +545,7 @@
             const pool = ranked.filter((r) => r.s > ranked[0].s - noise); // ">": lances podados voltam com o valor exato do limite
             best = pool[Math.floor(Math.random() * pool.length)];
         }
-        return best.m;
+        return scored ? { m: best.m, s: best.s } : best.m;
     };
 
     const LEVELS = {
@@ -565,9 +565,17 @@
         return search(st, { ...(LEVELS[level] || LEVELS.medio), history });
     };
 
+    /** Análise: melhor lance e valor (centipeões, do lado de quem joga; mate = ±100000). */
+    const MATE_SCORE = 100000;
+    const analyze = (st, timeMs = 300, history = []) => {
+        if (!legalMoves(st).length) return { move: null, score: inCheck(st) ? -MATE_SCORE : 0 };
+        const r = search(st, { depth: 30, timeMs, noise: 0, history, scored: true });
+        return { move: uciOf(r.m), score: r.s };
+    };
+
     const api = {
         START, FILES, sqName, sqIndex, colorOf, other, parseFen, toFen, posKey, legalMoves, makeMove,
-        inCheck, toSan, parseMove, uciOf, status, bestMove, evaluate, VAL, LEVELS,
+        inCheck, attacked, toSan, parseMove, uciOf, status, bestMove, analyze, evaluate, VAL, LEVELS, MATE_SCORE,
     };
 
     if (typeof module !== "undefined" && module.exports) module.exports = api;
@@ -577,6 +585,7 @@
         self.onmessage = (e) => {
             const { id, fen, level, history } = e.data;
             const st = parseFen(fen);
+            if (e.data.analyze) { const r = analyze(st, e.data.timeMs, history || []); self.postMessage({ id, move: r.move, score: r.score }); return; }
             const m = bestMove(st, level, history || []);
             self.postMessage({ id, move: m ? uciOf(m) : null });
         };
