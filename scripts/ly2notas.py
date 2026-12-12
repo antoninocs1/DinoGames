@@ -120,7 +120,8 @@ def tokenize(s, lang):
                 m2 = re.match(r"\s*(\d+)(\.*)", s[i:]); i += len(m2.group(0))
                 toks.append(Tok("partial", dur_of(m2.group(1), m2.group(2), None))); continue
             if word == "change":
-                m2 = re.match(r'\s*Staff\s*=\s*("[^"]*"|[A-Za-z]+)', s[i:]); i += len(m2.group(0)); continue
+                m2 = re.match(r'\s*Staff\s*=\s*("[^"]*"|[A-Za-z]+)', s[i:]); i += len(m2.group(0))
+                toks.append(Tok("staff", m2.group(1).strip('"'))); continue
             if word == "context":
                 m2 = re.match(r'\s*[A-Za-z]+\s*(=\s*("[^"]*"|[A-Za-z]+))?', s[i:]); i += len(m2.group(0))
                 toks.append(Tok("context", "voice")); continue
@@ -344,7 +345,10 @@ class Parser:
             return [{"kind": "partial", "d": tk.val}]
         if k == "grace":
             g = self.next()
-            if g.kind == "chord<":
+            if g.kind == "{":
+                # enfeites entre chaves: contam para o modo relativo, mas não tocam
+                self.parse_seq_until_close()
+            elif g.kind == "chord<":
                 while self.next().kind != "chord>": pass
             elif g.kind == "note" and self.rel is not None:
                 # nota de enfeite: conta para o modo relativo
@@ -352,6 +356,8 @@ class Parser:
             return []
         if k == "pitchedrest":
             return [{"kind": "pitchedrest"}]
+        if k == "staff":
+            return [{"kind": "staff", "v": tk.val}]
         if k in ("}", "sep", "sim>"):
             raise ValueError(f"inesperado {tk}")
         return []
@@ -391,11 +397,12 @@ def flatten_simple(items):
 def timeline(items, unfold=True):
     """Devolve (principal, aux): listas de eventos {t, d, w, ratio, kind, pitches, tie}."""
     main, aux = [], []
-    state = {"t": F(0), "partial": None}
+    state = {"t": F(0), "partial": None, "staff": None}
 
     def emit(target, ev, t):
         d = ev["w"] * ev["m"]
-        e = {"t": t, "d": d, "w": ev["w"], "ratio": ev["m"], "kind": ev["kind"], "pitches": ev.get("pitches"), "tie": False}
+        e = {"t": t, "d": d, "w": ev["w"], "ratio": ev["m"], "kind": ev["kind"], "pitches": ev.get("pitches"), "tie": False,
+             "staff": state["staff"]}
         target.append(e)
         return d
 
@@ -408,6 +415,8 @@ def timeline(items, unfold=True):
                 continue
             if k == "partial":
                 state["partial"] = it["d"]; continue
+            if k == "staff":
+                state["staff"] = it["v"]; continue
             if k == "repeat":
                 n = it["n"]
                 alts = it["alts"] or []

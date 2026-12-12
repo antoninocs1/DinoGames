@@ -1,0 +1,136 @@
+Música: Bolero – Maurice Ravel (versão fácil)
+Transcrição em texto: o tema do Bolero, 30 compassos, com a melodia passando de uma mão para a outra
+Nível: fácil
+
+Referência: Boléro (1928), de Maurice Ravel (domínio público), na versão fácil para piano
+que o usuário enviou em PDF (PianoConvert): só a melodia, dividida entre as duas mãos.
+Tempo di Bolero, moderato assai
+Tom: Fá maior
+Compasso: 3/4
+Andamento: semínima = 72
+
+Convenção utilizada:
+MD = mão direita, ME = mão esquerda (cada uma toca um pedaço da melodia; a outra descansa)
+Com o Tom de Fá maior, B já é bemol (Si♭).
+
+Compasso 1:
+MD:  4F[n1/2.];
+ME:  [p1/2.];
+
+Compasso 2:
+MD:  4E[n1/8]; 4F[n1/8]; 4G[n1/8]; 4F[n1/8]; 4E[n1/8]; 4D[n1/8];
+ME:  [p1/2.];
+
+Compasso 3:
+MD:  4F[n1/4]; 4F[n1/8]; 4D[n1/8]; 4F[n1/4]~;
+ME:  [p1/2.];
+
+Compasso 4:
+MD:  4F[n1/2]; 4E[n1/8]; 4F[n1/8];
+ME:  [p1/2.];
+
+Compasso 5:
+MD:  4D[n1/8]; 4C[n1/8]; [p1/4]; [p1/4];
+ME:  [p1/4]; 3A[n1/8]; 3B[n1/8]; 4C[n1/4]~;
+
+Compasso 6:
+MD:  [p1/2.];
+ME:  4C[n1/2.]~;
+
+Compasso 7:
+MD:  [p1/2.];
+ME:  4C[n1/8]; 3B[n1/8]; 3A[n1/8]; 3G[n1/8]; 3A[n1/8]; 3B[n1/8];
+
+Compasso 8:
+MD:  4C[n1/8]; 4D[n1/8]; 4C[n1/2]~;
+ME:  [p1/2.];
+
+Compasso 9:
+MD:  4C[n1/2]; 4C[n1/8]; 4D[n1/8];
+ME:  [p1/2.];
+
+Compasso 10:
+MD:  4E[n1/8]; 4D[n1/8]; [p1/4]; [p1/4];
+ME:  [p1/4]; 4C[n1/8]; 3B[n1/8]; 3A[n1/8]; 3G[n1/8];
+
+Compasso 11:
+MD:  [p1/2.];
+ME:  3A[n1/8]; 3G[n1/8]; 3F[n1/2];
+
+Compasso 12:
+MD:  [p1/2.];
+ME:  3F[n1/8]; 3G[n1/8]; 3A[n1/4]; 3B[n1/4];
+
+Compasso 13:
+MD:  [p1/2.];
+ME:  3G[n1/2]; 4C[n1/4]~;
+
+Compasso 14:
+MD:  [p1/2.];
+ME:  4C[n1/2.];
+
+Compasso 15:
+MD:  4G[n1/2.]~;
+ME:  [p1/2.];
+
+Compasso 16:
+MD:  4G[n1/8]; 4F[n1/8]; 4E[n1/8]; 4D[n1/8]; 4E[n1/8]; 4F[n1/8];
+ME:  [p1/2.];
+
+Compasso 17:
+MD:  4G[n1/8]; 4F[n1/8]; 4E[n1/4]~; 4E[n1/8]; 4F[n1/8];
+ME:  [p1/2.];
+
+Compasso 18:
+MD:  4E[n1/8]; 4D[n1/8]; 4F[n1/8]; 4E[n1/8]; 4D[n1/4];
+ME:  [p1/2.];
+
+Compasso 19:
+MD:  [p1/2.];
+ME:  3B[n1/4]; 3B[n1/8]; 3B[n1/8]; 3B[n1/4];
+
+Compasso 20:
+MD:  4D[n1/4]; 4F[n1/8]; 4D[n1/8]; 4E[n1/8]; 4C[n1/8];
+ME:  [p1/2.];
+
+Compasso 21:
+MD:  [p1/2.];
+ME:  3B[n1/4]; 3B[n1/8]; 3B[n1/8]; 3B[n1/4];
+
+Compasso 22:
+MD:  4D[n1/4]; 4E[n1/8]; 4C[n1/8]; 4D[n1/4];
+ME:  [p1/2.];
+
+Compasso 23:
+MD:  [p1/2.];
+ME:  3G[n1/4]; 3G[n1/8]; 3F[n1/8]; 3G[n1/4]~;
+
+Compasso 24:
+MD:  [p1/2.];
+ME:  3G[n1/4]; 3G[n1/8]; 3G[n1/8]; 3G[n1/4];
+
+Compasso 25:
+MD:  [p1/4]; 4D[n1/4]; [p1/4];
+ME:  3B[n1/4]; [p1/4]; 4C[n1/8]; 3A[n1/8];
+
+Compasso 26:
+MD:  [p1/2.];
+ME:  3G[n1/4]; 3G[n1/8]; 3F[n1/8]; 3G[n1/4]~;
+
+Compasso 27:
+MD:  [p1/2.];
+ME:  3G[n1/2]; 3G[n1/8]; 3F[n1/8];
+
+Compasso 28:
+MD:  [p1/2.];
+ME:  3G[n1/4]; 3A[n1/8]; 3B[n1/8]; 4C[n1/4]~;
+
+Compasso 29:
+MD:  [p1/2.];
+ME:  4C[n1/2.]~;
+
+Compasso 30:
+MD:  [p1/2.];
+ME:  4C[n1/8]; 3B[n1/8]; 3A[n1/8]; 3G[n1/8]; 3F[n1/4];
+
+:Fim
