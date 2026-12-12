@@ -18,8 +18,11 @@ self.SIGA_DINO_MUSICAS = [
     { id: "canon", title: "⭐⭐ Cânone em Ré — Pachelbel (médio)", file: "Canone_em_Re_notas.txt" },
     { id: "ave-orgao", title: "⭐⭐ Ave Maria — Schubert, órgão em Sol maior (médio)", file: "Ave_Maria_orgao_notas.txt" },
     { id: "cygne-melodia", title: "⭐⭐ Le Cygne (O Cisne) — Saint-Saëns, melodia e baixo (médio)", file: "Le_Cygne_melodia_notas.txt" },
+    { id: "gymnopedie", title: "⭐⭐ Gymnopédie nº 1 — Satie (médio)", file: "Gymnopedie_1_notas.txt" },
+    { id: "preludio-chopin", title: "⭐⭐ Prelúdio op. 28 nº 4 — Chopin (médio)", file: "Preludio_op28_n4_notas.txt" },
     { id: "cygne", title: "⭐⭐⭐ Le Cygne (O Cisne) — Saint-Saëns, piano solo (difícil)", file: "Le_Cygne_notas.txt" },
     { id: "ave", title: "⭐⭐⭐ Ave Maria — Schubert, piano em Si♭ maior (difícil)", file: "Ave_Maria_notas.txt" },
     { id: "ave-gounod", title: "⭐⭐⭐ Ave Maria — Bach/Gounod (difícil)", file: "Ave_Maria_Bach_Gounod_notas.txt" },
     { id: "clair", title: "⭐⭐⭐ Clair de Lune — Debussy (difícil)", file: "Clair_de_Lune_notas.txt" },
+    { id: "luar", title: "⭐⭐⭐ Sonata ao Luar, 1º movimento — Beethoven (difícil)", file: "Sonata_ao_Luar_notas.txt" },
 ];

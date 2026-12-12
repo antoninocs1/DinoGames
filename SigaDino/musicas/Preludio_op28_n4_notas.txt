@@ -1,0 +1,150 @@
+Música: Prelúdio op. 28 nº 4 – Frédéric Chopin
+Transcrição em texto: a peça inteira, 25 compassos e a anacruse (as duas mãos)
+Nível: médio
+
+Referência: 24 Prelúdios, op. 28 (1839), nº 4 em Mi menor — edição digital do Mutopia
+Project (domínio público). Sem os enfeites (a appoggiatura dos compassos 13 e 22 e o
+grupeto do compasso 18).
+Largo · espressivo
+Tom: Mi menor
+Compasso: 2/2
+Andamento: semínima = 56
+
+Convenção utilizada:
+MD = mão direita (a melodia, quase sempre Si e Dó, que desce no fim)
+ME = mão esquerda: acordes repetidos em colcheias, que mudam uma nota de cada vez
+ME2 = acordes do fim que a mão esquerda pega por cima (compassos 25 e 26)
+Com o Tom de Mi menor, F já é sustenido; F= (ou F♮) = Fá natural.
+{3 …} = tercina: 3 colcheias no tempo de 2
+[s…] = espera em silêncio (só para a voz começar no lugar certo)
+
+Compasso 1 (anacruse: as 2 notas antes do 1º compasso):
+MD:  [s1/2.]; 3B[n1/8.]; 4B[n1/16];
+ME:  [s1/2.]; [p1/4];
+ME2: [s1];
+
+Compasso 2:
+MD:  4B[n1/2.]; 5C[n1/4];
+ME:  3G[n1/8], 3B[n1/8], 4E[n1/8]; 3G[n1/8], 3B[n1/8], 4E[n1/8]; 3G[n1/8], 3B[n1/8], 4E[n1/8]; 3G[n1/8], 3B[n1/8], 4E[n1/8]; 3G[n1/8], 3B[n1/8], 4E[n1/8]; 3G[n1/8], 3B[n1/8], 4E[n1/8]; 3G[n1/8], 3B[n1/8], 4E[n1/8]; 3G[n1/8], 3B[n1/8], 4E[n1/8];
+ME2: [s1];
+
+Compasso 3:
+MD:  4B[n1/2.]; 5C[n1/4];
+ME:  3F[n1/8], 3A[n1/8], 4E[n1/8]; 3F[n1/8], 3A[n1/8], 4E[n1/8]; 3F[n1/8], 3A[n1/8], 4E[n1/8]; 3F[n1/8], 3A[n1/8], 4E[n1/8]; 3F[n1/8], 3A[n1/8], 4D#[n1/8]; 3F[n1/8], 3A[n1/8], 4D#[n1/8]; 3F[n1/8], 3A[n1/8], 4D#[n1/8]; 3F[n1/8], 3A[n1/8], 4D#[n1/8];
+ME2: [s1];
+
+Compasso 4:
+MD:  4B[n1/2.]; 5C[n1/4];
+ME:  3F=[n1/8], 3A[n1/8], 4D#[n1/8]; 3F=[n1/8], 3A[n1/8], 4D#[n1/8]; 3F=[n1/8], 3A[n1/8], 4D#[n1/8]; 3F=[n1/8], 3A[n1/8], 4D#[n1/8]; 3F=[n1/8], 3A[n1/8], 4D[n1/8]; 3F=[n1/8], 3A[n1/8], 4D[n1/8]; 3F=[n1/8], 3G#[n1/8], 4D[n1/8]; 3F=[n1/8], 3G#[n1/8], 4D[n1/8];
+ME2: [s1];
+
+Compasso 5:
+MD:  4B[n1/2.]; 4Bb[n1/4];
+ME:  3E[n1/8], 3G#[n1/8], 4D[n1/8]; 3E[n1/8], 3G#[n1/8], 4D[n1/8]; 3E[n1/8], 3G#[n1/8], 4D[n1/8]; 3E[n1/8], 3G#[n1/8], 4D[n1/8]; 3E[n1/8], 3G[n1/8], 4D[n1/8]; 3E[n1/8], 3G[n1/8], 4D[n1/8]; 3E[n1/8], 3G[n1/8], 4C#[n1/8]; 3E[n1/8], 3G[n1/8], 4C#[n1/8];
+ME2: [s1];
+
+Compasso 6:
+MD:  4A[n1/2.]; 4B[n1/4];
+ME:  3E[n1/8], 3G[n1/8], 4C[n1/8]; 3E[n1/8], 3G[n1/8], 4C[n1/8]; 3E[n1/8], 3G[n1/8], 4C[n1/8]; 3E[n1/8], 3G[n1/8], 4C[n1/8]; 3E[n1/8], 3F[n1/8], 4C[n1/8]; 3E[n1/8], 3F[n1/8], 4C[n1/8]; 3E[n1/8], 3F[n1/8], 4C[n1/8]; 3E[n1/8], 3F[n1/8], 4C[n1/8];
+ME2: [s1];
+
+Compasso 7:
+MD:  4A[n1/2.]; 4B[n1/4];
+ME:  3E[n1/8], 3F[n1/8], 4C[n1/8]; 3E[n1/8], 3F[n1/8], 4C[n1/8]; 3E[n1/8], 3F[n1/8], 4C[n1/8]; 3E[n1/8], 3F[n1/8], 4C[n1/8]; 3D#[n1/8], 3F[n1/8], 4C[n1/8]; 3D#[n1/8], 3F[n1/8], 4C[n1/8]; 3D#[n1/8], 3F[n1/8], 4C[n1/8]; 3D#[n1/8], 3F[n1/8], 4C[n1/8];
+ME2: [s1];
+
+Compasso 8:
+MD:  4A[n1/2.]; 4B[n1/8.]; 4A[n1/16];
+ME:  3D[n1/8], 3F[n1/8], 4C[n1/8]; 3D[n1/8], 3F[n1/8], 4C[n1/8]; 3D[n1/8], 3F[n1/8], 4C[n1/8]; 3D[n1/8], 3F[n1/8], 4C[n1/8]; 3D[n1/8], 3F[n1/8], 4C[n1/8]; 3D[n1/8], 3F[n1/8], 4C[n1/8]; 3D[n1/8], 3F[n1/8], 4C[n1/8]; 3D[n1/8], 3F[n1/8], 4C[n1/8];
+ME2: [s1];
+
+Compasso 9:
+MD:  4A[n1/2.]; 4G#[n1/4]~;
+ME:  3D[n1/8], 3F=[n1/8], 4C[n1/8]; 3D[n1/8], 3F=[n1/8], 4C[n1/8]; 3D[n1/8], 3F=[n1/8], 4C[n1/8]; 3D[n1/8], 3F=[n1/8], 4C[n1/8]; 3D[n1/8], 3F=[n1/8], 3B[n1/8]; 3D[n1/8], 3F=[n1/8], 3B[n1/8]; 3D[n1/8], 3F=[n1/8], 3B[n1/8]; 3D[n1/8], 3F=[n1/8], 3B[n1/8];
+ME2: [s1];
+
+Compasso 10:
+MD:  4G#[n1/4]; 4A[n1/8]; 4B[n1/8]; 5D[n1/8]; 5C[n1/8]; 4E[n1/8]; 4A[n1/8];
+ME:  3C[n1/8], 3E[n1/8], 3B[n1/8]; 3C[n1/8], 3E[n1/8], 3B[n1/8]; 3C[n1/8], 3E[n1/8], 3A[n1/8]; 3C[n1/8], 3E[n1/8], 3A[n1/8]; 3C[n1/8], 3E[n1/8], 3A[n1/8]; 3C[n1/8], 3E[n1/8], 3A[n1/8]; 3C[n1/8], 3E[n1/8], 3A[n1/8]; 3C[n1/8], 3E[n1/8], 3A[n1/8];
+ME2: [s1/4]; [s1/4]; [s1/2];
+
+Compasso 11:
+MD:  4F[n1/2.]; 4A[n1/4];
+ME:  2B[n1/8], 3E[n1/8], 3A[n1/8]; 2B[n1/8], 3E[n1/8], 3A[n1/8]; 2B[n1/8], 3D#[n1/8], 3A[n1/8]; 2B[n1/8], 3D#[n1/8], 3A[n1/8]; 3C[n1/8], 3E[n1/8], 3A[n1/8]; 3C[n1/8], 3E[n1/8], 3A[n1/8]; 3C[n1/8], 3E[n1/8], 3A[n1/8]; 3C[n1/8], 3E[n1/8], 3A[n1/8];
+ME2: [s1];
+
+Compasso 12:
+MD:  4F[n1/2.]; 4A[n1/4];
+ME:  2B[n1/8], 3D#[n1/8], 3A[n1/8]; 2B[n1/8], 3D#[n1/8], 3A[n1/8]; 2B[n1/8], 3D#[n1/8], 3A[n1/8]; 2B[n1/8], 3D#[n1/8], 3A[n1/8]; 3C[n1/8], 3E[n1/8], 3A[n1/8]; 3C[n1/8], 3E[n1/8], 3A[n1/8]; 3C[n1/8], 3E[n1/8], 3A[n1/8]; 3C[n1/8], 3E[n1/8], 3A[n1/8];
+ME2: [s1];
+
+Compasso 13:
+MD:  4G[n1/8]; 4F[n1/8]; 4C[n1/8]; 3B[n1/8]; 4D#[n1/8]; 4F[n1/8]; {3 5D[n1/8]; 5C[n1/8]; 4B[n1/8];};
+ME:  2B[n1/4], 3D#[n1/4], 3A[n1/4]; [p1/4]; [p1/2];
+ME2: [s1];
+
+Compasso 14:
+MD:  4B[n1/2.]; 5C[n1/4];
+ME:  3G[n1/8], 3B[n1/8], 4E[n1/8]; 3G[n1/8], 3B[n1/8], 4E[n1/8]; 3G[n1/8], 3B[n1/8], 4E[n1/8]; 3G[n1/8], 3B[n1/8], 4E[n1/8]; 3G[n1/8], 3B[n1/8], 4E[n1/8]; 3G[n1/8], 3B[n1/8], 4E[n1/8]; 3G[n1/8], 3B[n1/8], 4E[n1/8]; 3G[n1/8], 3B[n1/8], 4E[n1/8];
+ME2: [s1];
+
+Compasso 15:
+MD:  4B[n1/2.]; 5C[n1/4];
+ME:  3F[n1/8], 3A[n1/8], 4E[n1/8]; 3F[n1/8], 3A[n1/8], 4E[n1/8]; 3F[n1/8], 3A[n1/8], 4E[n1/8]; 3F[n1/8], 3A[n1/8], 4E[n1/8]; 3F=[n1/8], 3A[n1/8], 4D#[n1/8]; 3F=[n1/8], 3A[n1/8], 4D#[n1/8]; 3F=[n1/8], 3A[n1/8], 4D#[n1/8]; 3F=[n1/8], 3A[n1/8], 4D#[n1/8];
+ME2: [s1];
+
+Compasso 16:
+MD:  4B[n1/2.]; 5C[n1/4];
+ME:  3F=[n1/8], 3G#[n1/8], 4D#[n1/8]; 3F=[n1/8], 3G#[n1/8], 4D#[n1/8]; 3F=[n1/8], 3G#[n1/8], 4D[n1/8]; 3F=[n1/8], 3G#[n1/8], 4D[n1/8]; 3E[n1/8], 3G#[n1/8], 4D[n1/8]; 3E[n1/8], 3G#[n1/8], 4D[n1/8]; 3E[n1/8], 3G#[n1/8], 4D[n1/8]; 3E[n1/8], 3G#[n1/8], 4D[n1/8];
+ME2: [s1];
+
+Compasso 17:
+MD:  4B[n1/8.]; 4A#[n1/16]; 4A#[n1/4]; 5G##[n1/4]; 5F[n1/8.]; 5E[n1/16];
+ME:  3E[n1/8], 3G[n1/8], 4D[n1/8]; 3E[n1/8], 3G[n1/8], 4D[n1/8]; 3E[n1/8], 3G[n1/8], 4C#[n1/8]; 3E[n1/8], 3G[n1/8], 4C#[n1/8]; 3C#[n1/8], 3E[n1/8], 3A#[n1/8]; 3C#[n1/8], 3E[n1/8], 3A#[n1/8]; 3C[n1/8], 3E[n1/8], 3A[n1/8]; 3C[n1/8], 3E[n1/8], 3A[n1/8];
+ME2: [s1/2]; [s1/2];
+
+Compasso 18:
+MD:  5E[n1/8]; 5D#[n1/8]; 6C[n1/8]; 5D#[n1/8]; 5D#[n1/8]; 5E[n1/8]; 5G[n1/8]; 4B[n1/8];
+ME:  1B[n1/8], 2B[n1/8]; 3A[n1/8], 4C[n1/8], 4F[n1/8], 4A[n1/8]; 3A[n1/8], 4C[n1/8], 4F[n1/8], 4A[n1/8]; 3A[n1/8], 4C[n1/8], 4F[n1/8], 4A[n1/8]; 3G[n1/8], 3B[n1/8], 4D#[n1/8], 4F[n1/8]; 3G[n1/8], 3B[n1/8], 4E[n1/8]; 3G[n1/8], 3B[n1/8], 4E[n1/8]; 3G[n1/8], 3B[n1/8], 4E[n1/8];
+ME2: [s1];
+
+Compasso 19:
+MD:  5D[n1/8]; 5C[n1/8]; {3 5E[n1/8]; 4E[n1/8]; 4A[n1/8];}; 4F[n1/4.]; 4A[n1/8];
+ME:  3A[n1/8], 4C[n1/8], 4E[n1/8]; 3A[n1/8], 4C[n1/8], 4E[n1/8]; 2A[n1/8]; 3E[n1/8], 3F[n1/8], 4C[n1/8]; 2B[n1/8], 3E[n1/8], 3B[n1/8]; 2B[n1/8], 3E[n1/8], 3B[n1/8]; 3C[n1/8], 3E[n1/8], 3A[n1/8]; 3C[n1/8], 3E[n1/8], 3A[n1/8];
+ME2: [s1];
+
+Compasso 20:
+MD:  4F[n1/2.]; 4A[n1/4];
+ME:  2B[n1/8], 3E[n1/8], 3B[n1/8]; 2B[n1/8], 3E[n1/8], 3B[n1/8]; 2B[n1/8], 3E[n1/8], 3B[n1/8]; 2B[n1/8], 3E[n1/8], 3B[n1/8]; 3C[n1/8], 3E[n1/8], 3A[n1/8]; 3C[n1/8], 3E[n1/8], 3A[n1/8]; 3C[n1/8], 3E[n1/8], 3A[n1/8]; 3C[n1/8], 3E[n1/8], 3A[n1/8];
+ME2: [s1];
+
+Compasso 21:
+MD:  4F[n1/2.]~; 4F[n1/8.]; 4E[n1/16];
+ME:  2B[n1/8], 3E[n1/8], 3B[n1/8]; 2B[n1/8], 3E[n1/8], 3B[n1/8]; 2B[n1/8], 3E[n1/8], 3B[n1/8]; 2B[n1/8], 3E[n1/8], 3B[n1/8]; 2B[n1/8], 3D#[n1/8], 3B[n1/8]; 2B[n1/8], 3D#[n1/8], 3B[n1/8]; 2B[n1/8], 3D#[n1/8], 3A[n1/8]; 2B[n1/8], 3D#[n1/8], 3A[n1/8];
+ME2: [s1];
+
+Compasso 22:
+MD:  4E[n1/2.]; 4F[n1/4];
+ME:  3C[n1/8], 3G[n1/8]; 3C[n1/8], 3G[n1/8]; 3C[n1/8], 3G[n1/8]; 3C[n1/8], 3G[n1/8]; 3C[n1/8], 3Bb[n1/8]; 3C[n1/8], 3Bb[n1/8]; 3C[n1/8], 3E[n1/8], 3A[n1/8]; 3C[n1/8], 3E[n1/8], 3A[n1/8];
+ME2: [s1];
+
+Compasso 23:
+MD:  4E[n1/2.]; 4F[n1/4];
+ME:  2B[n1/8], 3E[n1/8], 3A[n1/8]; 2B[n1/8], 3E[n1/8], 3A[n1/8]; 2B[n1/8], 3E[n1/8], 3G#[n1/8]; 2B[n1/8], 3E[n1/8], 3G#[n1/8]; 2B[n1/8], 3E[n1/8], 3G[n1/8]; 2B[n1/8], 3E[n1/8], 3G[n1/8]; 2B[n1/8], 3E[n1/8], 3G[n1/8]; 2B[n1/8], 3E[n1/8], 3G[n1/8];
+ME2: [s1];
+
+Compasso 24:
+MD:  4E[n1/2]; [p1/2];
+ME:  2Bb[n1/2], 3C[n1/2], 3G[n1/2]; [p1/2];
+ME2: [s1];
+
+Compasso 25:
+MD:  4E[n1/2]; 4D#[n1/2];
+ME:  1B[n1/2], 2B[n1/2]; 1B[n1/2], 2F[n1/2], 2B[n1/2];
+ME2: 3E[n1/2], 3F[n1/2], 3B[n1/2]; 3D#[n1/2], 3F[n1/2], 3B[n1/2];
+
+Compasso 26:
+MD:  4E[n1];
+ME:  1E[n1], 2E[n1];
+ME2: 3E[n1], 3G[n1], 3B[n1];
+:Fim
