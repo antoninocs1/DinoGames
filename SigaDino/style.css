@@ -427,6 +427,31 @@ body.paused .device { opacity: .55; filter: grayscale(.4); transition: opacity .
     *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
 
+/* ---------- Compartilhar a música ---------- */
+.share-btn { display: inline-flex; align-items: center; gap: 6px; }
+.share-btn svg { width: 16px; height: 16px; fill: currentColor; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.share-card {
+    position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 20px;
+    background: #000000a8; animation: demo-in 0.3s ease-out;
+}
+.share-box {
+    display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center;
+    width: min(100%, 420px); padding: 22px 20px 16px; border-radius: 18px;
+    background: var(--bg); border: 1px solid var(--line); box-shadow: 0 18px 50px #00000080;
+}
+.share-kicker { font-size: 13px; font-weight: 700; color: var(--muted); letter-spacing: .02em; }
+.share-title { font-size: clamp(19px, 5.4vw, 26px); font-weight: 800; line-height: 1.2; }
+.share-play { width: 100%; padding: 14px; font-size: 18px; }
+.share-skip { padding: 6px 14px; border: 0; background: none; color: var(--muted); font: inherit; font-size: 14px; cursor: pointer; }
+.share-skip:hover { color: var(--text); text-decoration: underline; }
+/* Aberto por link no celular ou tablet: as opções ficam recolhidas em "⚙ Opções". */
+body.opts-fold .opts-toggle { display: flex; align-items: baseline; gap: 6px; width: 100%; max-width: 100%; justify-content: flex-start; padding: 9px 12px; font-size: 14px; }
+body.opts-fold:not(.opts-open) .settings { display: none; }
+body.opts-fold.opts-open .opts-sum { display: none; }
+body.opts-fold .opts-chev { display: block; margin-left: auto; align-self: center; flex: 0 0 auto; width: 20px; height: 20px; padding: 2px; border-radius: 6px; background: rgba(255,255,255,.08);
+    fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s; }
+body.opts-fold.opts-open .opts-chev { transform: rotate(180deg); }
+
 /* ---------- Modo demonstração (?demo): cartões do vídeo ---------- */
 .demo-card {
     position: fixed; inset: 0; z-index: 1000;

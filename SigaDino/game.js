@@ -809,7 +809,22 @@
     if ((saved.v || 0) < 4) delete saved.cascade;
     delete saved.look; // o desenho agora vem do modo (campo "look" em modes.js)
     const prefs = Object.assign({}, DEFAULTS, saved, { v: 4 });
+    // Link compartilhado (botão Compartilhar do Executar música): o jogo abre no Executar
+    // música com as opções de quem compartilhou. O link só traz as que não são o padrão;
+    // as que ele não traz voltam ao padrão, para ficar igual ao de quem mandou.
+    const SHARE_KEYS = ["mode", "timbre", "timbreMe", "keys", "names", "accidental", "staff", "pauta", "teclado", "beams",
+        "measures", "scroll", "cascade", "expr", "speed", "metro", "sync", "practiceHand", "practiceHint"];
+    const shareIn = (() => {
+        const q = new URLSearchParams(location.search);
+        if (DEMO || !(q.has("musica") || q.has("notas"))) return null;
+        SHARE_KEYS.forEach((k) => { prefs[k] = q.get(k) ?? DEFAULTS[k]; });
+        if (!SOUNDS[prefs.timbre]) prefs.timbre = DEFAULTS.timbre;
+        if (prefs.timbreMe && !SOUNDS[prefs.timbreMe]) prefs.timbreMe = "";
+        prefs.play = "musica";
+        return { musica: q.get("musica"), notas: q.get("notas"), nome: q.get("nome"), bpm: Number(q.get("bpm")) || 0 };
+    })();
     if (!MODES[prefs.mode]?.enabled) prefs.mode = enabledModes[0][0];
+    if (shareIn) storage.set(PREFS_KEY, prefs);
     /**
      * Modelo valendo agora: o piano (freeOnly) só existe no Tocar livre e no Executar
      * música; no jogo de memória vira o teclado de 24 notas (a escolha fica guardada).
@@ -3373,6 +3388,124 @@
     updateSoundButton();
     build();
     if (isFree()) resetIdle();
+
+    // =================================================================
+    // Compartilhar a música (Executar música): um link que abre o Dino Games no Siga
+    // o Dino, nesta música e com estas opções (piano, pauta, som, cores…).
+    //   #siga-o-dino?musica=elise&keys=pb…   música da lista, sem mudanças
+    //   #siga-o-dino?notas=z…&nome=…         texto do editor (compactado, em base64url)
+    // =================================================================
+    const b64url = {
+        from(bytes) {
+            let bin = "";
+            for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+            return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+        },
+        to(text) {
+            const bin = atob(text.replace(/-/g, "+").replace(/_/g, "/"));
+            return Uint8Array.from(bin, (c) => c.charCodeAt(0));
+        },
+    };
+    const pipeBytes = async (bytes, stream) => new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer());
+    /** Texto → "z" + deflate em base64url (ou "t" + texto em base64url, se o navegador não compacta). */
+    const packNotes = async (text) => {
+        const raw = new TextEncoder().encode(text);
+        if (typeof CompressionStream === "function") {
+            try { return "z" + b64url.from(await pipeBytes(raw, new CompressionStream("deflate-raw"))); } catch { /* sem deflate-raw */ }
+        }
+        return "t" + b64url.from(raw);
+    };
+    const unpackNotes = async (code) => {
+        const bytes = b64url.to(code.slice(1));
+        const raw = code[0] === "z" ? await pipeBytes(bytes, new DecompressionStream("deflate-raw")) : bytes;
+        return new TextDecoder().decode(raw);
+    };
+    /** Nome da música para mostrar: o título escrito no texto, o da lista ou o do arquivo. */
+    const songTitle = (text, name) => MUSIC.parse(text).title ||
+        MUSIC.EXAMPLES.find((e) => e.file === name)?.title.replace(/^[\d\s.–-]*⭐*\s*/, "").replace(/\s*\((muito )?(fácil|médio|difícil)\)$/, "") ||
+        name.replace(/\.txt$/i, "").replace(/_/g, " ");
+    /** Endereço do link: o menu do Dino Games (pasta de cima), aberto direto no Siga o Dino. */
+    const shareLink = async () => {
+        const q = new URLSearchParams();
+        const ex = !song.edited && MUSIC.EXAMPLES.find((e) => e.file === song.name);
+        if (ex) q.set("musica", ex.id);
+        else {
+            q.set("notas", await packNotes(mu.text.value));
+            q.set("nome", song.name.replace(/\.txt$/i, ""));
+        }
+        const bpm = Number(mu.tempo.value) || 0;
+        if (bpm && bpm !== song.textTempo) q.set("bpm", String(bpm));
+        SHARE_KEYS.forEach((k) => { if (prefs[k] !== DEFAULTS[k]) q.set(k, prefs[k]); });
+        const base = new URL("../", location.href);
+        return { url: `${base.origin}${base.pathname}#siga-o-dino?${q}`, title: songTitle(mu.text.value, song.name) };
+    };
+    const copyLink = async (url) => {
+        try { await navigator.clipboard.writeText(url); return true; } catch { /* sem permissão */ }
+        window.prompt("Copie o link da música:", url);
+        return false;
+    };
+    $("btn-song-share").addEventListener("click", async () => {
+        if (!MUSIC.parse(mu.text.value).events.some((ev) => ev.kind === "note")) {
+            setStatus("Escolha uma música (ou escreva as notas) para compartilhar.", "soft");
+            return;
+        }
+        const { url, title } = await shareLink();
+        if (url.length > 30000) setStatus("A música é muito grande: o link ficou comprido e alguns apps podem cortá-lo.", "soft");
+        // No celular abre a lista de apps do aparelho (WhatsApp, e-mail…); no computador copia.
+        if (navigator.share && window.matchMedia?.("(pointer: coarse)").matches) {
+            try {
+                await navigator.share({ title: `${title} · Siga o Dino`, text: `🎹 Ouça “${title}” no Piano Mágico do Dino Games:`, url });
+                return;
+            } catch (err) {
+                if (err?.name === "AbortError") return; // desistiu de compartilhar
+            }
+        }
+        if (await copyLink(url)) setStatus(`Link de “${title}” copiado! 🔗 Cole no WhatsApp, e-mail… Quem abrir ouve a música com as suas opções.`, "good");
+    });
+
+    // Abriu por um link compartilhado: carrega a música e mostra o cartão ▶ Tocar (o
+    // navegador só deixa tocar som depois de um toque na página).
+    if (shareIn) openShared();
+    async function openShared() {
+        // Celular ou tablet: as opções vêm recolhidas em "⚙ Opções" (a pauta e o piano aparecem logo).
+        if (window.matchMedia?.("(pointer: coarse)").matches) document.body.classList.add("opts-fold");
+        let text, name;
+        try {
+            const ex = shareIn.musica && MUSIC.EXAMPLES.find((e) => e.id === shareIn.musica);
+            if (ex) { text = await MUSIC.load(ex); name = ex.file; }
+            else if (shareIn.notas) { text = await unpackNotes(shareIn.notas); name = `${(shareIn.nome || "musica-compartilhada").replace(/[\\/:*?"<>|]+/g, "-")}.txt`; }
+        } catch { /* link cortado ou sem internet */ }
+        if (!text) { setStatus("Não consegui abrir a música do link (ele pode ter sido cortado). Confira a internet e tente de novo.", "soft"); return; }
+        // Texto próprio no editor (mudado e não da lista): pergunta antes de trocar.
+        if (savedSong?.edited && savedSong.text?.trim() && savedSong.text !== text &&
+            !window.confirm("Abrir a música compartilhada? O texto que está no editor será trocado por ela.")) return;
+        setSongText(text, name);
+        if (shareIn.bpm >= 30 && shareIn.bpm <= 240) mu.tempo.value = shareIn.bpm;
+        showName();
+        const title = songTitle(text, name);
+        setStatus(`Música compartilhada: “${title}”. Toque em ▶ Tocar. 🎼`, "turn");
+
+        const card = document.createElement("div");
+        card.className = "share-card";
+        card.innerHTML = `<div class="share-box" role="dialog" aria-label="Música compartilhada">
+            <div class="share-kicker">🎹 Piano Mágico · Siga o Dino</div>
+            <div class="share-title"></div>
+            <button class="btn primary share-play" type="button">▶ Tocar</button>
+            <button class="share-skip" type="button">Só abrir</button></div>`;
+        card.querySelector(".share-title").textContent = title;
+        document.body.append(card);
+        card.querySelector(".share-play").focus();
+        const close = () => {
+            card.remove();
+            // A pauta no alto da tela (no celular a página rola até ela).
+            const top = ui.staffBox.hidden ? $("kb-scroll") : ui.staffBox;
+            if (top.getBoundingClientRect().top > window.innerHeight * 0.3) top.scrollIntoView({ block: "start", behavior: "smooth" });
+        };
+        card.addEventListener("click", (e) => {
+            if (e.target.closest(".share-play")) { sound.ensure(); close(); playSong(); }
+            else if (e.target.closest(".share-skip") || e.target === card) close();
+        });
+    }
 
     // =================================================================
     // Modo demonstração (?demo): cartão de abertura, Tocar livre sozinho,

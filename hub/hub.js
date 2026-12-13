@@ -28,7 +28,7 @@
 
     // Versão do app (mostrada no rodapé do menu). Para publicar uma nova versão rode
     // "npm run versao": ele atualiza este número, o cache do sw.js e os ?v= dos arquivos.
-    const APP_VERSION = "1.154";
+    const APP_VERSION = "1.155";
     // Abre os jogos com ?v= para o navegador não usar arquivos de uma versão antiga.
     const withVersion = (path) => `${path}${path.includes("?") ? "&" : "?"}v=${APP_VERSION}`;
     $("app-version").innerHTML = `<span class="app-version-label">Versão </span>${APP_VERSION}`;
@@ -174,8 +174,12 @@
         swapTimer = setTimeout(() => { frame.src = src; }, 160); // o jogo apaga o som antes (ver dinogames-sair)
     };
 
-    const openGame = (game) => {
-        if (currentGame?.id === game.id) {
+    /**
+     * Abre um jogo. query: parâmetros de um link compartilhado (#siga-o-dino?musica=…),
+     * passados ao jogo no endereço do quadro; com eles o jogo recarrega mesmo já aberto.
+     */
+    const openGame = (game, query = "") => {
+        if (currentGame?.id === game.id && !query) {
             focusGame();
             return;
         }
@@ -190,7 +194,7 @@
         renderInfo(game);
 
         frame.title = game.title;
-        setFrameSrc(withVersion(game.path));
+        setFrameSrc(withVersion(query ? `${game.path}?${query}` : game.path));
     };
 
     const openPage = (name) => {
@@ -216,11 +220,15 @@
     };
 
     const route = () => {
-        const id = decodeURIComponent(location.hash.slice(1));
+        // Link compartilhado: #jogo?parâmetros (o jogo recebe os parâmetros; o endereço
+        // fica só #jogo, para recarregar a página não aplicar o link de novo).
+        const [hashId, query = ""] = location.hash.slice(1).split(/\?(.*)/s);
+        const id = decodeURIComponent(hashId);
         const game = games.find((g) => g.id === id);
 
         if (game) {
-            openGame(game);
+            if (query) history.replaceState(history.state, "", `${location.pathname}${location.search}#${hashId}`);
+            openGame(game, query);
             updateActiveLinks(game.id);
         } else {
             const page = PAGES[id] ? id : "home";
