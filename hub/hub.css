@@ -704,6 +704,52 @@ kbd {
     }
 }
 
+/* Botão Início (casinha) no canto direito do topo, fora da tela inicial */
+.btn-inicio {
+    width: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 12px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-decoration: none;
+    color: #0f1117;
+    background: var(--accent);
+    border-color: var(--accent);
+}
+
+[data-theme="light"] .btn-inicio {
+    color: #fff;
+}
+
+.btn-inicio:hover {
+    background: var(--accent);
+    filter: brightness(1.08);
+}
+
+.btn-inicio[hidden] {
+    display: none;
+}
+
+.btn-inicio svg {
+    width: 1.15em;
+    height: 1.15em;
+}
+
+@media (max-width: 520px) {
+    .inicio-label {
+        display: none;
+    }
+
+    .btn-inicio {
+        width: 38px;
+        padding: 0;
+        gap: 0;
+        justify-content: center;
+    }
+}
+
 /* Área abaixo dos cartões: PCF, instalar e contador */
 .home-extras {
     max-width: 900px;
