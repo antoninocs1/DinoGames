@@ -92,7 +92,7 @@
         scoreLevel: $("score-level"), stripTop: $("strip-top"), stripBottom: $("strip-bottom"),
         overlay: $("overlay"), overlayIcon: $("overlay-icon"), overlayTitle: $("overlay-title"), overlayText: $("overlay-text"),
         promo: $("promo"), promoOptions: $("promo-options"),
-        mode: $("mode"), level: $("level"), color: $("color"), clock: $("clock"), theme: $("board-theme"),
+        mode: $("mode"), level: $("level"), color: $("color"), clock: $("clock"), theme: $("board-theme"), pieces: $("piece-style"),
         undo: $("btn-undo"), hint: $("btn-hint"), resign: $("btn-resign"), sound: $("btn-sound"),
         navFirst: $("nav-first"), navPrev: $("nav-prev"), navNext: $("nav-next"), navLast: $("nav-last"),
         moveInput: $("move-input"), gameTime: $("game-time"),
@@ -100,7 +100,7 @@
         btnDraw: $("btn-draw"), btnRematch: $("btn-rematch"),
         share: $("btn-share"), copyLink: $("btn-copy-link"), linkInfo: $("link-info"), pasteLink: $("paste-link"),
     };
-    const prefs = Object.assign({ mode: "cpu", level: "medio", color: "w", clock: "0", theme: "madeira" }, storage.get(KEYS.prefs) || {});
+    const prefs = Object.assign({ mode: "cpu", level: "medio", color: "w", clock: "0", theme: "madeira", pieces: "3d" }, storage.get(KEYS.prefs) || {});
     const scoreTable = storage.get(KEYS.score) || {};
 
     let game = null;        // { start, moves: [lance], states: [posição], keys: [chave], result }
@@ -1636,6 +1636,7 @@
         else if (prefs.mode !== "link") toast("O relógio vale na próxima partida.");
     });
     ui.theme.addEventListener("change", () => { prefs.theme = ui.theme.value; document.body.dataset.board = prefs.theme; savePrefs(); });
+    ui.pieces.addEventListener("change", () => { prefs.pieces = ui.pieces.value; document.body.dataset.pieces = prefs.pieces; savePrefs(); });
 
     // Celular em pé: opções recolhidas em "⚙ Opções" (como no Siga o Dino), com o resumo do que está escolhido.
     const optsBtn = $("btn-opts");
@@ -1681,6 +1682,9 @@
     ui.clock.value = prefs.clock;
     ui.theme.value = prefs.theme;
     document.body.dataset.board = prefs.theme;
+    if (![...ui.pieces.options].some((o) => o.value === prefs.pieces)) prefs.pieces = "3d";
+    ui.pieces.value = prefs.pieces;
+    document.body.dataset.pieces = prefs.pieces;
     document.body.dataset.mode = prefs.mode;
     updateSound();
     if (openLink(location.href)) {

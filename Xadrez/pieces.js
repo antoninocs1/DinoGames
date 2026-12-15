@@ -22,11 +22,35 @@
         q: '<path d="M13.6 30.5h17.8"/>',
         k: '<path d="M14.7 30.4h15.6M22.5 20v7"/>',
     };
+    // Peças 3D (opção "Peças"): degradês compartilhados por todas as peças da página.
+    // Corpo torneado (claro no meio, escuro nas bordas), brilho no alto e sombra embaixo.
+    const DEFS = `<svg class="pc-defs" width="0" height="0" aria-hidden="true" focusable="false"
+        style="position:absolute;width:0;height:0;overflow:hidden"><defs>
+        <linearGradient id="pc3d-w" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#b98d52"/><stop offset=".28" stop-color="#fff7e2"/>
+            <stop offset=".5" stop-color="#f4dfb0"/><stop offset="1" stop-color="#9c7440"/></linearGradient>
+        <linearGradient id="pc3d-b" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#121318"/><stop offset=".28" stop-color="#666e7e"/>
+            <stop offset=".5" stop-color="#3a404c"/><stop offset="1" stop-color="#0a0b0e"/></linearGradient>
+        <radialGradient id="pc3d-shine" cx=".34" cy=".22" r=".62">
+            <stop offset="0" stop-color="#fff" stop-opacity=".8"/><stop offset=".38" stop-color="#fff" stop-opacity=".16"/>
+            <stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+        <linearGradient id="pc3d-shade" x1="0" y1="0" x2="0" y2="1">
+            <stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".38"/></linearGradient>
+    </defs></svg>`;
+    let defsReady = false;
+    const ensureDefs = () => {
+        if (defsReady || !document.body) return;
+        document.body.insertAdjacentHTML("afterbegin", DEFS);
+        defsReady = true;
+    };
     const svgFor = (piece) => {
+        ensureDefs();
         const t = piece.toLowerCase();
         const white = piece !== t;
         return `<svg viewBox="0 0 45 45" class="pc-svg ${white ? "w" : "b"}" aria-hidden="true">
-            <g class="body">${SHAPES[t]}</g><g class="detail">${DETAIL[t]}</g></svg>`;
+            <g class="body">${SHAPES[t]}</g><g class="shade">${SHAPES[t]}</g><g class="shine">${SHAPES[t]}</g>` +
+            `<g class="detail">${DETAIL[t]}</g></svg>`;
     };
     const NAMES = { p: "peão", n: "cavalo", b: "bispo", r: "torre", q: "dama", k: "rei" };
     window.XadrezPieces = { svgFor, NAMES };

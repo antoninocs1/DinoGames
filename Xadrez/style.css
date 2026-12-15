@@ -271,6 +271,17 @@ body[data-mode="desafio"] .color-field, body[data-mode="desafio"] .clock-field, 
 .pc-svg .detail .dot { stroke: none; }
 .pc-svg.w .detail .dot { fill: #2b2520; }
 .pc-svg.b .detail .dot { fill: #e8ebf1; }
+/* Peças 3D (opção "Peças"): mesmo desenho, com degradê torneado, brilho e sombra (ver pieces.js). */
+.pc-svg .shade, .pc-svg .shine { display: none; }
+:where(body[data-pieces="3d"]) .pc-svg { filter: drop-shadow(1px 3px 2px #000a); }
+body[data-pieces="3d"] .pc-svg .shade, body[data-pieces="3d"] .pc-svg .shine { display: inline; }
+body[data-pieces="3d"] .pc-svg .shade > *, body[data-pieces="3d"] .pc-svg .shine > * { stroke: none; }
+body[data-pieces="3d"] .pc-svg.w .body > * { fill: url(#pc3d-w); stroke: #5a4122; }
+body[data-pieces="3d"] .pc-svg.b .body > * { fill: url(#pc3d-b); stroke: #000; }
+body[data-pieces="3d"] .pc-svg .shade > * { fill: url(#pc3d-shade); }
+body[data-pieces="3d"] .pc-svg .shine > * { fill: url(#pc3d-shine); }
+body[data-pieces="3d"] .pc-svg.b .shine { opacity: .6; }
+body[data-pieces="3d"] .pc-svg.w .detail { stroke: #5a4122bb; }
 .piece.arrastando { transition: none; z-index: 20; }
 .piece.arrastando .pc-svg { transform: scale(1.18); filter: drop-shadow(0 12px 10px #0009); }
 .piece.saindo .pc-svg { animation: sumir .35s forwards ease-in; }
@@ -371,7 +382,7 @@ body[data-mode="desafio"] .color-field, body[data-mode="desafio"] .clock-field, 
     .btn { padding: 9px 6px; font-size: 12.5px; }
 }
 @media (min-width: 561px) and (max-width: 860px) {
-    .settings { grid-template-columns: repeat(5, 1fr); }
+    .settings { grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); }
 }
 
 /* Tempo usado (sem relógio), tempo da jogada e tempo de cada lance */

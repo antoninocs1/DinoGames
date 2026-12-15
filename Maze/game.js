@@ -40,7 +40,7 @@ const KEY = (k) => `dinogames-maze-${k}`;
 
 const $ = (id) => document.getElementById(id);
 const canvas = $("game");
-const ctx = canvas.getContext("2d");
+let ctx = canvas.getContext("2d"); // "let": o menu troca por um instante para desenhar a pista do cartão
 const isTouch = window.matchMedia("(pointer: coarse)").matches || "ontouchstart" in window;
 
 // ---------------- cores
@@ -771,20 +771,47 @@ const startMode = (mode) => {
     canvas.focus();
 };
 
-// Fundo do menu: ratinho correndo atrás do queijo (com o gato, se ligado).
+// Menu: o ratinho corre até o queijo (com o gato atrás, se ligado) numa pista dentro do
+// próprio cartão, para não ficar escondido atrás dele no celular nem no computador.
+const scene = $("menu-scene");
+const sceneCtx = scene.getContext("2d");
 const menuScreen = {
     time: 0,
     frame(dt) {
         this.time += dt;
         ctx.fillStyle = "#12141f";
         ctx.fillRect(0, 0, WORLD_W, WORLD_H);
-        const runX = ((this.time * 140) % (WORLD_W + 120)) - 60;
-        const y = WORLD_H - 70;
-        drawCheese(runX + 60, y, 1.2);
-        drawMouse(runX, y, RIGHT, MOUSE_COLORS[0], 1.6);
-        if (settings.hazards) drawCatShape(runX - 90, y, RIGHT, 1.6, this.time);
-        drawMouse(WORLD_W / 2 - 300, 60, RIGHT, MOUSE_COLORS[1], 1.8);
-        drawCheese(WORLD_W / 2 + 300, 60, 1.8);
+        this.drawScene();
+    },
+    drawScene() {
+        const w = scene.clientWidth;
+        const h = scene.clientHeight;
+        if (!w || !h) return;
+        const dpr = view.dpr;
+        const W = Math.round(w * dpr);
+        const H = Math.round(h * dpr);
+        if (scene.width !== W || scene.height !== H) {
+            scene.width = W;
+            scene.height = H;
+        }
+        const main = ctx;
+        ctx = sceneCtx;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, w, h);
+        const k = Math.min(1.6, h / 38);
+        const y = h / 2 + 1;
+        // Trilha de pegadas até o queijo
+        for (let x = 12; x < w - 40 * k; x += 16) circle(x, y + 13 * k * 0.7, 1.2, "rgba(255,255,255,0.12)");
+        const cheeseX = w - 22 * k;
+        const start = -30 * k;
+        const span = cheeseX - 24 * k - start; // até encostar no queijo
+        const t = (this.time * 120) % (span + 90); // chega, fica um pouquinho comendo e recomeça
+        const arrived = t >= span;
+        const runX = start + Math.min(span, t);
+        drawCheese(cheeseX, y, k * 0.95);
+        if (settings.hazards) drawCatShape(runX - 64 * k, y, RIGHT, k, this.time);
+        drawMouse(runX + (arrived ? Math.sin(this.time * 30) * 1.2 : 0), y, RIGHT, MOUSE_COLORS[0], k);
+        ctx = main;
     },
 };
 

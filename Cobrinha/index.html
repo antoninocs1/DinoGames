@@ -6,9 +6,9 @@
     <meta name="theme-color" content="#0f1a16">
     <title>Cobrinha</title>
     <link rel="icon" type="image/svg+xml" href="../assets/dino.svg">
-    <link rel="stylesheet" href="../assets/combobox.css?v=1.157">
-    <link rel="stylesheet" href="style.css?v=1.157">
-    <link rel="stylesheet" href="../assets/opcoes.css?v=1.157">
+    <link rel="stylesheet" href="../assets/combobox.css?v=1.158">
+    <link rel="stylesheet" href="style.css?v=1.158">
+    <link rel="stylesheet" href="../assets/opcoes.css?v=1.158">
 </head>
 <body>
     <main class="app">
@@ -91,11 +91,13 @@
                         </div>
                     </div>
                 </div>
-                <div class="dpad" id="dpad" hidden>
-                    <button type="button" data-dir="0" class="up" aria-label="Cima">▲</button>
-                    <button type="button" data-dir="3" class="left" aria-label="Esquerda">◀</button>
-                    <button type="button" data-dir="1" class="right" aria-label="Direita">▶</button>
-                    <button type="button" data-dir="2" class="down" aria-label="Baixo">▼</button>
+                <!-- Setas na tela (celular), como no Tetris; o deslizar do dedo continua valendo -->
+                <div class="dpad" id="dpad" hidden aria-label="Setas">
+                    <button type="button" data-dir="3" aria-label="Esquerda"><svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                    <button type="button" data-dir="0" aria-label="Cima"><svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M5 11l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                    <button type="button" data-dir="2" aria-label="Baixo"><svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M5 13l7 7 7-7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                    <button type="button" data-dir="1" aria-label="Direita"><svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                    <button type="button" class="pad-pause" id="pad-pause" aria-label="Pausar">❚❚</button>
                 </div>
             </div>
 
@@ -124,8 +126,8 @@
                     <label class="field">
                         <span>Controle</span>
                         <select id="opt-touch" aria-label="Controle no celular">
-                            <option value="swipe">Deslizar o dedo</option>
-                            <option value="pad">Botões na tela</option>
+                            <option value="both">Deslizar o dedo e setas</option>
+                            <option value="swipe">Só deslizar o dedo</option>
                         </select>
                     </label>
                     <label class="field">
@@ -157,9 +159,9 @@
         </section>
     </main>
 
-    <script src="../assets/combobox.js?v=1.157"></script>
+    <script src="../assets/combobox.js?v=1.158"></script>
 
-    <script src="../assets/opcoes.js?v=1.157"></script>
-    <script src="game.js?v=1.157"></script>
+    <script src="../assets/opcoes.js?v=1.158"></script>
+    <script src="game.js?v=1.158"></script>
 </body>
 </html>

@@ -58,7 +58,9 @@ const STONE = 7;
 const GHOST = 8;
 SHAPES.push([[1]], [[1]]);
 const GHOST_ALPHA = 0.45;
-const SPECIAL_MIN_HEIGHT = 5; // só surgem com a pilha chegando à 5ª linha
+// Só surgem com pelo menos 3 linhas e 6 colunas com algum quadrado preenchido.
+const SPECIAL_MIN_ROWS = 3;
+const SPECIAL_MIN_COLS = 6;
 const SPECIAL_PIECE_CHANCE = 0.07; // chance de cada peça especial
 const GHOST_BEEP_INTERVAL = 600; // ms
 const SPECIALS_KEY = "dinogames-tetris-specials";
@@ -267,20 +269,36 @@ const input = {
     softDropWait: 0, // tempo que ainda falta segurar ↓ para acelerar (teclado)
 };
 
-// Altura da pilha (em linhas ocupadas a partir do fundo).
-const stackHeight = () => {
-    const top = state.grid.findIndex((row) => row.some((cell) => cell !== BLOCK_EMPTY));
-    return top < 0 ? 0 : GRID_ROWS - top;
+// A pedra e a peça transparente só fazem sentido com a matriz já ocupada:
+// pelo menos 3 linhas e 6 colunas com algum quadrado preenchido.
+const specialsAllowed = () => {
+    const filled = (cell) => cell !== BLOCK_EMPTY;
+    const rows = state.grid.filter((row) => row.some(filled)).length;
+    if (rows < SPECIAL_MIN_ROWS) return false;
+    let cols = 0;
+    for (let x = 0; x < GRID_COLS; x++) if (state.grid.some((row) => filled(row[x]))) cols++;
+    return cols >= SPECIAL_MIN_COLS;
+};
+
+const normalShapeId = () => {
+    if (state.bag.length === 0) state.bag = makeBag();
+    return state.bag.pop();
 };
 
 const nextShapeId = () => {
-    if (state.specials && stackHeight() >= SPECIAL_MIN_HEIGHT) {
+    if (state.specials && specialsAllowed()) {
         const roll = Math.random();
         if (roll < SPECIAL_PIECE_CHANCE) return STONE;
         if (roll < SPECIAL_PIECE_CHANCE * 2) return GHOST;
     }
-    if (state.bag.length === 0) state.bag = makeBag();
-    return state.bag.pop();
+    return normalShapeId();
+};
+
+// Próxima peça da fila. Se a matriz esvaziou (linhas completadas) depois do sorteio,
+// as especiais da fila viram peças normais.
+const takeFromQueue = () => {
+    if (!specialsAllowed()) state.queue = state.queue.map((id) => (isSpecial(id) ? normalShapeId() : id));
+    return state.queue.shift();
 };
 
 const isSpecial = (id) => id === STONE || id === GHOST;
@@ -376,7 +394,7 @@ const spawn = (id) => {
 
 const spawnNext = () => {
     state.canHold = true;
-    spawn(state.queue.shift());
+    spawn(takeFromQueue());
 };
 
 const addScore = (points) => {
@@ -512,7 +530,7 @@ const hold = () => {
 
     if (state.holdId === null) {
         state.holdId = currentId;
-        spawn(state.queue.shift());
+        spawn(takeFromQueue());
     } else {
         const heldId = state.holdId;
         state.holdId = currentId;

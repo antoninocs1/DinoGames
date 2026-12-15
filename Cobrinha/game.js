@@ -894,7 +894,12 @@
         ui.pause.disabled = !(S.phase === "running" || S.phase === "paused");
         ui.pause.textContent = S.phase === "paused" ? "▶ Continuar" : "⏸ Pausar";
         ui.sound.textContent = Sound.on ? "🔊" : "🔇";
-        ui.dpad.hidden = !(isTouch && ui.touch.value === "pad");
+        ui.dpad.hidden = !(isTouch && ui.touch.value !== "swipe");
+        const padPause = $("pad-pause");
+        padPause.disabled = !(S.phase === "running" || S.phase === "paused");
+        padPause.classList.toggle("is-play", S.phase === "paused");
+        padPause.textContent = S.phase === "paused" ? "▶" : "❚❚";
+        padPause.setAttribute("aria-label", S.phase === "paused" ? "Continuar" : "Pausar");
     };
 
     const idleText = () => {
@@ -1029,7 +1034,8 @@
     window.addEventListener("pointercancel", endSwipe);
     ui.frame.addEventListener("touchmove", (e) => { if (S.phase === "running") e.preventDefault(); }, { passive: false });
 
-    ui.dpad.querySelectorAll("button").forEach((b) => {
+    $("pad-pause").addEventListener("click", () => setPaused(S.phase === "running"));
+    ui.dpad.querySelectorAll("button[data-dir]").forEach((b) => {
         b.addEventListener("pointerdown", (e) => {
             e.preventDefault();
             if (S.phase === "running") pushDir(S.players[0], Number(b.dataset.dir));
@@ -1053,6 +1059,7 @@
         const sel = ui[name];
         const saved = store.get(k);
         if (saved !== null && [...sel.options].some((o) => o.value === saved && !o.disabled)) sel.value = saved;
+        else if (name === "touch" && saved === "pad") sel.value = "both"; // antes: "Botões na tela"
         sel.addEventListener("change", () => {
             store.set(k, sel.value);
             if (name === "touch" || name === "vibrate") { updateButtons(); return; }
