@@ -90,50 +90,51 @@ canvas {
     font-weight: 600;
 }
 
-.modes {
+/* Modo em combobox: os campos extras aparecem conforme o modo escolhido. */
+.setup {
     display: flex;
-    flex-direction: column;
+    flex-wrap: wrap;
     gap: 8px;
 }
 
-.mode-row {
-    display: flex;
-    gap: 8px;
-    align-items: stretch;
+.setup .field {
+    flex: 1 1 140px;
 }
 
-.mode-row .mode {
-    flex: 1;
+.setup .field-mode {
+    flex: 3 1 240px;
 }
 
-.mode {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 10px;
-    padding: 12px 14px;
+.menu:not([data-mode="cpu"]) .cpu-only,
+.menu:not([data-mode="join"]) .join-only {
+    display: none;
+}
+
+.field select {
+    width: 100%;
+}
+
+.play {
+    display: block;
+    width: 100%;
+    margin-top: 10px;
+    padding: 13px 14px;
     border-radius: 10px;
-    border: 1px solid var(--border);
-    background: rgba(255, 255, 255, 0.04);
-    color: var(--text);
+    border: 1px solid var(--accent);
+    background: #2f5fb3;
+    color: #fff;
     font: inherit;
-    font-size: 1rem;
-    font-weight: 600;
-    text-align: left;
+    font-size: 1.08rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
     cursor: pointer;
 }
 
-.mode small {
-    color: var(--dim);
-    font-weight: 400;
-    font-size: 0.8rem;
-}
-
-.mode:hover,
-.mode:focus-visible {
+.play:hover,
+.play:focus-visible {
     outline: none;
-    background: #33528c;
-    border-color: var(--accent);
+    background: #3d73d1;
+    box-shadow: 0 0 0 3px rgba(82, 148, 250, 0.35);
 }
 
 .field {
@@ -182,7 +183,7 @@ canvas {
 
 .options .field {
     flex: 1;
-    min-width: 150px;
+    min-width: 110px;
 }
 
 .icon-btn {
@@ -201,6 +202,13 @@ canvas {
     color: var(--gold);
     font-size: 0.88rem;
     line-height: 1.4;
+}
+
+.help.small {
+    min-height: 0;
+    margin-top: 10px;
+    color: var(--dim);
+    font-size: 0.78rem;
 }
 
 .keys {

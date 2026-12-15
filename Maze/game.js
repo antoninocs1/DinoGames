@@ -677,6 +677,8 @@ const ui = {
     hazards: $("hazards"),
     theme: $("theme"),
     code: $("room-code"),
+    mode: $("mode"),
+    play: $("btn-play"),
     touch: $("touch"),
 };
 
@@ -709,14 +711,27 @@ ui.code.addEventListener("input", () => {
     ui.code.value = ui.code.value.toUpperCase().replace(/[^A-Z0-9]/g, "");
 });
 
-const modeButtons = [...document.querySelectorAll(".mode")];
-const defaultHelp = ui.help.textContent;
-modeButtons.forEach((btn) => {
-    const show = () => (ui.help.textContent = btn.dataset.help || defaultHelp);
-    btn.addEventListener("mouseenter", show);
-    btn.addEventListener("focus", show);
-    btn.addEventListener("click", () => startMode(btn.dataset.mode));
+// Modo em combobox (como no Poker e no Xadrez): Dificuldade só contra o computador, Código só em "Online: entrar".
+const MODES = [...ui.mode.options].map((o) => o.value);
+const savedMode = storage.get(KEY("mode"));
+if (MODES.includes(savedMode)) ui.mode.value = savedMode;
+const renderMode = () => {
+    const mode = ui.mode.value;
+    ui.menu.dataset.mode = mode;
+    ui.help.textContent = ui.mode.selectedOptions[0]?.dataset.help || "";
+    ui.play.textContent = mode === "host" ? "▶ Criar partida" : mode === "join" ? "▶ Entrar" : "▶ Jogar";
+};
+renderMode();
+const changeMode = () => {
+    storage.set(KEY("mode"), ui.mode.value);
+    renderMode();
+    sfx.play("menu_move");
+};
+ui.mode.addEventListener("change", () => {
+    changeMode();
+    if (ui.mode.value === "join" && !ui.code.value.trim()) ui.code.focus({ preventScroll: true });
 });
+ui.play.addEventListener("click", () => startMode(ui.mode.value));
 ui.code.addEventListener("keydown", (e) => {
     if (e.key === "Enter") startMode("join");
 });
@@ -733,13 +748,13 @@ const showMenu = () => {
     ui.menu.hidden = false;
     ui.touch.classList.remove("show");
     setLayout(C.COLS, C.ROWS);
-    modeButtons[0].focus({ preventScroll: true });
+    ui.play.focus({ preventScroll: true });
 };
 
 const startMode = (mode) => {
     if (mode === "join" && !ui.code.value.trim()) {
         sfx.play("error");
-        ui.help.textContent = "Digite o código da partida (4 letras) e escolha Online: entrar.";
+        ui.help.textContent = "Digite o código da partida (4 letras) que o seu amigo criou.";
         ui.code.focus();
         return;
     }
@@ -1049,12 +1064,14 @@ window.addEventListener("keydown", (e) => {
         else if (e.code === "KeyT") {
             setTheme(settings.theme + 1 >= THEMES.length ? THEME_AUTO : settings.theme + 1);
             sfx.play("menu_move");
-        } else if (e.code === "ArrowDown" || e.code === "ArrowUp") { // navega entre os modos
+        } else if (e.code === "ArrowDown" || e.code === "ArrowUp") { // troca o modo
             e.preventDefault();
-            const i = modeButtons.indexOf(document.activeElement);
-            const next = (i + (e.code === "ArrowDown" ? 1 : -1) + modeButtons.length) % modeButtons.length;
-            modeButtons[i < 0 ? 0 : next].focus();
-            sfx.play("menu_move");
+            const next = (ui.mode.selectedIndex + (e.code === "ArrowDown" ? 1 : -1) + MODES.length) % MODES.length;
+            ui.mode.selectedIndex = next;
+            changeMode();
+        } else if ((e.code === "Enter" || e.code === "NumpadEnter") && !(e.target instanceof HTMLButtonElement)) {
+            e.preventDefault();
+            startMode(ui.mode.value);
         }
         return;
     }
