@@ -6,11 +6,11 @@
     <meta name="theme-color" content="#04121f">
     <title>Batalha Naval</title>
     <link rel="icon" type="image/svg+xml" href="../assets/dino.svg">
-    <link rel="stylesheet" href="../assets/combobox.css?v=1.160">
-    <link rel="stylesheet" href="style.css?v=1.160">
-    <link rel="stylesheet" href="../assets/opcoes.css?v=1.160">
+    <link rel="stylesheet" href="../assets/combobox.css?v=1.161">
+    <link rel="stylesheet" href="style.css?v=1.161">
+    <link rel="stylesheet" href="../assets/opcoes.css?v=1.161">
 </head>
-<body>
+<body data-format="3d">
     <div class="ocean" aria-hidden="true"></div>
 
     <main class="game" id="game">
@@ -32,6 +32,13 @@
                         <select id="ship-style" aria-label="Aparência dos navios">
                             <option value="sprites" selected>Desenho</option>
                             <option value="blocks">Blocos</option>
+                        </select>
+                    </label>
+                    <label class="select">
+                        <span>Formato</span>
+                        <select id="format" aria-label="Formato dos navios e dos tiros">
+                            <option value="3d" selected>3D</option>
+                            <option value="flat">Plano</option>
                         </select>
                     </label>
                     <label class="select">
@@ -111,8 +118,8 @@
         </div>
     </div>
 
-    <script src="../assets/combobox.js?v=1.160"></script>
-    <script src="game.js?v=1.160"></script>
-    <script src="../assets/opcoes.js?v=1.160"></script>
+    <script src="../assets/combobox.js?v=1.161"></script>
+    <script src="game.js?v=1.161"></script>
+    <script src="../assets/opcoes.js?v=1.161"></script>
 </body>
 </html>

@@ -22,6 +22,7 @@ const DIFF_KEY = "dinogames-naval-difficulty";
 const STYLE_KEY = "dinogames-naval-ships";
 const SCENE_KEY = "dinogames-naval-scene";
 const THEME_KEY = "dinogames-naval-theme";
+const FORMAT_KEY = "dinogames-naval-format";
 
 const $ = (id) => document.getElementById(id);
 const storage = {
@@ -133,69 +134,101 @@ const hullPath = (w, top = 20, bottom = 80, r = 12) =>
     `Q${w - 14} ${bottom - 3} ${w * 0.74} ${bottom} L${10 + r} ${bottom} Q10 ${bottom} 10 ${bottom - r} Z`;
 
 // Torre de canhão (círculo + dois canos apontando para dir = 1 proa / -1 popa).
-const turret = (x, dir = 1, r = 11) => `
+const turret = (x, dir = 1, r = 11) => `<g class="lift">
     <rect x="${dir > 0 ? x : x - r - 20}" y="44" width="${r + 20}" height="4" rx="2" fill="${C.line}"/>
     <rect x="${dir > 0 ? x : x - r - 20}" y="52" width="${r + 20}" height="4" rx="2" fill="${C.line}"/>
     <circle cx="${x}" cy="50" r="${r}" fill="${C.dark}" stroke="${C.line}" stroke-width="2"/>
-    <circle cx="${x}" cy="50" r="${r * 0.4}" fill="${C.deck}"/>`;
+    <circle cx="${x}" cy="50" r="${r * 0.4}" fill="${C.deck}"/></g>`;
 
 const plane = (x, y) =>
     `<path d="M${x} ${y} l14 0 l0 -9 l4 0 l0 9 l6 0 l3 -4 l3 0 l-1 6 l1 6 l-3 0 l-3 -4 l-6 0 l0 9 l-4 0 l0 -9 l-14 0 Z"
         transform="translate(0 0)" fill="${C.light}" opacity="0.9"/>`;
 
+// Contorno do casco de cada navio (usado no desenho e no sombreado 3D).
+const HULL = {
+    carrier: "M10 26 L360 26 L392 12 L468 12 L494 50 L468 88 L10 88 Z",
+    battleship: hullPath(400, 18, 82, 14),
+    cruiser: hullPath(300, 22, 78, 12),
+    submarine: "M28 50 Q58 31 112 30 L250 30 Q292 32 295 50 Q292 68 250 70 L112 70 Q58 69 28 50 Z",
+    destroyer: hullPath(200, 26, 74, 10),
+};
+
 const SHIP_ART = {
     carrier: () => `
-        <path d="M10 26 L360 26 L392 12 L468 12 L494 50 L468 88 L10 88 Z" fill="${C.hull}" stroke="${C.line}" stroke-width="3"/>
+        <path d="${HULL.carrier}" fill="${C.hull}" stroke="${C.line}" stroke-width="3"/>
         <path d="M22 34 L470 34 L470 76 L22 76 Z" fill="${C.dark}"/>
         <line x1="34" y1="62" x2="460" y2="62" stroke="#fff" stroke-width="2.5" stroke-dasharray="16 12" opacity="0.85"/>
         <line x1="40" y1="48" x2="250" y2="70" stroke="#ffe08a" stroke-width="2" opacity="0.6"/>
         ${plane(70, 46)}${plane(118, 46)}${plane(166, 46)}${plane(380, 54)}
-        <rect x="300" y="72" width="70" height="18" rx="3" fill="${C.deck}" stroke="${C.line}" stroke-width="2"/>
+        <g class="lift"><rect x="300" y="72" width="70" height="18" rx="3" fill="${C.deck}" stroke="${C.line}" stroke-width="2"/>
         <rect x="318" y="76" width="22" height="10" rx="2" fill="${C.dark}"/>
-        <circle cx="352" cy="81" r="4" fill="${C.light}"/>`,
+        <circle cx="352" cy="81" r="4" fill="${C.light}"/></g>`,
 
     battleship: () => `
-        <path d="${hullPath(400, 18, 82, 14)}" fill="${C.hull}" stroke="${C.line}" stroke-width="3"/>
+        <path d="${HULL.battleship}" fill="${C.hull}" stroke="${C.line}" stroke-width="3"/>
         <path d="${hullPath(380, 28, 72, 10)}" fill="${C.deck}" transform="translate(8 0)"/>
         ${turret(70, -1, 13)}${turret(300, 1, 13)}${turret(250, 1, 11)}
-        <rect x="130" y="34" width="90" height="32" rx="5" fill="${C.light}" stroke="${C.line}" stroke-width="2"/>
+        <g class="lift"><rect x="130" y="34" width="90" height="32" rx="5" fill="${C.light}" stroke="${C.line}" stroke-width="2"/>
         <rect x="150" y="40" width="40" height="20" rx="3" fill="${C.dark}"/>
-        <ellipse cx="205" cy="50" rx="9" ry="7" fill="${C.line}"/>
+        <ellipse cx="205" cy="50" rx="9" ry="7" fill="${C.line}"/></g>
         <line x1="16" y1="50" x2="40" y2="50" stroke="${C.line}" stroke-width="2"/>`,
 
     cruiser: () => `
-        <path d="${hullPath(300, 22, 78, 12)}" fill="${C.hull}" stroke="${C.line}" stroke-width="3"/>
+        <path d="${HULL.cruiser}" fill="${C.hull}" stroke="${C.line}" stroke-width="3"/>
         <path d="${hullPath(284, 31, 69, 8)}" fill="${C.deck}" transform="translate(6 0)"/>
         ${turret(56, -1, 11)}${turret(222, 1, 11)}
-        <rect x="100" y="36" width="72" height="28" rx="4" fill="${C.light}" stroke="${C.line}" stroke-width="2"/>
+        <g class="lift"><rect x="100" y="36" width="72" height="28" rx="4" fill="${C.light}" stroke="${C.line}" stroke-width="2"/>
         <rect x="114" y="42" width="28" height="16" rx="3" fill="${C.dark}"/>
-        <circle cx="158" cy="50" r="6" fill="${C.line}"/>`,
+        <circle cx="158" cy="50" r="6" fill="${C.line}"/></g>`,
 
     submarine: () => `
         <path d="M46 40 L56 22 L66 22 L70 40 Z M46 60 L56 78 L66 78 L70 60 Z" fill="#2a3f4b" stroke="#17262f" stroke-width="2" stroke-linejoin="round"/>
         <line x1="14" y1="50" x2="34" y2="50" stroke="#17262f" stroke-width="3"/>
         <rect x="12" y="40" width="6" height="20" rx="3" fill="#2a3f4b" stroke="#17262f" stroke-width="2"/>
-        <path d="M28 50 Q58 31 112 30 L250 30 Q292 32 295 50 Q292 68 250 70 L112 70 Q58 69 28 50 Z"
+        <path d="${HULL.submarine}"
             fill="#3f5a69" stroke="#17262f" stroke-width="3"/>
         <path d="M64 44 Q100 37 140 37 L250 37 Q280 38 286 46" fill="none" stroke="#6b8d9e" stroke-width="3" stroke-linecap="round" opacity="0.7"/>
         <path d="M70 50 L268 50" stroke="#2c4250" stroke-width="1.5" stroke-dasharray="10 8" opacity="0.8"/>
         <path d="M178 40 L183 31 L193 31 L195 40 Z M178 60 L183 69 L193 69 L195 60 Z" fill="#2a3f4b" stroke="#17262f" stroke-width="2" stroke-linejoin="round"/>
-        <path d="M150 50 Q152 40 172 40 L198 41 Q210 44 210 50 Q210 56 198 59 L172 60 Q152 60 150 50 Z" fill="#253844" stroke="#17262f" stroke-width="2"/>
+        <g class="lift"><path d="M150 50 Q152 40 172 40 L198 41 Q210 44 210 50 Q210 56 198 59 L172 60 Q152 60 150 50 Z" fill="#253844" stroke="#17262f" stroke-width="2"/>
         <circle cx="170" cy="50" r="3" fill="#8fa9b6"/>
         <circle cx="180" cy="50" r="3" fill="#8fa9b6"/>
-        <circle cx="192" cy="50" r="2.5" fill="#9fd8ff"/>`,
+        <circle cx="192" cy="50" r="2.5" fill="#9fd8ff"/></g>`,
 
     destroyer: () => `
-        <path d="${hullPath(200, 26, 74, 10)}" fill="${C.hull}" stroke="${C.line}" stroke-width="3"/>
+        <path d="${HULL.destroyer}" fill="${C.hull}" stroke="${C.line}" stroke-width="3"/>
         <path d="${hullPath(186, 34, 66, 7)}" fill="${C.deck}" transform="translate(5 0)"/>
         ${turret(150, 1, 9)}
-        <rect x="56" y="38" width="50" height="24" rx="4" fill="${C.light}" stroke="${C.line}" stroke-width="2"/>
-        <rect x="66" y="43" width="20" height="14" rx="2" fill="${C.dark}"/>
+        <g class="lift"><rect x="56" y="38" width="50" height="24" rx="4" fill="${C.light}" stroke="${C.line}" stroke-width="2"/>
+        <rect x="66" y="43" width="20" height="14" rx="2" fill="${C.dark}"/></g>
         <circle cx="34" cy="50" r="5" fill="${C.dark}"/>`,
 };
 
-const shipSvg = (spec, cls = "") =>
-    `<svg class="${cls}" viewBox="0 0 ${spec.size * 100} 100" aria-hidden="true" focusable="false">${SHIP_ART[spec.type]()}</svg>`;
+// Formato 3D (opção "Formato"): degradês e sombra compartilhados por todos os navios da página.
+// Casco arredondado (claro em cima, escuro embaixo), brilho e sombra das torres e pontes no convés.
+const DEFS_3D = `<svg class="nv3d-defs" width="0" height="0" aria-hidden="true" focusable="false"
+    style="position:absolute;width:0;height:0;overflow:hidden"><defs>
+    <linearGradient id="nv3d-round" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".22" stop-color="#fff" stop-opacity=".14"/>
+        <stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset=".62" stop-color="#000" stop-opacity="0"/>
+        <stop offset="1" stop-color="#000" stop-opacity=".5"/></linearGradient>
+    <radialGradient id="nv3d-shine" cx=".3" cy=".25" r=".5">
+        <stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+    <filter id="nv3d-lift" x="-20%" y="-20%" width="140%" height="160%">
+        <feDropShadow dx="1.5" dy="4" stdDeviation="2" flood-color="#000" flood-opacity=".55"/></filter>
+</defs></svg>`;
+let defs3dReady = false;
+const ensureDefs3d = () => {
+    if (defs3dReady || !document.body) return;
+    document.body.insertAdjacentHTML("afterbegin", DEFS_3D);
+    defs3dReady = true;
+};
+
+const shipSvg = (spec, cls = "") => {
+    ensureDefs3d();
+    return `<svg class="${cls}" viewBox="0 0 ${spec.size * 100} 100" aria-hidden="true" focusable="false">${SHIP_ART[spec.type]()}` +
+        `<g class="v3d"><path d="${HULL[spec.type]}" fill="url(#nv3d-round)"/><path d="${HULL[spec.type]}" fill="url(#nv3d-shine)"/></g></svg>`;
+};
 
 // =====================================================================
 // Modelo do tabuleiro
@@ -981,6 +1014,16 @@ themeSelect.addEventListener("change", () => {
     applyTheme();
 });
 applyTheme();
+
+// Formato: 3D (padrão) ou plano — vale para os navios (desenho e blocos) e para os tiros.
+const formatSelect = $("format");
+const applyFormat = () => { document.body.dataset.format = formatSelect.value; };
+restoreSelect(formatSelect, FORMAT_KEY);
+formatSelect.addEventListener("change", () => {
+    storage.set(FORMAT_KEY, formatSelect.value);
+    applyFormat();
+});
+applyFormat();
 
 const updateSoundButton = () => {
     $("btn-sound").textContent = audio.enabled ? "🔊" : "🔇";
