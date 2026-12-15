@@ -6,8 +6,9 @@
     <meta name="theme-color" content="#04121f">
     <title>Batalha Naval</title>
     <link rel="icon" type="image/svg+xml" href="../assets/dino.svg">
-    <link rel="stylesheet" href="../assets/combobox.css?v=1.159">
-    <link rel="stylesheet" href="style.css?v=1.159">
+    <link rel="stylesheet" href="../assets/combobox.css?v=1.160">
+    <link rel="stylesheet" href="style.css?v=1.160">
+    <link rel="stylesheet" href="../assets/opcoes.css?v=1.160">
 </head>
 <body>
     <div class="ocean" aria-hidden="true"></div>
@@ -17,37 +18,39 @@
             <h1 class="title">Batalha <span>Naval</span></h1>
             <p class="status" id="status" aria-live="polite">Posicione sua frota.</p>
             <div class="bar-actions">
-                <label class="select">
-                    <span>IA</span>
-                    <select id="difficulty" aria-label="Dificuldade">
-                        <option value="easy">Fácil</option>
-                        <option value="normal" selected>Normal</option>
-                        <option value="hard">Difícil</option>
-                    </select>
-                </label>
-                <label class="select">
-                    <span>Navios</span>
-                    <select id="ship-style" aria-label="Aparência dos navios">
-                        <option value="sprites" selected>Desenho</option>
-                        <option value="blocks">Blocos</option>
-                    </select>
-                </label>
-                <label class="select">
-                    <span>Cenário</span>
-                    <select id="scene" aria-label="Cenário da batalha">
-                        <option value="all" selected>Nuvens + ondas</option>
-                        <option value="clouds">Nuvens</option>
-                        <option value="waves">Ondas</option>
-                        <option value="radar">Só radar</option>
-                    </select>
-                </label>
-                <label class="select">
-                    <span>Tema</span>
-                    <select id="theme" aria-label="Tema do mar">
-                        <option value="dark" selected>Noturno</option>
-                        <option value="sky">Céu azul</option>
-                    </select>
-                </label>
+                <div class="settings">
+                    <label class="select">
+                        <span>IA</span>
+                        <select id="difficulty" aria-label="Dificuldade">
+                            <option value="easy">Fácil</option>
+                            <option value="normal" selected>Normal</option>
+                            <option value="hard">Difícil</option>
+                        </select>
+                    </label>
+                    <label class="select">
+                        <span>Navios</span>
+                        <select id="ship-style" aria-label="Aparência dos navios">
+                            <option value="sprites" selected>Desenho</option>
+                            <option value="blocks">Blocos</option>
+                        </select>
+                    </label>
+                    <label class="select">
+                        <span>Cenário</span>
+                        <select id="scene" aria-label="Cenário da batalha">
+                            <option value="all" selected>Nuvens + ondas</option>
+                            <option value="clouds">Nuvens</option>
+                            <option value="waves">Ondas</option>
+                            <option value="radar">Só radar</option>
+                        </select>
+                    </label>
+                    <label class="select">
+                        <span>Tema</span>
+                        <select id="theme" aria-label="Tema do mar">
+                            <option value="dark" selected>Noturno</option>
+                            <option value="sky">Céu azul</option>
+                        </select>
+                    </label>
+                </div>
                 <button class="btn icon" id="btn-sound" type="button" title="Som (M)" aria-label="Ligar/desligar som">🔊</button>
                 <button class="btn" id="btn-new" type="button" title="Novo jogo (N)">Novo jogo</button>
             </div>
@@ -108,7 +111,8 @@
         </div>
     </div>
 
-    <script src="../assets/combobox.js?v=1.159"></script>
-    <script src="game.js?v=1.159"></script>
+    <script src="../assets/combobox.js?v=1.160"></script>
+    <script src="game.js?v=1.160"></script>
+    <script src="../assets/opcoes.js?v=1.160"></script>
 </body>
 </html>

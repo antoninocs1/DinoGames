@@ -10,6 +10,7 @@
     --border: rgba(110, 200, 255, 0.22);
     --text: #e6f4ff;
     --dim: #8fb3cc;
+    --muted: var(--dim);
     --accent: #36d1ff;
     --hit: #ff5a3c;
     --miss: #9fd8ff;
@@ -115,6 +116,13 @@ body {
 }
 
 .bar-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+}
+
+.settings {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
@@ -912,6 +920,34 @@ body.theme-sky {
     .status {
         order: 3;
         flex-basis: 100%;
+    }
+}
+
+/* Celular em pé: opções recolhidas em "⚙ Opções" (assets/opcoes.js) */
+@media (max-width: 560px) {
+    .bar-actions {
+        width: 100%;
+    }
+
+    .settings {
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .settings .select {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 2px;
+        min-width: 0;
+    }
+
+    .settings select {
+        width: 100%;
+    }
+
+    #btn-new {
+        flex: 1;
     }
 }
 
