@@ -81,7 +81,15 @@
             const icone = o.dataset.icon && window.DINO_SELECT_ICONS?.[o.dataset.icon];
             if (icone) opt.insertAdjacentHTML("beforeend", `<span class="dg-combo-icone" aria-hidden="true">${icone}</span>`);
             const texto = document.createElement("span");
-            texto.textContent = o.textContent;
+            // "Automático (muda a cada rodada)": o parêntese em letra menor.
+            const m = /^(.*?\S)\s*(\([^()]*\))\s*$/.exec(o.textContent.trim());
+            if (m) {
+                texto.textContent = `${m[1]} `;
+                const par = document.createElement("span");
+                par.className = "dg-combo-par";
+                par.textContent = m[2];
+                texto.appendChild(par);
+            } else texto.textContent = o.textContent;
             opt.appendChild(texto);
             if (o.selected) opt.insertAdjacentHTML("beforeend", CHECK_SVG);
             opt.onclick = () => escolher(select, o.value);
@@ -149,4 +157,134 @@
         if (aberta && !aberta.lista.contains(e.target)) fechar();
     }, true);
     window.addEventListener("resize", () => fechar());
+})();
+
+/* ========================================================
+   Texto entre parênteses menor no combobox fechado
+   Ex.: "Automático (muda a cada rodada)" mostra "Automático"
+   na fonte do campo e "(muda a cada rodada)" menor, para não
+   ficar cortado. O <select> nativo não aceita dois tamanhos de
+   fonte, então um rótulo por cima mostra o texto e o próprio
+   <select> fica com a letra transparente (a lista não muda).
+   ======================================================== */
+(() => {
+    const PARENTESE = /^(.*?\S)\s*(\([^()]*\))\s*$/;
+    const ESPACO_SETA = 20; // seta do <select> do sistema
+    const RECUO_SISTEMA = 4; // o <select> do sistema recua o texto um pouco
+    const preparados = new Set();
+    let pendente = false;
+
+    const partes = (texto) => {
+        const m = PARENTESE.exec(texto.trim());
+        return m ? [m[1], m[2]] : null;
+    };
+
+    const desenhar = (select) => {
+        const caixa = select._dgParenteses;
+        if (!caixa) return;
+        const p = select.selectedIndex >= 0 ? partes(select.options[select.selectedIndex].textContent) : null;
+        select.classList.toggle("dg-par-on", !!p);
+        if (!p) { caixa.hidden = true; return; }
+        caixa.hidden = false;
+        caixa.firstChild.textContent = `${p[0]} `;
+        caixa.lastChild.textContent = p[1];
+        const cs = getComputedStyle(select);
+        const pai = caixa.parentElement.getBoundingClientRect();
+        const r = select.getBoundingClientRect();
+        const bl = parseFloat(cs.borderLeftWidth) || 0;
+        const br = parseFloat(cs.borderRightWidth) || 0;
+        const pl = parseFloat(cs.paddingLeft) || 0;
+        const pr = parseFloat(cs.paddingRight) || 0;
+        const sistema = cs.appearance !== "none";
+        const seta = sistema ? Math.max(pr, ESPACO_SETA) : pr;
+        const recuo = sistema ? RECUO_SISTEMA : 0;
+        const largura = Math.max(0, r.width - bl - br - pl - recuo - seta);
+        caixa.style.left = `${r.left - pai.left + bl + pl + recuo}px`;
+        caixa.style.width = `${largura}px`;
+        caixa.style.font = cs.font;
+        // Cabe numa linha? Se não, o parêntese vai para a 2ª linha e o campo cresce o necessário.
+        caixa.classList.remove("dg-par-2l");
+        caixa.firstChild.style.fontSize = "";
+        caixa.style.height = "";
+        select.style.minHeight = "";
+        const r1 = select.getBoundingClientRect();
+        const precisa = caixa.firstChild.scrollWidth + caixa.lastChild.scrollWidth;
+        if (precisa > largura + 1) {
+            caixa.classList.add("dg-par-2l");
+            const principal = caixa.firstChild;
+            principal.style.maxWidth = "none";
+            const larguraTexto = principal.getBoundingClientRect().width;
+            principal.style.maxWidth = "";
+            if (larguraTexto > largura) principal.style.fontSize = `${Math.max(0.8, (largura / larguraTexto) * 0.97).toFixed(3)}em`;
+            const alto = caixa.scrollHeight + 4;
+            if (alto > r1.height) select.style.minHeight = `${Math.ceil(alto)}px`;
+        }
+        const r2 = select.getBoundingClientRect();
+        caixa.style.top = `${r2.top - pai.top}px`;
+        caixa.style.height = `${r2.height}px`;
+        caixa.style.letterSpacing = cs.letterSpacing;
+        caixa.style.color = select.style.getPropertyValue("--dg-par-cor") || cs.color;
+        caixa.style.opacity = select.disabled ? "0.5" : "";
+    };
+
+    const desenharTodos = () => {
+        pendente = false;
+        preparados.forEach((s) => (s.isConnected ? desenhar(s) : preparados.delete(s)));
+        procurar();
+    };
+    const agendar = () => {
+        if (pendente) return;
+        pendente = true;
+        requestAnimationFrame(desenharTodos);
+    };
+
+    const preparar = (select) => {
+        if (select._dgParenteses || select.multiple || select.size > 1) return;
+        if (![...select.options].some((o) => partes(o.textContent))) return;
+        // Usa o envoltório que já existe (ícones do Siga o Dino) ou cria um.
+        let caixaPai = select.parentElement;
+        if (!caixaPai.classList.contains("sel-wrap")) {
+            caixaPai = document.createElement("span");
+            caixaPai.className = "dg-par-wrap";
+            select.parentNode.insertBefore(caixaPai, select);
+            caixaPai.appendChild(select);
+        }
+        caixaPai.classList.add("dg-par-pai");
+        const cor = getComputedStyle(select).color;
+        select.style.setProperty("--dg-par-cor", cor);
+        const caixa = document.createElement("span");
+        caixa.className = "dg-par-texto";
+        caixa.setAttribute("aria-hidden", "true");
+        caixa.append(document.createElement("span"), document.createElement("small"));
+        caixaPai.appendChild(caixa);
+        select._dgParenteses = caixa;
+        preparados.add(select);
+        select.addEventListener("change", agendar);
+        select.addEventListener("input", agendar);
+        new MutationObserver(agendar).observe(select, { childList: true, subtree: true, characterData: true });
+        if (window.ResizeObserver) new ResizeObserver(agendar).observe(select);
+        desenhar(select);
+    };
+
+    const procurar = () => document.querySelectorAll("select").forEach(preparar);
+
+    // Valor trocado pelo código (select.value = ...) não dispara "change": avisa também.
+    const vigiar = (proto, nome) => {
+        const d = Object.getOwnPropertyDescriptor(proto, nome);
+        if (!d?.set) return;
+        Object.defineProperty(proto, nome, {
+            ...d,
+            set(v) { d.set.call(this, v); if (preparados.size) agendar(); },
+        });
+    };
+    vigiar(HTMLSelectElement.prototype, "value");
+    vigiar(HTMLSelectElement.prototype, "selectedIndex");
+    vigiar(HTMLOptionElement.prototype, "selected");
+
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", procurar);
+    else procurar();
+    window.addEventListener("load", agendar);
+    window.addEventListener("resize", agendar);
+    document.fonts?.ready.then(agendar);
+    window.DinoSelectParenteses = { refresh: agendar };
 })();

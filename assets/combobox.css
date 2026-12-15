@@ -78,3 +78,37 @@
 /* Ícone da opção (data-icon) */
 .dg-combo-icone { flex: none; display: inline-grid; place-items: center; width: 20px; height: 20px; margin-right: -2px; opacity: .9; }
 .dg-combo-icone svg { width: 16px; height: 16px; }
+
+/* Texto entre parênteses menor no combobox fechado (combobox.js) */
+.dg-par-wrap { position: relative; display: inline-grid; min-width: 0; max-width: 100%; }
+.dg-par-wrap > select { width: 100%; min-width: 0; }
+.dg-par-pai { position: relative; }
+/* Só a letra some (a seta do sistema continua); a lista mantém a cor. */
+select.dg-par-on { -webkit-text-fill-color: transparent; text-shadow: none !important; }
+select.dg-par-on option { -webkit-text-fill-color: var(--dg-par-cor); }
+.dg-par-texto {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    white-space: nowrap;
+    pointer-events: none;
+    z-index: 1;
+}
+.dg-par-texto[hidden] { display: none; }
+/* Não coube numa linha: o parêntese desce para uma 2ª linha, menor. */
+.dg-par-texto.dg-par-2l { flex-direction: column; align-items: flex-start; justify-content: center; line-height: 1.15; }
+.dg-par-texto.dg-par-2l > span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.dg-par-texto.dg-par-2l > small { max-width: 100%; font-size: 0.72em; white-space: normal; overflow-wrap: anywhere; }
+.dg-par-texto > span { flex: none; white-space: pre; }
+.dg-par-texto > small {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 0.78em;
+    font-weight: 400;
+    opacity: 0.8;
+}
+/* Lista do celular: o parêntese também fica menor */
+.dg-combo-opt .dg-combo-par { font-size: 0.86em; font-weight: 400; opacity: 0.75; }

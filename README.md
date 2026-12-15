@@ -83,7 +83,7 @@ assets/               # ícone do dinossauro e ícones do PWA
 manifest.webmanifest  # configuração do PWA
 sw.js                 # service worker (offline)
 Tetris/  SpaceInvaders/  BatalhaNaval/  DinoRally/  Maze/  Damas/  Domino/  Xadrez/  Memoria/  Palavra/  Paciencia/  Poker/  SigaDino/  PontosQuadrados/  AeroHockey/  Canhao/  CampoMinado/  Cobrinha/  Pingo/
-assets/combobox.js    # lista dos <select> no celular (modelo do PCF)
+assets/combobox.js    # lista dos <select> no celular (modelo do PCF) e texto entre parênteses menor no combobox
 Maze/maze-server.js   # partidas online do Labirinto (usado pelo server.js)
 SigaDino/sounds.js    # opções de som do Siga o Dino (geradas ou arquivos)
 SigaDino/music.js     # leitura do código de notas (Executar música)
