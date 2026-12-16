@@ -143,7 +143,8 @@ canvas {
 }
 
 .toggle-mute,
-.toggle-pause {
+.toggle-pause,
+.toggle-home {
     width: 52px;
     height: 52px;
     border: 2px solid rgba(255, 255, 255, 0.6);
@@ -156,7 +157,8 @@ canvas {
 }
 
 .toggle-mute:hover,
-.toggle-pause:hover {
+.toggle-pause:hover,
+.toggle-home:hover {
     transform: translateY(-1px);
     background: rgba(255, 255, 255, 0.12);
 }
@@ -222,8 +224,8 @@ canvas {
     color: #fff;
     width: 100%;
     text-align: center;
-    /* Espaço à direita reservado para os botões de som/pausa. */
-    padding: 32px 140px 0;
+    /* Espaço dos dois lados reservado para os botões de som, pausa e tela inicial. */
+    padding: 32px 200px 0;
     text-transform: uppercase;
     font-size: clamp(0.6rem, 1.3vw, 0.9rem);
     pointer-events: none;

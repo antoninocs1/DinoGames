@@ -24,6 +24,7 @@ const buttonRestart = document.querySelector(".button-restart");
 const buttonExit = document.querySelector(".button-exit");
 const buttonMute = document.querySelector(".toggle-mute");
 const buttonPause = document.querySelector(".toggle-pause");
+const buttonHome = document.querySelector(".toggle-home");
 const pauseOverlay = document.querySelector(".pause-overlay");
 const buttonResume = document.querySelector(".button-resume");
 const exitModal = document.querySelector(".exit-modal");
@@ -105,6 +106,7 @@ const updateHudState = () => {
     buttonMute.textContent = soundEffects.isMuted() ? "🔇" : "🔊";
     const canPause = [GameState.PLAYING, GameState.RESPAWNING, GameState.PAUSED].includes(currentState);
     buttonPause.style.display = canPause ? "block" : "none";
+    buttonHome.style.display = canPause ? "block" : "none";
     buttonPause.textContent = currentState === GameState.PAUSED ? "▶" : "⏸";
 
     if (currentState === GameState.PAUSED) {
@@ -1114,6 +1116,11 @@ buttonResume.addEventListener("click", () => {
 });
 
 exitBtnYes.addEventListener("click", exitGame);
+// Botão ⌂: pergunta se quer voltar à tela inicial do jogo (o mesmo que o Esc)
+buttonHome.addEventListener("click", (event) => {
+    event.stopPropagation();
+    showExitModal();
+});
 exitBtnNo.addEventListener("click", hideExitModal);
 
 generateStars();

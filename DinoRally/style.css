@@ -329,3 +329,38 @@ canvas.pointer-steer {
         display: none;
     }
 }
+
+/* Pausa: botões Continuar e Tela inicial, abaixo do texto "PAUSA" */
+.pause-actions {
+    position: absolute;
+    left: 50%;
+    top: 58%;
+    transform: translateX(-50%);
+    width: min(90vw, 420px);
+    font-family: system-ui, sans-serif;
+}
+
+.pause-actions[hidden],
+.desk-pause[hidden] {
+    display: none;
+}
+
+/* Botão de pausa no computador (no celular há o ❚❚ dos controles de toque) */
+.desk-pause {
+    position: absolute;
+    left: 14px;
+    bottom: 14px;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.35);
+    background: rgba(10, 14, 30, 0.5);
+    color: #fff;
+    font-size: 0.95rem;
+    font-family: system-ui, sans-serif;
+    cursor: pointer;
+}
+
+.desk-pause:hover {
+    background: rgba(255, 255, 255, 0.15);
+}

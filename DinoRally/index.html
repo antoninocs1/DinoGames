@@ -6,8 +6,8 @@
     <meta name="theme-color" content="#0b0d26">
     <title>Dino Rally</title>
     <link rel="icon" type="image/svg+xml" href="../assets/dino.svg">
-    <link rel="stylesheet" href="../assets/combobox.css?v=1.161">
-    <link rel="stylesheet" href="style.css?v=1.161">
+    <link rel="stylesheet" href="../assets/combobox.css?v=1.162">
+    <link rel="stylesheet" href="style.css?v=1.162">
 </head>
 <body>
     <main class="stage">
@@ -64,6 +64,13 @@
                 <summary>⚙ Mais opções</summary>
                 <div class="menu-fields">
                     <label class="field">
+                        <span>Câmera</span>
+                        <select id="camera" aria-label="Câmera: atrás do carro (perto e um pouco acima) ou de longe (visão clássica)">
+                            <option value="perto">Atrás do carro</option>
+                            <option value="longe">De longe (clássica)</option>
+                        </select>
+                    </label>
+                    <label class="field">
                         <span>Direção</span>
                         <select id="steer" aria-label="Sensibilidade da direção (botões, teclas e dedo)">
                             <option value="0.5">Muito suave</option>
@@ -98,6 +105,13 @@
             </div>
         </div>
 
+        <!-- Na pausa: continuar ou voltar à tela inicial do jogo (com as opções) -->
+        <div class="pause-actions menu-actions" id="pause-actions" hidden>
+            <button type="button" id="btn-resume" class="primary">▶ Continuar</button>
+            <button type="button" id="btn-home">⌂ Tela inicial</button>
+        </div>
+        <button type="button" class="desk-pause" id="btn-pause" aria-label="Pausar" title="Pausar (P)" hidden>❚❚</button>
+
         <div class="touch" aria-label="Controles de toque">
             <div class="touch-group">
                 <button type="button" data-key="left" aria-label="Esquerda"><svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -115,7 +129,7 @@
         </div>
     </main>
 
-    <script src="../assets/combobox.js?v=1.161"></script>
-    <script src="rally.js?v=1.161"></script>
+    <script src="../assets/combobox.js?v=1.162"></script>
+    <script src="rally.js?v=1.162"></script>
 </body>
 </html>

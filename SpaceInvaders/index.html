@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="../assets/combobox.css?v=1.161">
-    <link rel="stylesheet" href="src/style.css?v=1.161">
+    <link rel="stylesheet" href="../assets/combobox.css?v=1.162">
+    <link rel="stylesheet" href="src/style.css?v=1.162">
     <meta name="theme-color" content="#121212">
     <meta name="description" content="Defenda a Terra neste jogo arcade inspirado em Space Invaders.">
     <title>Space Invaders</title>
@@ -23,6 +23,7 @@
     <div class="hud-controls" aria-label="Controles do jogo">
         <button class="toggle-mute" type="button" aria-label="Alternar som">🔊</button>
         <button class="toggle-pause" type="button" aria-label="Pausar jogo">⏸</button>
+        <button class="toggle-home" type="button" aria-label="Voltar à tela inicial do jogo" title="Voltar à tela inicial do jogo">⌂</button>
     </div>
 
     <section class="start-screen screen">
@@ -54,7 +55,7 @@
             <button class="button-play">Jogar</button>
         </div>
 
-        <span>Pressione Esc durante o jogo para sair</span>
+        <span>Durante o jogo, ⌂ ou Esc volta para esta tela</span>
     </section>
 
     <div class="pause-overlay" aria-live="polite">
@@ -78,7 +79,7 @@
 
     <div class="exit-modal">
         <div class="exit-modal-content" role="dialog" aria-modal="true" aria-labelledby="exit-question">
-            <p id="exit-question">Deseja sair do jogo? (S/N)</p>
+            <p id="exit-question">Voltar à tela inicial do jogo? (S/N)</p>
             <div class="exit-modal-buttons">
                 <button class="exit-btn-yes">Sim</button>
                 <button class="exit-btn-no">Não</button>
@@ -88,7 +89,7 @@
 
     <canvas></canvas>
 
-    <script src="../assets/combobox.js?v=1.161"></script>
-    <script type="module" src="src/index.js?v=1.161"></script>
+    <script src="../assets/combobox.js?v=1.162"></script>
+    <script type="module" src="src/index.js?v=1.162"></script>
 </body>
 </html>

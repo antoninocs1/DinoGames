@@ -30,6 +30,7 @@ const KMH_AT_MAX = 240;
 // ---------- Carros ----------
 const CAR_W = 520; // largura do carro no mundo
 const CAR_HALF = CAR_W / 2 / ROAD_W; // meia largura em unidades da pista
+const EXHAUST_X = 0.22; // posição das duas saídas da descarga (fração da largura do carro, a partir do centro)
 const LANES = [-0.66, 0, 0.66];
 const N_CARS = 70;
 
@@ -78,6 +79,16 @@ const PIT_SPEED = MAX_SPEED * (100 / KMH_AT_MAX); // conserta abaixo de 100 km/h
 // Sensibilidade da direção (botões, teclas e dedo): 1 = normal; menor = o carro vira mais devagar.
 const STEER_LEVELS = [0.5, 0.75, 1, 1.3, 1.6];
 let steerSens = 1.6; // padrão: Muito rápida
+
+// ---------- Câmera (opção do menu) ----------
+// zoom: aproxima a pista e os carros; horizon: altura do horizonte na tela (menor = câmera mais alta,
+// olhando mais para baixo); pitch: quanto do teto e da tampa traseira dos carros aparece.
+const CAMERA_KEY = "dinogames-rally-camera";
+const CAMERAS = {
+    perto: { zoom: 1.3, horizon: 0.3, pitch: 0.35 }, // atrás do carro, um pouco acima (padrão)
+    longe: { zoom: 1, horizon: 0.42, pitch: 0.35 }, // a visão clássica, de mais longe
+};
+let cameraMode = "perto";
 
 // ---------- Nitro ----------
 const NITRO_MAX_SPEED = MAX_SPEED * 1.3; // com nitro passa da velocidade máxima
@@ -671,7 +682,7 @@ const startRace = (level) => {
     sound.beep(false);
 };
 
-const resetGame = () => {
+const resetGame = (quiet = false) => {
     resetCommon();
     Object.assign(state, {
         mode: "endurance",
@@ -697,8 +708,9 @@ const resetGame = () => {
     state.quota = quotaFor(1);
     createCars();
     state.cars.forEach((car) => (car.lastRel = relZ(car.z - (state.position + PLAYER_Z))));
-    popup("DIA 1", "#ffd36b");
     sound.startEngine();
+    if (quiet) return;
+    popup("DIA 1", "#ffd36b");
     sound.newDay();
 };
 
@@ -834,15 +846,15 @@ const update = (dt) => {
     if (state.nitroOn) {
         for (let i = 0; i < 3; i++) {
             addParticle({
-                kind: "spark", x: carScreen.x + carScreen.w * (Math.random() < 0.5 ? -0.28 : 0.28) + rand(-3, 3),
-                y: carScreen.y - carScreen.h * 0.12, vx: rand(-40, 40), vy: rand(40, 140), life: rand(0.12, 0.3),
+                kind: "spark", x: carScreen.x + carScreen.w * (Math.random() < 0.5 ? -EXHAUST_X : EXHAUST_X) + rand(-3, 3),
+                y: carScreen.y - carScreen.h * 0.15, vx: rand(-40, 40), vy: rand(40, 140), life: rand(0.12, 0.3),
                 size: rand(2, 5), color: Math.random() < 0.5 ? [120, 190, 255] : [255, 170, 60],
             });
         }
     }
     if (state.speed > 300 && Math.random() < 0.5) {
         addParticle({
-            kind: "smoke", x: carScreen.x + carScreen.w * (Math.random() < 0.5 ? -0.28 : 0.28), y: carScreen.y - carScreen.h * 0.15,
+            kind: "smoke", x: carScreen.x + carScreen.w * (Math.random() < 0.5 ? -EXHAUST_X : EXHAUST_X), y: carScreen.y - carScreen.h * 0.15,
             vx: rand(-15, 15), vy: rand(10, 40), life: rand(0.3, 0.6), size: rand(3, 6), color: [200, 200, 210],
         });
     }
@@ -1199,7 +1211,14 @@ const fitCanvas = () => {
     // Mantém pelo menos 300 de largura lógica; em telas em pé a altura lógica cresce.
     view.w = Math.max(300, (cw / ch) * 540);
     view.h = (view.w * ch) / cw;
-    view.horizon = view.h * 0.42;
+    const cam = CAMERAS[cameraMode] || CAMERAS.perto;
+    // Em pé (celular), o painel ocupa o alto da tela: o horizonte não sobe tanto e o zoom é menor.
+    const portrait = view.h > view.w * 1.1;
+    const zoom = portrait ? Math.min(cam.zoom, 1.12) : cam.zoom;
+    view.horizon = view.h * (portrait ? Math.max(cam.horizon, 0.37) : cam.horizon);
+    view.sx = (view.w / 2) * zoom; // escala horizontal da projeção
+    view.sy = (view.h / 2) * zoom; // escala vertical da projeção
+    view.pitch = cam.pitch;
     canvas.width = Math.round(cw * dpr);
     canvas.height = Math.round(ch * dpr);
     view.scale = canvas.width / view.w;
@@ -1207,12 +1226,12 @@ const fitCanvas = () => {
 
 // Posição/tamanho do carro do jogador na tela
 const playerScreen = () => {
-    const w = (CAR_W / CAM_H) * (view.w / 2) * 1.05;
+    const w = (CAR_W / CAM_H) * view.sx * 1.05;
     const h = w * 0.55;
     const bounce = state.speed > 0 ? Math.sin(state.time * 30) * (state.speed / MAX_SPEED) * 1.2 : 0;
     // Com controles de toque, o carro sobe um pouco para não ficar atrás dos botões
     const lift = isTouch ? Math.min(view.h * 0.1, 70) : 0;
-    return { x: view.w / 2, y: view.horizon + view.h / 2 - 6 - lift + bounce, w, h };
+    return { x: view.w / 2, y: view.horizon + view.sy - 6 - lift + bounce, w, h };
 };
 
 const poly = (x1, y1, x2, y2, x3, y3, x4, y4, color) => {
@@ -1354,9 +1373,9 @@ const drawRidge = (ridge, color, height, parallax, snowCaps) => {
 const project = (camX, camZ) => {
     const scale = CAM_DEPTH / camZ;
     return {
-        x: view.w / 2 + scale * camX * (view.w / 2),
-        y: view.horizon + scale * CAM_H * (view.h / 2),
-        w: scale * ROAD_W * (view.w / 2),
+        x: view.w / 2 + scale * camX * view.sx,
+        y: view.horizon + scale * CAM_H * view.sy,
+        w: scale * ROAD_W * view.sx,
         scale,
     };
 };
@@ -1514,7 +1533,9 @@ const drawSign = (x, y, w, dir, pal, alpha) => {
     ctx.globalAlpha = 1;
 };
 
-// Carro visto de trás. Na noite só as lanternas aparecem com força.
+// Carro visto de trás, com volume: degradês na carroceria e na cabine, brilho de verniz, teto visto
+// de cima (só uma faixa, maior quanto mais perto o carro está), difusor preto com a descarga de
+// duas saídas afastadas. Na noite só as lanternas aparecem com força.
 const drawCar = (x, y, w, color, pal, { alpha = 1, player = false, tilt = 0, braking = false, number = 0, dents = null, damage = 0 } = {}) => {
     const h = w * 0.55;
     const light = player ? Math.max(pal.light, 0.55) : pal.light;
@@ -1530,53 +1551,205 @@ const drawCar = (x, y, w, color, pal, { alpha = 1, player = false, tilt = 0, bra
     ctx.ellipse(0, -h * 0.02, w * 0.55, h * 0.1, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // pneus
-    ctx.fillStyle = "#111";
-    ctx.fillRect(-w * 0.48, -h * 0.28, w * 0.16, h * 0.28);
-    ctx.fillRect(w * 0.32, -h * 0.28, w * 0.16, h * 0.28);
+    // pneus: borracha com degradê (mais clara no meio), cantos arredondados e sulcos
+    [-0.48, 0.32].forEach((tx) => {
+        if (w < 20) {
+            ctx.fillStyle = "#111";
+            ctx.fillRect(tx * w, -h * 0.28, w * 0.16, h * 0.28);
+            return;
+        }
+        const tg = ctx.createLinearGradient(tx * w, 0, (tx + 0.16) * w, 0);
+        tg.addColorStop(0, "#08080a");
+        tg.addColorStop(0.5, "#2e2e34");
+        tg.addColorStop(1, "#08080a");
+        ctx.fillStyle = tg;
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(tx * w, -h * 0.29, w * 0.16, h * 0.29, w * 0.03);
+        else ctx.rect(tx * w, -h * 0.29, w * 0.16, h * 0.29);
+        ctx.fill();
+        ctx.fillStyle = "rgba(255, 255, 255, 0.08)";
+        for (let i = 1; i < 4; i++) ctx.fillRect((tx + 0.02) * w, -h * 0.29 + i * h * 0.07, w * 0.12, h * 0.022);
+    });
 
-    // carroceria (cor escurecida conforme a luz do ambiente)
-    ctx.fillStyle = rgb(color.map((c) => c * shade));
-    ctx.beginPath();
-    if (ctx.roundRect) ctx.roundRect(-w * 0.5, -h * 0.72, w, h * 0.55, h * 0.14);
-    else ctx.rect(-w * 0.5, -h * 0.72, w, h * 0.55);
+    // carroceria (cor escurecida conforme a luz do ambiente): clara no alto, escura embaixo e nas pontas
+    const paint = (k) => rgb(color.map((c) => clamp(c * shade * k + (k > 1 ? (k - 1) * 70 * shade : 0), 0, 255)));
+    const fancy = w >= 20;
+    const bodyPath = () => {
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(-w * 0.5, -h * 0.72, w, h * 0.55, h * 0.14);
+        else ctx.rect(-w * 0.5, -h * 0.72, w, h * 0.55);
+    };
+    if (fancy) {
+        const bg = ctx.createLinearGradient(0, -h * 0.72, 0, -h * 0.17);
+        bg.addColorStop(0, paint(1.3));
+        bg.addColorStop(0.22, paint(1.05));
+        bg.addColorStop(0.6, paint(0.92));
+        bg.addColorStop(1, paint(0.62));
+        ctx.fillStyle = bg;
+    } else {
+        ctx.fillStyle = paint(1);
+    }
+    bodyPath();
     ctx.fill();
-    // cabine
-    ctx.beginPath();
-    ctx.moveTo(-w * 0.36, -h * 0.7);
-    ctx.lineTo(-w * 0.27, -h);
-    ctx.lineTo(w * 0.27, -h);
-    ctx.lineTo(w * 0.36, -h * 0.7);
-    ctx.closePath();
+    if (fancy) {
+        const sides = ctx.createLinearGradient(-w * 0.5, 0, w * 0.5, 0);
+        sides.addColorStop(0, "rgba(0, 0, 0, 0.38)");
+        sides.addColorStop(0.15, "rgba(0, 0, 0, 0)");
+        sides.addColorStop(0.85, "rgba(0, 0, 0, 0)");
+        sides.addColorStop(1, "rgba(0, 0, 0, 0.38)");
+        ctx.fillStyle = sides;
+        bodyPath();
+        ctx.fill();
+    }
+    // cabine: o alto (onde fica o vidro) com os cantos um pouco arredondados
+    const cabin = () => {
+        ctx.beginPath();
+        ctx.moveTo(-w * 0.36, -h * 0.7);
+        ctx.lineTo(-w * 0.285, -h * 0.955);
+        ctx.quadraticCurveTo(-w * 0.272, -h, -w * 0.235, -h);
+        ctx.lineTo(w * 0.235, -h);
+        ctx.quadraticCurveTo(w * 0.272, -h, w * 0.285, -h * 0.955);
+        ctx.lineTo(w * 0.36, -h * 0.7);
+        ctx.closePath();
+    };
+    if (fancy) {
+        const cg = ctx.createLinearGradient(-w * 0.36, 0, w * 0.36, 0);
+        cg.addColorStop(0, paint(0.7));
+        cg.addColorStop(0.5, paint(1.02));
+        cg.addColorStop(1, paint(0.7));
+        ctx.fillStyle = cg;
+    }
+    cabin();
     ctx.fill();
 
-    // vidro traseiro
-    ctx.fillStyle = `rgba(20, 30, 50, ${0.85})`;
+    // teto visto de cima (como numa câmera um pouco acima do carro), com o reflexo do céu
+    const roofH = clamp((y - view.horizon) / view.sy, 0, 1.1) * view.pitch * h * 0.24;
+    if (fancy && roofH > 0.8) {
+        ctx.beginPath();
+        ctx.moveTo(-w * 0.255, -h + 1);
+        ctx.bezierCurveTo(-w * 0.26, -h - roofH * 0.75, -w * 0.22, -h - roofH, -w * 0.15, -h - roofH);
+        ctx.lineTo(w * 0.15, -h - roofH);
+        ctx.bezierCurveTo(w * 0.22, -h - roofH, w * 0.26, -h - roofH * 0.75, w * 0.255, -h + 1);
+        ctx.closePath();
+        const rg = ctx.createLinearGradient(0, -h - roofH, 0, -h);
+        rg.addColorStop(0, paint(1.0));
+        rg.addColorStop(1, paint(1.25));
+        ctx.fillStyle = rg;
+        ctx.fill();
+        ctx.fillStyle = `rgba(255, 255, 255, ${0.22 * light})`;
+        ctx.beginPath();
+        ctx.ellipse(-w * 0.05, -h - roofH * 0.5, w * 0.12, roofH * 0.2, 0, 0, Math.PI * 2);
+        ctx.fill();
+    }
+
+    // retrovisores: haste escura e a capa na cor do carro, com um brilho em cima
+    if (w >= 20) {
+        [-1, 1].forEach((sx) => {
+            ctx.fillStyle = "rgba(15, 15, 18, 0.85)";
+            ctx.fillRect(sx < 0 ? -w * 0.42 : w * 0.34, -h * 0.79, w * 0.08, h * 0.035);
+            ctx.fillStyle = rgb(color.map((c) => c * shade * 0.9));
+            ctx.beginPath();
+            ctx.ellipse(sx * w * 0.45, -h * 0.79, w * 0.055, h * 0.055, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = `rgba(255, 255, 255, ${0.25 * light})`;
+            ctx.beginPath();
+            ctx.ellipse(sx * w * 0.445, -h * 0.815, w * 0.03, h * 0.016, 0, 0, Math.PI * 2);
+            ctx.fill();
+        });
+    }
+
+    // difusor preto embaixo do para-choque, com um recorte no meio e a descarga de duas saídas
+    if (fancy) {
+        const dg = ctx.createLinearGradient(0, -h * 0.24, 0, -h * 0.09);
+        dg.addColorStop(0, "#34343a");
+        dg.addColorStop(1, "#0d0d10");
+        ctx.fillStyle = dg;
+        ctx.beginPath();
+        ctx.moveTo(-w * 0.42, -h * 0.24);
+        ctx.lineTo(w * 0.42, -h * 0.24);
+        ctx.lineTo(w * 0.36, -h * 0.1);
+        ctx.lineTo(-w * 0.36, -h * 0.1);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = `rgba(255, 255, 255, ${0.14 * light})`;
+        ctx.fillRect(-w * 0.4, -h * 0.235, w * 0.8, h * 0.016);
+        // um recorte escuro em volta de cada saída da descarga
+        ctx.fillStyle = "#060607";
+        [-EXHAUST_X, EXHAUST_X].forEach((ex) => {
+            ctx.beginPath();
+            if (ctx.roundRect) ctx.roundRect((ex - 0.065) * w, -h * 0.2, w * 0.13, h * 0.09, h * 0.03);
+            else ctx.rect((ex - 0.065) * w, -h * 0.2, w * 0.13, h * 0.09);
+            ctx.fill();
+        });
+    } else {
+        ctx.fillStyle = "#121215";
+        ctx.fillRect(-w * 0.4, -h * 0.22, w * 0.8, h * 0.1);
+    }
+    [-EXHAUST_X, EXHAUST_X].forEach((ex) => {
+        ctx.fillStyle = "#b4b4bc";
+        ctx.beginPath();
+        ctx.ellipse(ex * w, -h * 0.15, w * 0.042, h * 0.04, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#0b0b0d";
+        ctx.beginPath();
+        ctx.ellipse(ex * w, -h * 0.148, w * 0.028, h * 0.026, 0, 0, Math.PI * 2);
+        ctx.fill();
+    });
+
+    // vidro traseiro: escuro embaixo e mais claro no alto, com dois reflexos inclinados
+    ctx.save();
     ctx.beginPath();
     ctx.moveTo(-w * 0.31, -h * 0.72);
     ctx.lineTo(-w * 0.24, -h * 0.95);
     ctx.lineTo(w * 0.24, -h * 0.95);
     ctx.lineTo(w * 0.31, -h * 0.72);
     ctx.closePath();
+    const glass = ctx.createLinearGradient(0, -h * 0.95, 0, -h * 0.72);
+    glass.addColorStop(0, "rgba(58, 78, 108, 0.92)");
+    glass.addColorStop(1, "rgba(12, 18, 30, 0.92)");
+    ctx.fillStyle = glass;
     ctx.fill();
+    ctx.clip();
 
     // motorista dinossauro no carro do jogador
-    if (player) {
-        ctx.fillStyle = "#34cca3";
-        ctx.beginPath();
-        ctx.ellipse(-w * 0.08, -h * 0.8, w * 0.07, h * 0.1, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = "#f5b021";
-        ctx.beginPath();
-        ctx.moveTo(-w * 0.13, -h * 0.88);
-        ctx.lineTo(-w * 0.11, -h * 0.95);
-        ctx.lineTo(-w * 0.08, -h * 0.89);
-        ctx.fill();
-    }
+    if (player) drawDriver(w, h);
+    ctx.fillStyle = `rgba(255, 255, 255, ${0.08 + 0.14 * light})`;
+    ctx.beginPath();
+    ctx.moveTo(-w * 0.06, -h * 0.95);
+    ctx.lineTo(w * 0.06, -h * 0.95);
+    ctx.lineTo(-w * 0.1, -h * 0.72);
+    ctx.lineTo(-w * 0.24, -h * 0.72);
+    ctx.closePath();
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(w * 0.1, -h * 0.95);
+    ctx.lineTo(w * 0.15, -h * 0.95);
+    ctx.lineTo(w * 0.01, -h * 0.72);
+    ctx.lineTo(-w * 0.04, -h * 0.72);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
 
-    // brilho na carroceria
-    ctx.fillStyle = `rgba(255, 255, 255, ${0.18 * light})`;
-    ctx.fillRect(-w * 0.45, -h * 0.68, w * 0.9, h * 0.06);
+    // brilho de verniz no alto da carroceria (faixa que some nas pontas) e um reflexo mais forte
+    if (fancy) {
+        const sh = ctx.createLinearGradient(-w * 0.46, 0, w * 0.46, 0);
+        sh.addColorStop(0, "rgba(255, 255, 255, 0)");
+        sh.addColorStop(0.3, `rgba(255, 255, 255, ${0.3 * light})`);
+        sh.addColorStop(0.7, `rgba(255, 255, 255, ${0.18 * light})`);
+        sh.addColorStop(1, "rgba(255, 255, 255, 0)");
+        ctx.fillStyle = sh;
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(-w * 0.46, -h * 0.69, w * 0.92, h * 0.06, h * 0.03);
+        else ctx.rect(-w * 0.46, -h * 0.69, w * 0.92, h * 0.06);
+        ctx.fill();
+        ctx.fillStyle = `rgba(255, 255, 255, ${0.35 * light})`;
+        ctx.beginPath();
+        ctx.ellipse(-w * 0.3, -h * 0.665, w * 0.08, h * 0.02, 0, 0, Math.PI * 2);
+        ctx.fill();
+    } else {
+        ctx.fillStyle = `rgba(255, 255, 255, ${0.18 * light})`;
+        ctx.fillRect(-w * 0.45, -h * 0.68, w * 0.9, h * 0.06);
+    }
 
     // placa
     ctx.fillStyle = `rgba(230, 230, 230, ${0.4 + 0.5 * light})`;
@@ -1602,8 +1775,23 @@ const drawCar = (x, y, w, color, pal, { alpha = 1, player = false, tilt = 0, bra
     const hitSide = (sx) => (dents || []).filter((d) => Math.sign(d.x) === sx).length;
     const broken = (sx) => damage >= 0.6 && hitSide(sx) >= 2;
     [-1, 1].forEach((sx) => {
-        ctx.fillStyle = broken(sx) ? "#3a1512" : lampOn ? "#ff3b30" : "#a3241d";
-        ctx.fillRect(sx < 0 ? -w * 0.46 : w * 0.3, -h * 0.56, w * 0.16, h * 0.1);
+        const lx = sx < 0 ? -w * 0.46 : w * 0.3;
+        if (broken(sx) || !fancy) {
+            ctx.fillStyle = broken(sx) ? "#3a1512" : lampOn ? "#ff3b30" : "#a3241d";
+            ctx.fillRect(lx, -h * 0.56, w * 0.16, h * 0.1);
+            return;
+        }
+        const lg = ctx.createLinearGradient(0, -h * 0.56, 0, -h * 0.46);
+        lg.addColorStop(0, lampOn ? "#ff9a8c" : "#e0544a");
+        lg.addColorStop(0.45, lampOn ? "#ff3b30" : "#a3241d");
+        lg.addColorStop(1, lampOn ? "#b3140c" : "#5e100c");
+        ctx.fillStyle = lg;
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(lx, -h * 0.56, w * 0.16, h * 0.1, h * 0.025);
+        else ctx.rect(lx, -h * 0.56, w * 0.16, h * 0.1);
+        ctx.fill();
+        ctx.fillStyle = `rgba(255, 255, 255, ${0.25 + 0.3 * light})`;
+        ctx.fillRect(lx + w * 0.02, -h * 0.548, w * 0.05, h * 0.018);
     });
     if (dents && dents.length) drawDamage(w, h, dents, damage, light);
     if (lampOn) {
@@ -1617,6 +1805,52 @@ const drawCar = (x, y, w, color, pal, { alpha = 1, player = false, tilt = 0, bra
         });
     }
     ctx.restore();
+};
+
+/**
+ * Dino motorista visto de costas pelo vidro traseiro: ombros, pescoço, cabeça com volume e uma
+ * placa laranja no alto da cabeça.
+ */
+const drawDriver = (w, h) => {
+    const cx = -w * 0.09;
+    const ellipse = (x, y, rx, ry, fill) => {
+        ctx.fillStyle = fill;
+        ctx.beginPath();
+        ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+        ctx.fill();
+    };
+    // ombros e pescoço
+    ellipse(cx, -h * 0.715, w * 0.13, h * 0.065, "#239b7b");
+    ctx.fillStyle = "#2bb18d";
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(cx - w * 0.042, -h * 0.82, w * 0.084, h * 0.11, w * 0.03);
+    else ctx.rect(cx - w * 0.042, -h * 0.82, w * 0.084, h * 0.11);
+    ctx.fill();
+    // cabeça vista de trás, com luz no alto à esquerda
+    const hg = ctx.createRadialGradient(cx - w * 0.03, -h * 0.885, w * 0.01, cx, -h * 0.85, w * 0.085);
+    hg.addColorStop(0, "#7debcf");
+    hg.addColorStop(0.55, "#34cca3");
+    hg.addColorStop(1, "#1f8f72");
+    ellipse(cx, -h * 0.85, w * 0.072, h * 0.08, hg);
+    // uma placa laranja no alto da cabeça
+    // [altura da base, meia largura, altura da placa] (frações de h e w); a metade direita fica na sombra
+    [[0.88, 0.026, 0.06]].forEach(([base, half, tall]) => {
+        const by = -h * base, ty = -h * (base + tall);
+        ctx.fillStyle = "#f5b021";
+        ctx.beginPath();
+        ctx.moveTo(cx - w * half, by);
+        ctx.lineTo(cx, ty);
+        ctx.lineTo(cx + w * half, by);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = "rgba(160, 90, 0, 0.45)";
+        ctx.beginPath();
+        ctx.moveTo(cx, ty);
+        ctx.lineTo(cx + w * half, by);
+        ctx.lineTo(cx, by);
+        ctx.closePath();
+        ctx.fill();
+    });
 };
 
 /** Amassados (sombra funda com a borda clara) e, muito batido, o vidro trincado e o para-choque solto. */
@@ -1680,7 +1914,7 @@ const drawFlag = (px, py, dir, u) => {
 // Pórtico sobre a pista: LARGADA (com o farol) ou CHEGADA (quadriculado com bandeiras)
 const drawGantry = (x, y, scale, line, pal, alpha) => {
     const kind = line.kind;
-    const u = scale * (view.w / 2);
+    const u = scale * view.sx;
     const half = ROAD_W * 1.14 * u;
     const poleW = Math.max(1, 70 * u);
     const top = y - 2300 * u;
@@ -1933,63 +2167,245 @@ const drawLamp = (x, y, w, side, pal, alpha) => {
     ctx.globalAlpha = 1;
 };
 
-// Caminhão (baú) ou ônibus visto de trás
+// Caminhão (baú) e ônibus vistos de trás, com o mesmo acabamento dos carros: degradês e laterais mais
+// escuras (volume), brilho no alto, pneus com sulcos, vidro com reflexos e lanternas com brilho.
+// Longe (pequenos na tela) ficam no desenho simples, sem degradês.
 const drawHeavy = (x, y, w, kind, color, pal, { alpha = 1, tilt = 0 } = {}) => {
     const h = w * (kind === "bus" ? 0.92 : 1.0);
-    const shade = darken(pal.light);
+    const light = pal.light;
+    const shade = darken(light);
+    const fancy = w >= 24;
+    const tone = (c3, k = 1) => rgb(c3.map((c) => clamp(c * shade * k + (k > 1 ? (k - 1) * 70 * shade : 0), 0, 255)));
+    const rr = (x0, y0, ww, hh, r) => {
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(x0, y0, ww, hh, r);
+        else ctx.rect(x0, y0, ww, hh);
+    };
+    // degradê vertical (claro no alto, escuro embaixo) e sombra nas laterais, para dar volume
+    const volume = (c3, top, bottom, draw) => {
+        const g = ctx.createLinearGradient(0, top, 0, bottom);
+        g.addColorStop(0, tone(c3, 1.25));
+        g.addColorStop(0.2, tone(c3, 1.03));
+        g.addColorStop(0.7, tone(c3, 0.92));
+        g.addColorStop(1, tone(c3, 0.66));
+        ctx.fillStyle = g;
+        draw();
+        ctx.fill();
+        const s = ctx.createLinearGradient(-w * 0.5, 0, w * 0.5, 0);
+        s.addColorStop(0, "rgba(0, 0, 0, 0.36)");
+        s.addColorStop(0.12, "rgba(0, 0, 0, 0)");
+        s.addColorStop(0.88, "rgba(0, 0, 0, 0)");
+        s.addColorStop(1, "rgba(0, 0, 0, 0.36)");
+        ctx.fillStyle = s;
+        draw();
+        ctx.fill();
+    };
+    const tire = (tx, tw) => {
+        if (!fancy) {
+            ctx.fillStyle = "#111";
+            ctx.fillRect(tx, -h * 0.13, tw, h * 0.13);
+            return;
+        }
+        const tg = ctx.createLinearGradient(tx, 0, tx + tw, 0);
+        tg.addColorStop(0, "#08080a");
+        tg.addColorStop(0.5, "#2e2e34");
+        tg.addColorStop(1, "#08080a");
+        ctx.fillStyle = tg;
+        rr(tx, -h * 0.135, tw, h * 0.135, tw * 0.18);
+        ctx.fill();
+        ctx.fillStyle = "rgba(255, 255, 255, 0.08)";
+        for (let i = 1; i < 3; i++) ctx.fillRect(tx + tw * 0.12, -h * 0.135 + i * h * 0.04, tw * 0.76, h * 0.012);
+    };
+    const bumper = (top, height) => {
+        if (fancy) {
+            const bg = ctx.createLinearGradient(0, top, 0, top + height);
+            bg.addColorStop(0, "#4a4a52");
+            bg.addColorStop(1, "#18181c");
+            ctx.fillStyle = bg;
+        } else {
+            ctx.fillStyle = "#333";
+        }
+        rr(-w * 0.5, top, w, height, height * 0.3);
+        ctx.fill();
+        if (fancy) {
+            ctx.fillStyle = `rgba(255, 255, 255, ${0.16 * light})`;
+            ctx.fillRect(-w * 0.48, top + height * 0.1, w * 0.96, height * 0.18);
+        }
+    };
+
     ctx.save();
     ctx.globalAlpha = alpha;
     ctx.translate(x, y);
     ctx.transform(1, 0, tilt, 1, 0, 0);
-    ctx.fillStyle = "rgba(0, 0, 0, 0.35)";
+
+    // sombra no chão
+    if (fancy) {
+        const sg = ctx.createRadialGradient(0, 0, w * 0.15, 0, 0, w * 0.62);
+        sg.addColorStop(0, "rgba(0, 0, 0, 0.5)");
+        sg.addColorStop(1, "rgba(0, 0, 0, 0)");
+        ctx.fillStyle = sg;
+    } else {
+        ctx.fillStyle = "rgba(0, 0, 0, 0.35)";
+    }
     ctx.beginPath();
-    ctx.ellipse(0, -h * 0.01, w * 0.56, h * 0.06, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, -h * 0.01, w * 0.6, h * 0.07, 0, 0, Math.PI * 2);
     ctx.fill();
-    // rodas (duplas no caminhão)
-    ctx.fillStyle = "#111";
-    ctx.fillRect(-w * 0.47, -h * 0.13, w * (kind === "truck" ? 0.2 : 0.14), h * 0.13);
-    ctx.fillRect(w * (kind === "truck" ? 0.27 : 0.33), -h * 0.13, w * (kind === "truck" ? 0.2 : 0.14), h * 0.13);
+
+    // rodas (duplas no caminhão, com um friso entre os pneus)
     if (kind === "truck") {
-        // baú
-        ctx.fillStyle = rgb([225, 228, 232].map((c) => c * shade));
-        ctx.fillRect(-w * 0.5, -h, w, h * 0.84);
-        ctx.strokeStyle = rgb([150, 155, 160].map((c) => c * shade));
+        [-0.47, 0.27].forEach((tx) => {
+            tire(tx * w, w * 0.095);
+            tire((tx + 0.105) * w, w * 0.095);
+        });
+    } else {
+        tire(-w * 0.47, w * 0.14);
+        tire(w * 0.33, w * 0.14);
+    }
+
+    if (kind === "truck") {
+        // baú: chapa clara com volume, nervuras verticais, duas portas, dobradiças e travas
+        const boxTop = -h, boxH = h * 0.84;
+        volume([225, 228, 232], boxTop, boxTop + boxH, () => rr(-w * 0.5, boxTop, w, boxH, w * 0.02));
+        ctx.strokeStyle = tone([150, 155, 160]);
         ctx.lineWidth = Math.max(1, w * 0.012);
         ctx.strokeRect(-w * 0.47, -h * 0.97, w * 0.94, h * 0.78);
         ctx.beginPath();
         ctx.moveTo(0, -h * 0.97);
         ctx.lineTo(0, -h * 0.19);
         ctx.stroke();
-        // faixa com a cor do caminhão e para-choque
-        ctx.fillStyle = rgb(color.map((c) => c * shade));
+        if (fancy) {
+            ctx.strokeStyle = "rgba(0, 0, 0, 0.08)";
+            ctx.lineWidth = Math.max(0.6, w * 0.006);
+            [-0.35, -0.23, -0.11, 0.11, 0.23, 0.35].forEach((rx) => {
+                ctx.beginPath();
+                ctx.moveTo(rx * w, -h * 0.95);
+                ctx.lineTo(rx * w, -h * 0.21);
+                ctx.stroke();
+            });
+            // dobradiças nas pontas e as travas compridas no meio das portas
+            ctx.fillStyle = tone([90, 94, 100]);
+            [-0.88, -0.62, -0.36].forEach((hy) => {
+                ctx.fillRect(-w * 0.475, hy * h, w * 0.04, h * 0.025);
+                ctx.fillRect(w * 0.435, hy * h, w * 0.04, h * 0.025);
+            });
+            ctx.fillStyle = tone([120, 124, 130], 1.1);
+            [-0.08, 0.06].forEach((lx) => ctx.fillRect(lx * w, -h * 0.9, w * 0.02, h * 0.64));
+            // brilho na quina de cima do baú
+            ctx.fillStyle = `rgba(255, 255, 255, ${0.3 * light})`;
+            rr(-w * 0.48, -h * 0.99, w * 0.96, h * 0.02, h * 0.01);
+            ctx.fill();
+        }
+        // faixa com a cor do caminhão (com brilho) e para-choque
+        if (fancy) {
+            const fg = ctx.createLinearGradient(0, -h * 0.6, 0, -h * 0.53);
+            fg.addColorStop(0, tone(color, 1.25));
+            fg.addColorStop(1, tone(color, 0.8));
+            ctx.fillStyle = fg;
+        } else {
+            ctx.fillStyle = tone(color);
+        }
         ctx.fillRect(-w * 0.5, -h * 0.6, w, h * 0.07);
-        ctx.fillStyle = "#333";
-        ctx.fillRect(-w * 0.5, -h * 0.17, w, h * 0.05);
+        bumper(-h * 0.17, h * 0.05);
+        // para-barros atrás das rodas
+        if (fancy) {
+            ctx.fillStyle = "#151518";
+            ctx.fillRect(-w * 0.48, -h * 0.12, w * 0.2, h * 0.07);
+            ctx.fillRect(w * 0.28, -h * 0.12, w * 0.2, h * 0.07);
+        }
     } else {
-        ctx.fillStyle = rgb(color.map((c) => c * shade));
-        ctx.beginPath();
-        if (ctx.roundRect) ctx.roundRect(-w * 0.5, -h, w, h * 0.88, w * 0.06);
-        else ctx.rect(-w * 0.5, -h, w, h * 0.88);
+        // ônibus: carroceria com volume, vidro traseiro com reflexos, letreiro e grade do motor
+        volume(color, -h, -h * 0.12, () => rr(-w * 0.5, -h, w, h * 0.88, w * 0.06));
+        if (fancy) {
+            // retrovisores saindo pelos lados, lá na frente
+            [-1, 1].forEach((sx) => {
+                ctx.fillStyle = "rgba(15, 15, 18, 0.85)";
+                ctx.fillRect(sx < 0 ? -w * 0.56 : w * 0.5, -h * 0.8, w * 0.06, h * 0.02);
+                ctx.fillStyle = tone(color, 0.8);
+                rr(sx < 0 ? -w * 0.6 : w * 0.54, -h * 0.86, w * 0.06, h * 0.1, w * 0.02);
+                ctx.fill();
+            });
+        }
+        ctx.save();
+        rr(-w * 0.42, -h * 0.9, w * 0.84, h * 0.32, w * 0.02);
+        if (fancy) {
+            const gg = ctx.createLinearGradient(0, -h * 0.9, 0, -h * 0.58);
+            gg.addColorStop(0, "rgba(58, 78, 108, 0.92)");
+            gg.addColorStop(1, "rgba(12, 18, 30, 0.92)");
+            ctx.fillStyle = gg;
+        } else {
+            ctx.fillStyle = "rgba(20, 30, 50, 0.85)";
+        }
         ctx.fill();
-        // vidro traseiro e letreiro
-        ctx.fillStyle = "rgba(20, 30, 50, 0.85)";
-        ctx.fillRect(-w * 0.42, -h * 0.9, w * 0.84, h * 0.32);
-        ctx.fillStyle = pal.light < 0.5 ? "#ffb347" : "#ffd36b";
-        ctx.fillRect(-w * 0.25, -h * 0.97, w * 0.5, h * 0.06);
-        // grade do motor
+        if (fancy) {
+            ctx.clip();
+            ctx.fillStyle = `rgba(255, 255, 255, ${0.08 + 0.14 * light})`;
+            ctx.beginPath();
+            ctx.moveTo(-w * 0.1, -h * 0.9);
+            ctx.lineTo(w * 0.06, -h * 0.9);
+            ctx.lineTo(-w * 0.18, -h * 0.58);
+            ctx.lineTo(-w * 0.34, -h * 0.58);
+            ctx.closePath();
+            ctx.fill();
+            ctx.beginPath();
+            ctx.moveTo(w * 0.12, -h * 0.9);
+            ctx.lineTo(w * 0.18, -h * 0.9);
+            ctx.lineTo(-w * 0.04, -h * 0.58);
+            ctx.lineTo(-w * 0.1, -h * 0.58);
+            ctx.closePath();
+            ctx.fill();
+        }
+        ctx.restore();
+        ctx.fillStyle = light < 0.5 ? "#ffb347" : "#ffd36b";
+        rr(-w * 0.25, -h * 0.97, w * 0.5, h * 0.06, h * 0.015);
+        ctx.fill();
+        if (fancy) {
+            // brilho na carroceria abaixo do vidro
+            const sh = ctx.createLinearGradient(-w * 0.46, 0, w * 0.46, 0);
+            sh.addColorStop(0, "rgba(255, 255, 255, 0)");
+            sh.addColorStop(0.3, `rgba(255, 255, 255, ${0.26 * light})`);
+            sh.addColorStop(0.7, `rgba(255, 255, 255, ${0.16 * light})`);
+            sh.addColorStop(1, "rgba(255, 255, 255, 0)");
+            ctx.fillStyle = sh;
+            rr(-w * 0.46, -h * 0.555, w * 0.92, h * 0.025, h * 0.012);
+            ctx.fill();
+        }
         ctx.fillStyle = "rgba(0, 0, 0, 0.35)";
         for (let i = 0; i < 4; i++) ctx.fillRect(-w * 0.2, -h * (0.5 - i * 0.05), w * 0.4, h * 0.02);
-        ctx.fillStyle = "#333";
-        ctx.fillRect(-w * 0.5, -h * 0.15, w, h * 0.04);
+        bumper(-h * 0.15, h * 0.04);
     }
-    // lanternas
-    const lampOn = pal.light < 0.5;
-    ctx.fillStyle = lampOn ? "#ff3b30" : "#a3241d";
-    ctx.fillRect(-w * 0.48, -h * 0.3, w * 0.1, h * 0.1);
-    ctx.fillRect(w * 0.38, -h * 0.3, w * 0.1, h * 0.1);
-    ctx.fillStyle = "#ffb347";
-    ctx.fillRect(-w * 0.48, -h * 0.36, w * 0.1, h * 0.05);
-    ctx.fillRect(w * 0.38, -h * 0.36, w * 0.1, h * 0.05);
+
+    // lanternas (vermelha embaixo, seta laranja em cima), com degradê e um ponto de brilho
+    const lampOn = light < 0.5;
+    const lamp = (lx, ly, lh, top, mid, bottom) => {
+        if (fancy) {
+            const lg = ctx.createLinearGradient(0, ly, 0, ly + lh);
+            lg.addColorStop(0, top);
+            lg.addColorStop(0.45, mid);
+            lg.addColorStop(1, bottom);
+            ctx.fillStyle = lg;
+            rr(lx, ly, w * 0.1, lh, lh * 0.2);
+            ctx.fill();
+            ctx.fillStyle = `rgba(255, 255, 255, ${0.25 + 0.3 * light})`;
+            ctx.fillRect(lx + w * 0.015, ly + lh * 0.15, w * 0.035, lh * 0.18);
+        } else {
+            ctx.fillStyle = mid;
+            ctx.fillRect(lx, ly, w * 0.1, lh);
+        }
+    };
+    [-w * 0.48, w * 0.38].forEach((lx) => {
+        lamp(lx, -h * 0.3, h * 0.1, lampOn ? "#ff9a8c" : "#e0544a", lampOn ? "#ff3b30" : "#a3241d", lampOn ? "#b3140c" : "#5e100c");
+        lamp(lx, -h * 0.36, h * 0.05, "#ffd08a", "#ffb347", "#c97a14");
+    });
+    if (lampOn) {
+        ctx.globalCompositeOperation = "lighter";
+        [-0.43, 0.43].forEach((gx) => {
+            const g = ctx.createRadialGradient(gx * w, -h * 0.25, 0, gx * w, -h * 0.25, w * 0.22);
+            g.addColorStop(0, "rgba(255, 60, 40, 0.45)");
+            g.addColorStop(1, "rgba(255, 60, 40, 0)");
+            ctx.fillStyle = g;
+            ctx.fillRect(gx * w - w * 0.22, -h * 0.25 - w * 0.22, w * 0.44, w * 0.44);
+        });
+    }
     ctx.restore();
 };
 
@@ -2068,13 +2484,13 @@ const drawSprites = (visible, pal) => {
         const scale = lerp(p1.scale, p2.scale, t);
         const roadX = lerp(p1.x, p2.x, t);
         const y = lerp(p1.y, p2.y, t);
-        const x = roadX + scale * item.offset * ROAD_W * (view.w / 2);
+        const x = roadX + scale * item.offset * ROAD_W * view.sx;
         if (y > clip + 2 && !item.car) return; // escondido atrás de uma curva
         const alpha = clamp(fog * 1.15, 0, 1);
 
         // Pista plana: objetos nunca ficam atrás de morros, então não é preciso recortar.
         if (item.car) {
-            const w = CAR_W * scale * (view.w / 2);
+            const w = CAR_W * scale * view.sx;
             const tilt = item.car.bump > 0 ? Math.sin(state.time * 40) * 0.1 * (item.car.bump / 0.6) : 0;
             if (item.car.kind) drawHeavy(x, y, w * item.car.wide, item.car.kind, item.car.rgb, pal, { alpha, tilt });
             else drawCar(x, y, w, item.car.rgb, pal, { alpha, tilt, number: item.car.number });
@@ -2082,14 +2498,14 @@ const drawSprites = (visible, pal) => {
             drawGantry(roadX, y, scale, item.gantry, pal, alpha);
         } else {
             const s = item.sprite;
-            if (s.type === "tree") drawTree(x, y, 700 * (s.scale || 1) * scale * (view.w / 2), pal, alpha);
-            else if (s.type === "post") drawPost(x, y, 90 * scale * (view.w / 2), pal, alpha);
-            else if (s.type === "sign") drawSign(x, y, 260 * scale * (view.w / 2), s.dir, pal, alpha);
-            else if (s.type === "house") drawHouse(x, y, 1100 * (s.scale || 1) * scale * (view.w / 2), s.color, s.roof, pal, alpha);
-            else if (s.type === "building") drawBuilding(x, y, 1300 * (s.scale || 1) * scale * (view.w / 2), s.floors, s.color, pal, alpha);
-            else if (s.type === "garage") drawGarage(x, y, 1500 * scale * (view.w / 2), pal, alpha);
-            else if (s.type === "pitSign") drawPitSign(x, y, 300 * scale * (view.w / 2), pal, alpha);
-            else if (s.type === "lamp") drawLamp(x, y, 110 * scale * (view.w / 2), Math.sign(s.offset), pal, alpha);
+            if (s.type === "tree") drawTree(x, y, 700 * (s.scale || 1) * scale * view.sx, pal, alpha);
+            else if (s.type === "post") drawPost(x, y, 90 * scale * view.sx, pal, alpha);
+            else if (s.type === "sign") drawSign(x, y, 260 * scale * view.sx, s.dir, pal, alpha);
+            else if (s.type === "house") drawHouse(x, y, 1100 * (s.scale || 1) * scale * view.sx, s.color, s.roof, pal, alpha);
+            else if (s.type === "building") drawBuilding(x, y, 1300 * (s.scale || 1) * scale * view.sx, s.floors, s.color, pal, alpha);
+            else if (s.type === "garage") drawGarage(x, y, 1500 * scale * view.sx, pal, alpha);
+            else if (s.type === "pitSign") drawPitSign(x, y, 300 * scale * view.sx, pal, alpha);
+            else if (s.type === "lamp") drawLamp(x, y, 110 * scale * view.sx, Math.sign(s.offset), pal, alpha);
         }
     });
 };
@@ -2120,9 +2536,9 @@ const drawHeadlights = (pal) => {
 const drawNitroFlames = (p) => {
     ctx.save();
     ctx.globalCompositeOperation = "lighter";
-    [-0.28, 0.28].forEach((side) => {
+    [-EXHAUST_X, EXHAUST_X].forEach((side) => {
         const fx = p.x + p.w * side;
-        const fy = p.y - p.h * 0.12;
+        const fy = p.y - p.h * 0.15;
         const len = p.h * (0.35 + Math.random() * 0.25);
         const g = ctx.createLinearGradient(fx, fy, fx, fy + len);
         g.addColorStop(0, "rgba(160, 220, 255, 0.95)");
@@ -2637,8 +3053,10 @@ const render = () => {
     const dmg = damageRatio();
     // Muito amassado: a carroceria fica torta para o lado que mais apanhou.
     const lean = state.dents.reduce((sum, d) => sum + Math.sign(d.x), 0) * 0.012 * dmg;
+    // Luz de freio acesa enquanto o pé estiver no freio (mesmo depois de o carro parar)
     drawCar(p.x, p.y, p.w, me.rgb, pal, {
-        player: true, tilt: tilt + wobble + lean, braking: braking() && state.speed > 0, number: me.number,
+        player: true, tilt: tilt + wobble + lean,
+        braking: braking() && (state.phase === "playing" || state.phase === "countdown"), number: me.number,
         dents: state.dents, damage: dmg,
     });
     if (state.nitroOn) drawNitroFlames(p);
@@ -2803,6 +3221,18 @@ carSel.addEventListener("change", () => {
         storage.set(STEER_KEY, String(steerSens));
     });
 }
+{
+    const cameraSel = document.getElementById("camera");
+    const saved = storage.get(CAMERA_KEY);
+    cameraMode = CAMERAS[saved] ? saved : "perto";
+    cameraSel.value = cameraMode;
+    cameraSel.addEventListener("change", () => {
+        cameraMode = CAMERAS[cameraSel.value] ? cameraSel.value : "perto";
+        storage.set(CAMERA_KEY, cameraMode);
+        fitCanvas();
+        menuTop = "__"; // o carro mudou de tamanho: reposiciona o menu
+    });
+}
 damageSel.value = String(settings.damage);
 damageSel.addEventListener("change", () => {
     settings.damage = DAMAGE_LEVELS.includes(Number(damageSel.value)) ? Number(damageSel.value) : 0;
@@ -2827,6 +3257,24 @@ const primaryAction = () => {
     else resetGame();
     canvas.focus();
 };
+// Pausa: continuar, ou voltar à tela inicial do jogo (menu com as opções) sem sair do Dino Rally
+const pauseActions = document.getElementById("pause-actions");
+const deskPause = document.getElementById("btn-pause");
+const goHome = () => {
+    resetGame(true);
+    state.phase = "start";
+    menuTop = "__";
+    canvas.focus();
+};
+document.getElementById("btn-resume").addEventListener("click", () => {
+    if (state.phase === "paused") state.phase = state.resumePhase;
+    canvas.focus();
+});
+document.getElementById("btn-home").addEventListener("click", goHome);
+deskPause.addEventListener("click", () => {
+    if (state.phase === "playing" || state.phase === "countdown") pause();
+    canvas.focus();
+});
 btnStart.addEventListener("click", () => {
     sound.ensure();
     primaryAction();
@@ -2842,6 +3290,8 @@ const syncMenu = () => {
     const key = `${state.phase}|${settings.mode}|${state.level}`;
     if (key === menuKey) return;
     menuKey = key;
+    pauseActions.hidden = state.phase !== "paused";
+    deskPause.hidden = isTouch || (state.phase !== "playing" && state.phase !== "countdown");
     const open = MENU_PHASES.has(state.phase);
     menu.hidden = !open;
     const race = settings.mode === "race";
