@@ -56,10 +56,30 @@ sem dependências). Quem cria a partida recebe um código de 4 letras; na mesma 
 `http://<IP-do-anfitrião>:8080`, escolhem o jogo → **Online** e digitam o código.
 
 No GitHub Pages (só arquivos estáticos) os modos locais funcionam, mas o online precisa de um servidor.
-Para jogar online à distância com o site no GitHub Pages, rode o `server.js` num serviço com Node.js
-(Render, Fly.io, Railway…: a porta vem da variável `PORT`) e ponha o endereço dele em `SERVER`, no
-`assets/online.js` (ex.: `const SERVER = "https://dinogames.onrender.com";`). Sem isso, o Xadrez ainda pode ser
-jogado à distância pelo modo **Por link (WhatsApp)**.
+O servidor online do DinoGames roda no **Render**: **https://dinogames.onrender.com** (o mesmo `server.js`; a
+porta vem da variável `PORT`). O endereço fica em `SERVER`, no `assets/online.js`:
+
+- aberto pelo GitHub Pages (ou outro site só de arquivos), o online conecta em `SERVER`;
+- aberto pelo próprio Render ou com `npm start` (localhost / IP da rede), conecta no endereço da página.
+
+Para trocar de serviço (Fly.io, Railway…), basta mudar `SERVER`. Vazio = online só com `npm start`.
+
+**Servidor dormindo e reconexão** (`DinoOnline.connect`, em `assets/online.js`, usado pelos quatro jogos):
+
+- O plano grátis do Render "dorme" depois de ~15 min sem uso e leva até ~1 minuto para acordar. Ao criar ou
+  entrar numa partida, o jogo continua tentando por até 90 s e mostra no topo o aviso
+  **Acordando o servidor online… Ns** (com **Cancelar**). Esgotado o tempo: **↻ Tentar de novo** ou **✕**.
+- Se a conexão cair no meio da partida, o jogo reconecta sozinho e volta para a mesma sala (aviso
+  **A conexão caiu. Reconectando…**). A sala fica guardada 10 min no servidor depois que todos saem.
+- Cada página aberta tem um identificador (`cid`, só na memória): quem volta recupera o próprio lugar (mesma cor),
+  mesmo que o servidor ainda não tenha percebido a queda da conexão antiga (celular sem sinal).
+- Enquanto conectado, o jogo manda um `ping` a cada 25 s para a conexão não ser derrubada por ficar parada.
+- Se o servidor reiniciou (deploy novo ou ele dormiu), as salas se perdem: aparece
+  "Não deu para voltar à partida" e é preciso criar outra.
+
+**Xadrez por link (WhatsApp)** não usa servidor: a partida vai inteira no link (`?j=e2e4.e7e5&v=w`), montado com o
+endereço da página aberta. Funciona pelo GitHub Pages, pelo Render ou no PC — mas mande o link a partir do site
+publicado (um link de `localhost` não abre no celular do amigo).
 
 ## Nova versão
 
@@ -92,7 +112,7 @@ assets/combobox.js    # lista dos <select> no celular (modelo do PCF) e texto en
 Maze/maze-server.js   # partidas online do Labirinto (usado pelo server.js)
 Xadrez/xadrez-server.js · Damas/damas-server.js · AeroHockey/aero-server.js  # partidas online (usados pelo server.js)
 AeroHockey/aero-core.js  # física da mesa, usada pela tela e pelo servidor
-assets/online.js      # endereço do servidor online (vazio = o próprio site; preencha para o GitHub Pages)
+assets/online.js      # endereço do servidor online (Render) e conexão com aviso de servidor acordando e reconexão
 SigaDino/sounds.js    # opções de som do Siga o Dino (geradas ou arquivos)
 SigaDino/music.js     # leitura do código de notas (Executar música)
 SigaDino/musicas/     # músicas do jogo em .txt + lista.js (a lista 🎼 Músicas: para incluir uma, só o .txt e uma linha lá)

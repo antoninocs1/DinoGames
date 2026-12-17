@@ -142,6 +142,20 @@ setInterval(() => {
     });
 }, 1000 / SIM_HZ).unref?.();
 
+// Quem volta depois de cair (mesmo cid, de assets/online.js) recupera o próprio lugar, mesmo que o
+// servidor ainda não tenha percebido a queda da conexão antiga (celular sem sinal, por exemplo).
+const reclaim = (room, keys, cid) => {
+    if (!cid) return null;
+    const key = keys.find((k) => room.players[k]?.cid === cid);
+    if (key === undefined) return null;
+    const old = room.players[key];
+    room.players[key] = null;
+    old.room = null; // a saída da conexão antiga não mexe mais na sala
+    old.finish();
+    return key;
+};
+const cidOf = (msg) => (typeof msg.cid === "string" ? msg.cid.slice(0, 32) : "");
+
 const seat = (conn, room, index, port) => {
     conn.room = room;
     conn.index = index;
@@ -181,13 +195,15 @@ exports.attach = (server) => {
 
         new Connection(socket, address, (conn, msg) => {
             const room = conn.room;
+            if ((msg.type === "create" || msg.type === "join") && !room) conn.cid = cidOf(msg);
             if (msg.type === "create" && !room) {
                 seat(conn, createRoom(msg), 0, port);
             } else if (msg.type === "join" && !room) {
                 const code = String(msg.code || "").trim().toUpperCase();
                 const r = rooms.get(code);
                 if (!r) { conn.send({ type: "error", message: `Não existe partida com o código ${code || "(vazio)"}.` }); return; }
-                const index = !r.players[0] ? 0 : !r.players[1] ? 1 : -1;
+                const mine = reclaim(r, [0, 1], conn.cid);
+                const index = mine !== null ? mine : !r.players[0] ? 0 : !r.players[1] ? 1 : -1;
                 if (index < 0) { conn.send({ type: "error", message: "Essa partida já tem os dois jogadores." }); return; }
                 seat(conn, r, index, port);
             } else if (!room) {

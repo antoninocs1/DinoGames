@@ -928,33 +928,22 @@ class OnlineScreen {
             this.fail("O modo online precisa do servidor do DinoGames.", "Rode \"npm start\" e abra http://localhost:8080 (ou configure o servidor em assets/online.js).");
             return;
         }
-        let ws;
-        try {
-            ws = new WebSocket(window.DinoOnline.url("maze-ws"));
-        } catch {
-            this.fail("Não foi possível conectar.");
-            return;
-        }
+        const hello = this.host
+            ? { type: "create", hazards: settings.hazards, portrait: isPortrait() }
+            : { type: "join", code: this.code };
+        const ws = window.DinoOnline.connect("maze-ws", hello, {
+            onOpen: () => { if (!this.match) this.status = this.host ? "Criando a partida..." : `Entrando na partida ${this.code}...`; },
+            onStatus: (text) => { if (!this.match) this.status = text === "Conectando…" ? "Conectando ao servidor..." : text; else this.notice(text); },
+            onMessage: (msg) => {
+                if (msg.type === "welcome") this.welcome(msg);
+                else if (msg.type === "error") this.fail(msg.message);
+                else if (msg.type === "state") this.receive(msg.s);
+            },
+            // Caiu no meio da partida: volta para a mesma sala com o código.
+            rejoin: () => (this.match && !this.failed && screen === this ? { type: "join", code: this.code } : null),
+            onDown: (message) => { if (!this.failed && screen === this) this.fail(message); },
+        });
         this.ws = ws;
-        ws.onopen = () => {
-            this.status = this.host ? "Criando a partida..." : `Entrando na partida ${this.code}...`;
-            ws.send(JSON.stringify(this.host
-                ? { type: "create", hazards: settings.hazards, portrait: isPortrait() }
-                : { type: "join", code: this.code }));
-        };
-        ws.onmessage = (e) => {
-            let msg;
-            try { msg = JSON.parse(e.data); } catch { return; }
-            if (msg.type === "welcome") this.welcome(msg);
-            else if (msg.type === "error") this.fail(msg.message);
-            else if (msg.type === "state") this.receive(msg.s);
-        };
-        ws.onerror = () => {
-            if (!this.match) this.fail("Não foi possível conectar ao servidor online.", "O modo online funciona quando o DinoGames roda com \"npm start\".");
-        };
-        ws.onclose = () => {
-            if (!this.failed && screen === this) this.fail(this.match ? "A conexão com a partida caiu." : "Não foi possível conectar ao servidor online.");
-        };
     }
 
     welcome(msg) {
@@ -977,7 +966,7 @@ class OnlineScreen {
         this.status = message;
         this.extra = extra;
         sfx.play("error");
-        try { this.ws?.close(); } catch { /* já fechado */ }
+        this.ws?.close();
     }
 
     notice(str) {
@@ -1031,8 +1020,8 @@ class OnlineScreen {
     frame(dt) {
         // Envia a direção quando ela muda
         const dir = touchDir.d !== NONE ? touchDir.d : pollDir("both");
-        if (this.ws?.readyState === 1 && this.playerId >= 0 && dir !== this.lastDir) {
-            this.ws.send(JSON.stringify({ type: "dir", d: dir }));
+        if (this.ws?.open && this.playerId >= 0 && dir !== this.lastDir) {
+            this.ws.send({ type: "dir", d: dir });
             this.lastDir = dir;
         }
 
@@ -1073,7 +1062,7 @@ class OnlineScreen {
 
     dispose() {
         this.failed = true;
-        try { this.ws?.close(); } catch { /* já fechado */ }
+        this.ws?.close();
     }
 }
 

@@ -118,6 +118,20 @@ setInterval(() => {
     });
 }, 250).unref?.();
 
+// Quem volta depois de cair (mesmo cid, de assets/online.js) recupera o próprio lugar, mesmo que o
+// servidor ainda não tenha percebido a queda da conexão antiga (celular sem sinal, por exemplo).
+const reclaim = (room, keys, cid) => {
+    if (!cid) return null;
+    const key = keys.find((k) => room.players[k]?.cid === cid);
+    if (key === undefined) return null;
+    const old = room.players[key];
+    room.players[key] = null;
+    old.room = null; // a saída da conexão antiga não mexe mais na sala
+    old.finish();
+    return key;
+};
+const cidOf = (msg) => (typeof msg.cid === "string" ? msg.cid.slice(0, 32) : "");
+
 const seat = (conn, room, color, port) => {
     conn.room = room;
     conn.color = color;
@@ -155,6 +169,7 @@ exports.attach = (server) => {
 
         new Connection(socket, address, (conn, msg) => {
             const room = conn.room;
+            if ((msg.type === "create" || msg.type === "join") && !room) conn.cid = cidOf(msg);
             if (msg.type === "create" && !room) {
                 const r = { code: newCode(), players: { w: null, b: null }, clockSetting: parseClock(msg.clock) };
                 resetGame(r);
@@ -165,7 +180,7 @@ exports.attach = (server) => {
                 const code = String(msg.code || "").trim().toUpperCase();
                 const r = rooms.get(code);
                 if (!r) { conn.send({ type: "error", message: `Não existe partida com o código ${code || "(vazio)"}.` }); return; }
-                const color = !r.players.w ? "w" : !r.players.b ? "b" : null;
+                const color = reclaim(r, ["w", "b"], conn.cid) || (!r.players.w ? "w" : !r.players.b ? "b" : null);
                 if (!color) { conn.send({ type: "error", message: "Essa partida já tem os dois jogadores." }); return; }
                 seat(conn, r, color, port);
             } else if (!room) {

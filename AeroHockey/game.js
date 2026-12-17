@@ -607,26 +607,31 @@
         connect(first) {
             this.leave(true);
             if (!window.DinoOnline?.available()) { this.statusText = window.DinoOnline?.missing || "O online precisa do servidor do DinoGames (npm start)."; showOnlineMenu(); return; }
-            let ws;
-            try { ws = new WebSocket(window.DinoOnline.url("aero-ws")); } catch { this.statusText = "Não foi possível conectar ao servidor online."; showOnlineMenu(); return; }
+            const ws = window.DinoOnline.connect("aero-ws", first, {
+                onMessage: (msg) => { if (this.ws === ws) this.onMessage(msg); },
+                onStatus: (text) => {
+                    if (this.ws !== ws) return;
+                    this.statusText = text;
+                    if (this.code) setStatus(text); else showOnlineMenu();
+                },
+                // Caiu no meio da partida: volta para a mesma sala com o código.
+                rejoin: () => (this.code ? { type: "join", code: this.code } : null),
+                onDown: (message) => {
+                    if (this.ws !== ws) return;
+                    this.leave(true);
+                    this.statusText = message;
+                    if (online()) { score[0] = score[1] = 0; resetAll(); fit(); renderScore(); showOnlineMenu(); }
+                },
+            });
             this.ws = ws;
             this.statusText = "Conectando…";
             showOnlineMenu();
-            ws.onopen = () => ws.send(JSON.stringify(first));
-            ws.onmessage = (e) => { try { this.onMessage(JSON.parse(e.data)); } catch { /* ignora */ } };
-            ws.onclose = () => {
-                if (this.ws !== ws) return;
-                const had = !!this.code;
-                this.leave(true);
-                this.statusText = had ? "A conexão caiu. Entre de novo com o código para continuar." : "Não foi possível conectar ao servidor online (rode o DinoGames com npm start).";
-                if (online()) { score[0] = score[1] = 0; resetAll(); fit(); renderScore(); showOnlineMenu(); }
-            };
         },
-        send(obj) { if (this.ws?.readyState === 1) this.ws.send(JSON.stringify(obj)); },
+        send(obj) { this.ws?.send(obj); },
         leave(silent) {
             const ws = this.ws;
             this.ws = null; this.code = ""; this.cfg = null; this.snap = null; this.round = -1; this.players = [false, false]; this.rematch = [];
-            if (ws) try { ws.close(); } catch { /* já fechado */ }
+            ws?.close();
             if (!silent) this.statusText = "";
         },
         onMessage(msg) {
