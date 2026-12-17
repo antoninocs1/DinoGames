@@ -55,7 +55,9 @@ h1 { margin: 0; font: 700 26px Georgia, "Times New Roman", serif; letter-spacing
     color: var(--text); font-family: inherit; font-size: 13px; font-weight: 600; appearance: none; cursor: pointer;
 }
 .field select:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
-body.modo-dois .cpu-only { display: none; }
+body.modo-dois .cpu-only, body[data-mode="online"] .cpu-only { display: none; }
+body.modo-dois .color-field { display: none; }
+body:not([data-mode="online"]) .online-only { display: none !important; }
 
 /* ---------- Layout ---------- */
 .layout {
@@ -240,6 +242,19 @@ body.modo-dois .cpu-only { display: none; }
 .score-row strong { font-size: 22px; color: var(--gold-2); }
 .score-row span { font-size: 11px; color: var(--muted); }
 .draw-info p { margin: 4px 0 0; font-size: 13px; }
+
+/* Online */
+.net .net-row { display: flex; gap: 6px; flex-wrap: wrap; }
+.net .net-row[hidden] { display: none; }
+.net input {
+    flex: 1; min-width: 0; max-width: 90px; padding: 8px 10px; border-radius: 9px; border: 1px solid var(--line);
+    background: #0f1520; color: var(--text); font-family: inherit; font-size: 13px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: .15em; text-align: center;
+}
+.net input:focus { outline: 2px solid var(--gold); outline-offset: 0; }
+.net-info { margin: 8px 0; font-size: 12.5px; line-height: 1.5; color: #c5ccd6; }
+.net-info strong { color: var(--gold-2); }
+.net-info .code { font: 800 22px ui-monospace, Consolas, monospace; letter-spacing: .2em; color: var(--gold-2); }
 .draw-info strong { color: var(--gold-2); }
 
 .moves {

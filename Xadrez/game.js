@@ -1475,11 +1475,11 @@
     // =================================================================
     const net = {
         ws: null, ready: false, code: "", players: null, statusText: "", drawOffer: null, ips: [], port: 0,
-        url() { return `${location.protocol === "https:" ? "wss" : "ws"}://${location.host}${location.pathname.replace(/[^/]*$/, "")}xadrez-ws`; },
+        url() { return window.DinoOnline.url("xadrez-ws"); },
         connect(first) {
             this.leave(true);
-            if (location.protocol === "file:" || /github\.io$/.test(location.hostname)) {
-                this.statusText = "O online precisa do servidor do DinoGames (npm start). Para jogar à distância sem servidor, escolha o modo “Por link (WhatsApp)”.";
+            if (!window.DinoOnline?.available()) {
+                this.statusText = "O online precisa do servidor do DinoGames (npm start ou o endereço em assets/online.js). Para jogar à distância sem servidor, escolha o modo “Por link (WhatsApp)”.";
                 render();
                 return;
             }

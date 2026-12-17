@@ -96,7 +96,7 @@ window.DINO_GAMES = [
         icon: "checkers",
         path: "Damas/index.html",
         color: "#ef4444",
-        description: "Jogo de damas com as regras oficiais da CBD: captura obrigatória, Lei da Maioria e dama voadora. Contra o computador (4 níveis) ou 2 jogadores.",
+        description: "Jogo de damas com as regras oficiais da CBD: captura obrigatória, Lei da Maioria e dama voadora. Contra o computador (4 níveis), 2 jogadores ou online com código.",
         controls: [
             ["Clique / toque", "Escolher peça e casa"],
             ["Arrastar", "Segurar a peça e soltar na casa"],
@@ -269,7 +269,7 @@ window.DINO_GAMES = [
         icon: "hockey",
         path: "AeroHockey/index.html",
         color: "#38bdf8",
-        description: "Hóquei de mesa de ar: leve o disco até o gol do adversário. Contra o computador (3 níveis) ou 2 jogadores, com mouse, dedo ou teclado; partida até 5, 7 ou 10 gols.",
+        description: "Hóquei de mesa de ar: leve o disco até o gol do adversário. Contra o computador (3 níveis), 2 jogadores ou online com código, com mouse, dedo ou teclado; partida até 5, 7 ou 10 gols.",
         controls: [
             ["Mouse / dedo", "Mover o rebatedor"],
             ["Setas + Espaço", "Jogador 1: mover e bater forte"],

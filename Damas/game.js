@@ -129,6 +129,7 @@
     let flash = null;      // mensagem temporária
     let flashTimer = 0;
     let aiToken = 0;
+    let played = [];       // lances jogados ("origem>caminho"), para comparar com o servidor online
 
     // =================================================================
     // Computador (Web Worker quando possível, para não travar a tela)
@@ -173,9 +174,32 @@
     // Partida
     // =================================================================
     function newGame() {
+        if (mode === "online" && net.code) {
+            // Online: a nova partida é a revanche (cores trocadas) na mesma sala.
+            if (over) { ui.overlay.hidden = true; net.send({ type: "rematch" }); setFlash("Revanche pedida. Quando o adversário aceitar, começa com as cores trocadas.", 4000); }
+            else setFlash("A partida online está em andamento. Para sair, toque em Sair.");
+            return;
+        }
+        startGame(mode === "online" ? WHITE : null);
+    }
+
+    /** Começa do zero. color: cor de quem está neste aparelho (null = a da opção "Suas peças"). */
+    function startGame(color) {
         aiToken++;
-        humanColor = colorPref === "0" ? (Math.random() < 0.5 ? WHITE : BLACK) : Number(colorPref);
-        flipped = mode === "cpu" && humanColor === BLACK;
+        humanColor = color ?? (colorPref === "0" ? (Math.random() < 0.5 ? WHITE : BLACK) : Number(colorPref));
+        flipped = mode !== "two" && humanColor === BLACK;
+        resetState();
+        flash = null; clearTimeout(flashTimer);
+        ui.overlay.hidden = true;
+        ui.board.querySelectorAll(".piece").forEach((el) => el.remove());
+        buildBoard();
+        if (mode === "cpu") setFlash(humanColor === WHITE ? "Você joga com as brancas e começa." : "Você joga com as pretas. O computador começa.");
+        if (mode !== "online" || net.code) audio.start();
+        render();
+        maybeComputer();
+    }
+
+    function resetState() {
         board = E.initialBoard();
         ids = new Int32Array(64);
         nextId = 1;
@@ -189,16 +213,26 @@
         lost = { [WHITE]: 0, [BLACK]: 0 };
         over = null;
         snapshots = [];
+        played = [];
         selected = null; prefix = []; hint = null; busy = false; thinking = false;
+        legal = E.generateMoves(board, turn);
+    }
+
+    /** Online: monta a partida com os lances vindos do servidor (sem animação nem som). */
+    function loadMoves(list) {
+        aiToken++;
+        resetState();
+        for (const mv of list) {
+            const m = legal.find((x) => moveKey(x) === moveKey(mv));
+            if (!m) break;
+            applyMove(m);
+        }
+        selected = null; prefix = []; hint = null;
         ui.overlay.hidden = true;
         ui.board.querySelectorAll(".piece").forEach((el) => el.remove());
-        legal = E.generateMoves(board, turn);
         buildBoard();
-        if (mode === "cpu") setFlash(humanColor === WHITE ? "Você joga com as brancas e começa." : "Você joga com as pretas. O computador começa.");
-        audio.start();
-        render();
-        maybeComputer();
     }
+    const moveKey = (m) => `${m.from}>${m.path.join(">")}`;
 
     const positionKey = () => `${turn}:${board.join("")}`;
 
@@ -211,11 +245,11 @@
 
     function restore(s) {
         board = s.board; ids = s.ids; turn = s.turn; kingPlies = s.kingPlies; endPlies = s.endPlies;
-        posHistory.length = s.pos; log.length = s.log; lastMove = s.lastMove; lost = s.lost;
+        posHistory.length = s.pos; log.length = s.log; played.length = s.log; lastMove = s.lastMove; lost = s.lost;
     }
 
     function undo() {
-        if (!snapshots.length || (busy && !thinking)) return;
+        if (!snapshots.length || (busy && !thinking) || mode === "online") return;
         aiToken++;
         thinking = false; busy = false;
         selected = null; prefix = []; hint = null;
@@ -229,24 +263,11 @@
         maybeComputer();
     }
 
-    // Regras de empate dos finais (art. 99 e 100 das regras da CBD).
-    function endgameRule() {
-        const n = E.count(board);
-        const w = { k: n.wk, m: n.wm }, b = { k: n.bk, m: n.bm };
-        const is = (x, k, m) => x.k === k && x.m === m;
-        const art99 = (x, y) => (is(x, 2, 0) && (is(y, 2, 0) || is(y, 1, 0) || is(y, 1, 1))) ||
-            (is(x, 1, 0) && (is(y, 1, 0) || is(y, 1, 1)));
-        if (art99(w, b) || art99(b, w)) return "art99";
-        const loneOnDiagonal = (color) => {
-            for (let sq = 0; sq < 64; sq++) if (board[sq] === color * 2) return E.onLongDiagonal(sq);
-            return false;
-        };
-        if (is(b, 1, 0) && w.k >= 1 && w.k + w.m === 3 && loneOnDiagonal(BLACK)) return "art100";
-        if (is(w, 1, 0) && b.k >= 1 && b.k + b.m === 3 && loneOnDiagonal(WHITE)) return "art100";
-        return null;
-    }
+    // Regras de empate dos finais (art. 99 e 100 das regras da CBD) — ficam no engine.js.
+    const endgameRule = () => E.endgameRule(board);
 
-    function commit(m) {
+    /** Aplica o lance no estado (sem som nem desenho). */
+    function applyMove(m) {
         snapshot();
         const mover = turn;
         const movingId = ids[m.from];
@@ -258,6 +279,7 @@
         ids[m.to] = movingId;
         lost[-mover] += m.captures.length;
         log.push(E.notation(m) + (promoted ? "D" : ""));
+        played.push(moveKey(m));
         lastMove = m;
         kingPlies = wasKing && !m.captures.length ? kingPlies + 1 : 0;
         turn = -turn;
@@ -265,6 +287,14 @@
         endPlies = endgameRule() ? endPlies + 1 : 0;
         selected = null; prefix = []; hint = null;
         legal = E.generateMoves(board, turn);
+        return { movingId, promoted };
+    }
+
+    /** Lance feito: aplica, toca o som e confere o fim. remote = veio do adversário online. */
+    function commit(m, remote = false) {
+        if (mode === "online" && !remote) net.send({ type: "move", from: m.from, path: m.path });
+        if (remote) { flash = null; clearTimeout(flashTimer); } // chegou a sua vez: o aviso antigo sai
+        const { movingId, promoted } = applyMove(m);
 
         if (m.captures.length) audio.remove(m.captures.length);
         else audio.place();
@@ -277,7 +307,7 @@
             }, 30);
         }
 
-        checkEnd();
+        if (mode !== "online") checkEnd(); // online: o servidor decide o fim e avisa
         render();
         maybeComputer();
     }
@@ -313,11 +343,11 @@
         if (winner === 0) {
             scores[key][1]++;
             title = "Empate"; icon = "🤝"; sound = "draw";
-        } else if (mode === "cpu") {
+        } else if (mode === "cpu" || mode === "online") {
             const human = winner === humanColor;
             scores[key][human ? 0 : 2]++;
-            title = human ? "Você venceu!" : "O computador venceu";
-            icon = human ? "🏆" : "🤖";
+            title = human ? "Você venceu!" : mode === "online" ? "O adversário venceu" : "O computador venceu";
+            icon = human ? "🏆" : mode === "online" ? "🎲" : "🤖";
             sound = human ? "win" : "lose";
         } else {
             scores[key][winner === WHITE ? 0 : 2]++;
@@ -331,6 +361,7 @@
             $("overlay-icon").textContent = icon;
             $("overlay-title").textContent = title;
             $("overlay-text").textContent = reason;
+            $("overlay-new").textContent = mode === "online" ? "↻ Revanche" : "Nova partida";
             ui.overlay.hidden = false;
             if (sound === "win") confetti();
         }, 650);
@@ -339,7 +370,7 @@
     // =================================================================
     // Jogadas do humano
     // =================================================================
-    const humanTurn = () => !over && !busy && !thinking && (mode === "two" || turn === humanColor);
+    const humanTurn = () => !over && !busy && !thinking && (mode === "two" || turn === humanColor) && (mode !== "online" || net.ready);
     const mustCapture = () => legal.length > 0 && legal[0].captures.length > 0;
     const movable = () => new Set(legal.map((m) => m.from));
     const candidates = () => legal.filter((m) => m.from === selected && prefix.every((sq, i) => m.path[i] === sq));
@@ -349,6 +380,7 @@
         audio.ensure();
         if (!humanTurn()) {
             if (thinking) setFlash("Aguarde: o computador está pensando…");
+            else if (mode === "online" && net.ready && !over && !busy && turn !== humanColor) setFlash("Aguarde o lance do adversário.");
             return;
         }
         const piece = board[sq];
@@ -413,7 +445,7 @@
     }
 
     async function showHint() {
-        if (!humanTurn()) return;
+        if (!humanTurn() || mode === "online") return;
         const token = aiToken;
         busy = true;
         setFlash("Procurando um bom lance…", 5000);
@@ -441,21 +473,26 @@
         await sleep(Math.max(0, 450 - (Date.now() - started)));
         if (token !== aiToken) return;
         thinking = false;
+        if (await animate(move, token)) commit(move);
+    }
+
+    /** Mostra a peça andando casa a casa (lance do computador ou do adversário online). */
+    async function animate(move, token) {
         busy = true;
         selected = move.from;
         prefix = [];
         render();
         await sleep(260);
         for (let i = 0; i < move.path.length - 1; i++) {
-            if (token !== aiToken) return;
+            if (token !== aiToken) return false;
             prefix.push(move.path[i]);
             audio.jump();
             render();
             await sleep(340);
         }
-        if (token !== aiToken) return;
+        if (token !== aiToken) return false;
         busy = false;
-        commit(move);
+        return true;
     }
 
     // =================================================================
@@ -550,7 +587,9 @@
         const n = E.count(board);
         const men = color === WHITE ? n.wm : n.bm;
         const kings = color === WHITE ? n.wk : n.bk;
-        const name = mode === "cpu" ? (color === humanColor ? "Você" : `Computador · ${LEVEL_NAMES[level]}`) : (color === WHITE ? "Brancas" : "Pretas");
+        const name = mode === "cpu" ? (color === humanColor ? "Você" : `Computador · ${LEVEL_NAMES[level]}`)
+            : mode === "online" ? (color === humanColor ? "Você" : net.players?.[color] ? "Adversário" : "Aguardando adversário…")
+            : (color === WHITE ? "Brancas" : "Pretas");
         const active = !over && turn === color;
         const capturedCls = color === WHITE ? "black" : "white";
         const taken = lost[-color];
@@ -565,14 +604,16 @@
 
     function statusText() {
         if (flash) return flash;
+        if (mode === "online" && !net.ready && !over) return net.statusText || "Online: crie uma partida ou entre com um código.";
         if (over) {
             if (over.winner === 0) return `Empate. ${over.reason}`;
             if (mode === "cpu") return over.winner === humanColor ? "Você venceu! 🏆" : "O computador venceu.";
+            if (mode === "online") return over.winner === humanColor ? `Você venceu! 🏆 ${over.reason}` : `O adversário venceu. ${over.reason}`;
             return `Vitória das ${COLOR_NAME[over.winner]}!`;
         }
         if (thinking) return "Computador pensando…";
         if (prefix.length && !busy) return "Continue capturando com a mesma peça.";
-        const who = mode === "cpu" ? (turn === humanColor ? "Sua vez" : "Vez do computador") : `Vez das ${COLOR_NAME[turn]}`;
+        const who = mode !== "two" ? (turn === humanColor ? "Sua vez" : mode === "online" ? "Vez do adversário" : "Vez do computador") : `Vez das ${COLOR_NAME[turn]}`;
         if (mustCapture()) {
             const n = legal[0].captures.length;
             return `${who} — captura obrigatória${n > 1 ? ` de ${n} peças` : ""}`;
@@ -610,13 +651,13 @@
         ui.drawInfo.innerHTML = `<h2>Contagem para empate</h2>${items.map((t) => `<p>${t}</p>`).join("")}`;
     }
 
-    const scoreKey = () => (mode === "cpu" ? `cpu-${level}` : "two");
+    const scoreKey = () => (mode === "cpu" ? `cpu-${level}` : mode === "online" ? "online" : "two");
     function loadScores() {
         try { return JSON.parse(storage.get(KEYS.score)) || {}; } catch { return {}; }
     }
     function renderScore() {
         const [a, d, b] = loadScores()[scoreKey()] || [0, 0, 0];
-        const [la, lb] = mode === "cpu" ? ["Você", `CPU (${LEVEL_NAMES[level]})`] : ["Brancas", "Pretas"];
+        const [la, lb] = mode === "cpu" ? ["Você", `CPU (${LEVEL_NAMES[level]})`] : mode === "online" ? ["Você", "Adversário"] : ["Brancas", "Pretas"];
         ui.score.innerHTML = `
             <div><strong>${a}</strong><span>${la}</span></div>
             <div><strong>${d}</strong><span>Empates</span></div>
@@ -633,11 +674,128 @@
         renderMoves();
         renderDrawInfo();
         renderScore();
-        $("btn-undo").disabled = !snapshots.length || (busy && !thinking);
-        $("btn-hint").disabled = !humanTurn();
+        $("btn-undo").disabled = !snapshots.length || (busy && !thinking) || mode === "online";
+        $("btn-hint").disabled = !humanTurn() || mode === "online";
         $("btn-sound").textContent = audio.enabled ? "🔊" : "🔇";
         document.body.classList.toggle("modo-dois", mode === "two");
+        document.body.dataset.mode = mode;
+        renderOnline();
     }
+
+    // =================================================================
+    // Online (servidor do DinoGames, como o Xadrez)
+    // =================================================================
+    const net = {
+        ws: null, ready: false, code: "", players: null, statusText: "", drawOffer: 0, ips: [], port: 0,
+        pending: null, animating: false,
+        connect(first) {
+            this.leave(true);
+            if (!window.DinoOnline?.available()) { this.statusText = window.DinoOnline?.missing || "O online precisa do servidor do DinoGames (npm start)."; render(); return; }
+            let ws;
+            try { ws = new WebSocket(window.DinoOnline.url("damas-ws")); } catch { this.statusText = "Não foi possível conectar ao servidor online."; render(); return; }
+            this.ws = ws;
+            this.statusText = "Conectando…";
+            render();
+            ws.onopen = () => ws.send(JSON.stringify(first));
+            ws.onmessage = (e) => { try { this.onMessage(JSON.parse(e.data)); } catch { /* ignora */ } };
+            ws.onclose = () => {
+                if (this.ws !== ws) return;
+                const had = !!this.code;
+                this.ws = null; this.ready = false; this.players = null;
+                this.statusText = had ? "A conexão caiu. Entre de novo com o código para continuar." : "Não foi possível conectar ao servidor online (rode o DinoGames com npm start).";
+                render();
+            };
+        },
+        send(obj) { if (this.ws?.readyState === 1) this.ws.send(JSON.stringify(obj)); },
+        leave(silent) {
+            const ws = this.ws;
+            this.ws = null; this.ready = false; this.code = ""; this.players = null; this.drawOffer = 0; this.pending = null;
+            if (ws) try { ws.close(); } catch { /* já fechado */ }
+            if (!silent) { this.statusText = ""; render(); }
+        },
+        onMessage(msg) {
+            if (msg.type === "error") { this.statusText = msg.message; setFlash(msg.message, 4000); return; }
+            if (msg.type === "welcome") {
+                this.code = msg.code;
+                this.ips = msg.ips || [];
+                this.port = msg.port;
+                this.pending = null;
+                startGame(msg.color);
+                return;
+            }
+            if (msg.type === "state") { this.pending = msg; this.flush(); }
+        },
+        /** Aplica o último estado recebido (depois de terminar a animação do lance do adversário). */
+        flush() {
+            if (this.animating || !this.pending) return;
+            const s = this.pending;
+            this.pending = null;
+            applyState(s);
+        },
+    };
+
+    function applyState(s) {
+        net.players = s.players;
+        net.drawOffer = s.drawOffer;
+        net.ready = !!(s.players[WHITE] && s.players[BLACK]);
+        net.statusText = net.ready ? "" : `Partida ${net.code}: aguardando o adversário entrar…`;
+        if (s.color !== humanColor) startGame(s.color);
+        const keys = s.moves.map(moveKey);
+        const same = played.length <= keys.length && played.every((k, i) => k === keys[i]);
+        if (same && keys.length === played.length + 1) {
+            // Lance novo do adversário: mostra a peça andando e depois aplica o resto do estado.
+            const m = legal.find((x) => moveKey(x) === keys[keys.length - 1]);
+            if (m) {
+                net.pending = s;
+                net.animating = true;
+                const token = ++aiToken;
+                animate(m, token).then((ok) => {
+                    net.animating = false;
+                    if (ok) commit(m, true);
+                    else net.pending = null;
+                    net.flush();
+                });
+                return;
+            }
+        }
+        if (!same || keys.length !== played.length) loadMoves(s.moves);
+        if (s.result && !over) finish(s.result.winner, s.result.reason);
+        if (s.drawOffer && s.drawOffer !== humanColor && !over) setFlash("O adversário propôs empate. Toque em ½ Aceitar empate para aceitar.", 5000);
+        render();
+    }
+
+    function renderOnline() {
+        if (mode !== "online") return;
+        const inRoom = !!net.code && !!net.ws;
+        $("online-start").hidden = inRoom;
+        $("online-actions").hidden = !inRoom;
+        const draw = $("btn-draw");
+        draw.textContent = net.drawOffer && net.drawOffer !== humanColor ? "½ Aceitar empate" : net.drawOffer === humanColor ? "½ Empate proposto…" : "½ Propor empate";
+        draw.disabled = !net.ready || !!over || net.drawOffer === humanColor;
+        $("btn-resign").disabled = !net.ready || !!over;
+        $("btn-rematch").hidden = !over;
+        const info = $("online-info");
+        if (inRoom) {
+            const addr = net.ips.length ? ` Na mesma rede, o amigo abre <strong>http://${net.ips[0]}:${net.port}</strong>, escolhe Damas → Online e digita o código.` : "";
+            info.innerHTML = `Código da partida: <span class="code">${net.code}</span><br>Você joga com as <strong>${COLOR_NAME[humanColor]}</strong>.${net.ready ? " Adversário conectado. Boa partida!" : addr}`;
+        } else {
+            info.textContent = net.statusText || "Crie uma partida e passe o código para o amigo, ou digite o código que recebeu.";
+        }
+    }
+
+    $("btn-create").addEventListener("click", () => { audio.ensure(); net.connect({ type: "create", color: Number(colorPref) }); });
+    const joinOnline = () => {
+        const code = $("join-code").value.trim().toUpperCase();
+        if (code.length !== 4) { setFlash("Digite o código de 4 letras."); return; }
+        audio.ensure();
+        net.connect({ type: "join", code });
+    };
+    $("btn-join").addEventListener("click", joinOnline);
+    $("join-code").addEventListener("keydown", (e) => { if (e.key === "Enter") joinOnline(); });
+    $("btn-leave").addEventListener("click", () => { net.leave(); startGame(WHITE); });
+    $("btn-draw").addEventListener("click", () => net.send({ type: "draw" }));
+    $("btn-resign").addEventListener("click", () => { if (confirm("Desistir desta partida?")) net.send({ type: "resign" }); });
+    $("btn-rematch").addEventListener("click", newGame);
 
     function confetti() {
         const box = $("confetti");
@@ -762,7 +920,12 @@
     ui.theme.value = storage.get(KEYS.theme) || "madeira";
     document.body.dataset.board = ui.theme.value;
 
-    ui.mode.addEventListener("change", () => { mode = ui.mode.value; storage.set(KEYS.mode, mode); newGame(); });
+    ui.mode.addEventListener("change", () => {
+        if (mode === "online") net.leave(true);
+        mode = ui.mode.value;
+        storage.set(KEYS.mode, mode);
+        newGame();
+    });
     ui.color.addEventListener("change", () => { colorPref = ui.color.value; storage.set(KEYS.color, colorPref); newGame(); });
     ui.level.addEventListener("change", () => {
         level = ui.level.value;

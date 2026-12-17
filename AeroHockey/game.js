@@ -10,20 +10,19 @@
    (o rebatedor segue a mão; em 2 jogadores cada dedo na sua metade),
    mesa na vertical com o celular em pé, partida até N gols, pausa, sons
    e recordes de vitórias contra o computador.
+   A física fica em aero-core.js (a mesma do servidor online, aero-server.js).
+   Online: o servidor roda o disco; cada um move o próprio rebatedor aqui e
+   manda a posição. Quem é o Jogador 2 vê a mesa espelhada (o seu gol fica
+   sempre à esquerda, ou embaixo com o celular em pé).
    ===================================================================== */
 (() => {
     "use strict";
     const $ = (id) => document.getElementById(id);
 
-    // ---------- Mundo (igual ao original) ----------
-    const WORLD_W = 1280, WORLD_H = 720;
-    const FIELD_LEFT = 60, FIELD_RIGHT = WORLD_W - 60, FIELD_TOP = 60, FIELD_BOTTOM = WORLD_H - 60; // y para baixo
-    const GOAL_HALF = 100, GOAL_TOP = WORLD_H / 2 - GOAL_HALF, GOAL_BOTTOM = WORLD_H / 2 + GOAL_HALF;
-    const PUCK_RADIUS = 16;
-    const PADDLE_SPEED = 720, PUCK_MAX_SPEED = 1500, PUCK_FRICTION = 0.55, RESTITUTION = 1.0;
-    const MIN_EXIT_SPEED = 90, BOOST_FACTOR = 1.9;
-    const HAND_SPEED = 2600;   // mouse/dedo: o rebatedor persegue a mão até esta velocidade (não atravessa o disco)
-    const SUBSTEPS = 4;        // passos de física por quadro (disco rápido não atravessa o rebatedor)
+    // ---------- Mundo (igual ao original; medidas e física em aero-core.js) ----------
+    const A = window.AeroCore;
+    const { WORLD_W, WORLD_H, FIELD_LEFT, FIELD_RIGHT, FIELD_TOP, FIELD_BOTTOM, GOAL_TOP, GOAL_BOTTOM, PUCK_RADIUS,
+        PADDLE_SPEED, PUCK_MAX_SPEED, HAND_SPEED, GOAL_ANIM } = A.C;
     const LEVELS = {           // computador: velocidade, tempo de reação (s) e mira
         facil: { speed: 380, react: 0.32, spread: 150, boost: false, title: "Fácil" },
         normal: { speed: 560, react: 0.16, spread: 90, boost: false, title: "Normal" },
@@ -43,7 +42,8 @@
         ovIcon: $("ov-icon"), ovTitle: $("ov-title"), ovText: $("ov-text"), ovPlay: $("ov-play"),
         status: $("status"), play: $("btn-play"), pause: $("btn-pause"), sound: $("btn-sound"), records: $("records"),
         players: $("opt-players"), level: $("opt-level"), fieldLevel: $("field-level"), goal: $("opt-goal"), speed: $("opt-speed"), paddle: $("opt-paddle"),
-        score: [$("score0"), $("score1")], name1: $("name1"), keys0: $("keys0"), keys1: $("keys1"), avatar1: $("avatar1"),
+        score: [$("score0"), $("score1")], name0: $("name0"), name1: $("name1"), keys0: $("keys0"), keys1: $("keys1"), avatar1: $("avatar1"),
+        playersBar: $("players"), ovOnline: $("ov-online"), joinCode: $("join-code"), onlineCard: $("online-card"), onlineInfo: $("online-info"),
     };
     const ctx = ui.canvas.getContext("2d");
 
@@ -90,26 +90,24 @@
     let goalTimer = 0, goalBy = -1, flash = 0;
     // Disco entrando no gol: segue até o fundo da abertura e "cai" (some diminuindo).
     const sink = { t: 0, on: false, done: false };
-    const GOAL_ANIM = 0.45; // segundos até o disco sumir no gol
     let lastHitSound = 0;
     const keys = new Set();
 
     const vsCpu = () => prefs.players === "cpu";
-    const target = () => Number(prefs.goal) || 0;
-    const speedK = () => Number(prefs.speed) || 1;
+    const online = () => prefs.players === "online";
+    /** Online: as opções da partida são as de quem criou a sala. */
+    const cfg = () => (online() && net.cfg ? net.cfg : prefs);
+    const target = () => Number(cfg().goal) || 0;
+    const speedK = () => Number(cfg().speed) || 1;
     /** Raio dos rebatedores (opção Rebatedor): 40 no original; maior defende mais e bate mais fácil. */
-    const padR = () => Number(prefs.paddle) || 40;
+    const padR = () => Number(cfg().paddle) || 40;
+    /** Rebatedor deste aparelho no online (0 vermelho, 1 azul). */
+    const me = () => (online() ? net.index : 0);
+    /** Mesa espelhada: online, o Jogador 2 vê o próprio gol à esquerda (ou embaixo). */
+    const mirrored = () => online() && net.index === 1 && !!net.code;
 
     /** Disco no centro (ou, depois de um gol, no lado de quem sofreu); rebatedores na frente do gol. */
-    const resetAll = (serveTo = -1) => {
-        puck.p.x = serveTo === 0 ? WORLD_W / 2 - 160 : serveTo === 1 ? WORLD_W / 2 + 160 : WORLD_W / 2;
-        puck.p.y = WORLD_H / 2;
-        puck.v.x = puck.v.y = 0;
-        puck.trail.length = 0;
-        pads[0].p.x = FIELD_LEFT + padR() + 80; pads[0].p.y = WORLD_H / 2;
-        pads[1].p.x = FIELD_RIGHT - padR() - 80; pads[1].p.y = WORLD_H / 2;
-        pads.forEach((pd) => { pd.v.x = pd.v.y = 0; pd.target.x = pd.p.x; pd.target.y = pd.p.y; });
-    };
+    const resetAll = (serveTo = -1) => A.serve(puck, pads, padR(), serveTo);
 
     // ---------- Tela: tamanho e mesa na vertical (celular em pé) ----------
     let vertical = false, scale = 1, dpr = 1;
@@ -136,7 +134,9 @@
         const r = ui.canvas.getBoundingClientRect();
         const sx = ((cx - r.left) / r.width) * ui.canvas.width / scale;
         const sy = ((cy - r.top) / r.height) * ui.canvas.height / scale;
-        return vertical ? { x: WORLD_W - sy, y: sx } : { x: sx, y: sy }; // em pé: o Jogador 1 (esquerda) fica embaixo
+        const w = vertical ? { x: WORLD_W - sy, y: sx } : { x: sx, y: sy }; // em pé: o Jogador 1 (esquerda) fica embaixo
+        if (mirrored()) w.x = WORLD_W - w.x;
+        return w;
     };
 
     // ---------- Entrada: teclado (como no original), mouse e dedo ----------
@@ -146,19 +146,23 @@
         if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " "].includes(k)) e.preventDefault();
         if (k === "p" || k === "P" || k === "Escape") { togglePause(); return; }
         if (k === "m" || k === "M") { toggleSound(); return; }
-        if (k === "Enter") { if (phase === "menu" || phase === "over") startMatch(); else if (phase === "pause") togglePause(); return; }
+        if (k === "Enter") {
+            if (online()) { if (phase === "over") askRematch(); return; }
+            if (phase === "menu" || phase === "over") startMatch(); else if (phase === "pause") togglePause();
+            return;
+        }
         keys.add(e.code);
     });
     window.addEventListener("keyup", (e) => keys.delete(e.code));
     window.addEventListener("blur", () => { keys.clear(); if (phase === "play" || phase === "goal") togglePause(); });
     document.addEventListener("visibilitychange", () => { if (document.hidden && (phase === "play" || phase === "goal")) togglePause(); });
 
-    /** Qual rebatedor a mão (mouse ou dedo) controla: contra o computador, sempre o 1; em 2 jogadores, o da metade tocada. */
-    const padForHand = (w) => (vsCpu() ? 0 : w.x < WORLD_W / 2 ? 0 : 1);
+    /** Qual rebatedor a mão (mouse ou dedo) controla: contra o computador, sempre o 1; online, o seu; em 2 jogadores, o da metade tocada. */
+    const padForHand = (w) => (vsCpu() ? 0 : online() ? me() : w.x < WORLD_W / 2 ? 0 : 1);
     const hands = new Map(); // pointerId → índice do rebatedor
     ui.canvas.addEventListener("pointerdown", (e) => {
         sound.ensure();
-        if (phase === "menu" || phase === "over") return;
+        if (phase === "menu" || phase === "over" || phase === "wait") return;
         const w = toWorld(e.clientX, e.clientY);
         const i = padForHand(w);
         if (pads[i].hand != null && e.pointerType === "touch") return; // já tem um dedo
@@ -170,8 +174,8 @@
     ui.canvas.addEventListener("pointermove", (e) => {
         const w = toWorld(e.clientX, e.clientY);
         if (hands.has(e.pointerId)) { pads[hands.get(e.pointerId)].hand = w; return; }
-        // Mouse sem apertar também move o rebatedor do Jogador 1 (contra o computador).
-        if (e.pointerType === "mouse" && vsCpu() && phase === "play") pads[0].hand = w;
+        // Mouse sem apertar também move o seu rebatedor (contra o computador e online).
+        if (e.pointerType === "mouse" && (vsCpu() || online()) && phase === "play") pads[me()].hand = w;
     });
     const release = (e) => {
         if (!hands.has(e.pointerId)) return;
@@ -181,24 +185,12 @@
     };
     ui.canvas.addEventListener("pointerup", release);
     ui.canvas.addEventListener("pointercancel", release);
-    ui.canvas.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse" && !hands.has(e.pointerId)) pads[0].hand = null; });
+    ui.canvas.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse" && !hands.has(e.pointerId)) pads[me()].hand = null; });
 
     // ---------- Movimento dos rebatedores ----------
-    const clampPad = (pd) => {
-        const minX = pd.left ? FIELD_LEFT + padR() : WORLD_W / 2 + padR();
-        const maxX = pd.left ? WORLD_W / 2 - padR() : FIELD_RIGHT - padR();
-        pd.p.x = Math.min(maxX, Math.max(minX, pd.p.x));
-        pd.p.y = Math.min(FIELD_BOTTOM - padR(), Math.max(FIELD_TOP + padR(), pd.p.y));
-    };
+    const clampPad = (pd) => A.clampPad(pd, padR());
     /** Vai até o alvo com velocidade máxima maxSpeed; guarda a velocidade (usada no choque). */
-    const chase = (pd, tx, ty, maxSpeed, dt) => {
-        const dx = tx - pd.p.x, dy = ty - pd.p.y, d = Math.hypot(dx, dy);
-        const step = Math.min(d, maxSpeed * dt);
-        const ox = pd.p.x, oy = pd.p.y;
-        if (d > 0.01) { pd.p.x += (dx / d) * step; pd.p.y += (dy / d) * step; }
-        clampPad(pd);
-        pd.v.x = (pd.p.x - ox) / dt; pd.v.y = (pd.p.y - oy) / dt;
-    };
+    const chase = (pd, tx, ty, maxSpeed, dt) => A.chase(pd, tx, ty, maxSpeed, dt, padR());
     /** Teclado (igual ao original): direção normalizada × PADDLE_SPEED. */
     const keyMove = (pd, dx, dy, dt) => {
         if (dx || dy) {
@@ -254,6 +246,22 @@
         chase(pd, pd.target.x, pd.target.y, L.speed, dt);
     };
 
+    /** Online: só o seu rebatedor, com setas ou W A S D (+ Espaço ou Shift), mouse ou dedo. */
+    const updateOwn = (dt) => {
+        const pd = pads[me()];
+        const m = mirrored() ? -1 : 1; // espelhada: a esquerda da tela é a direita da mesa
+        let dx = 0, dy = 0;
+        if (keys.has("ArrowLeft") || keys.has("KeyA")) dx -= m;
+        if (keys.has("ArrowRight") || keys.has("KeyD")) dx += m;
+        if (keys.has("ArrowUp") || keys.has("KeyW")) dy -= 1;
+        if (keys.has("ArrowDown") || keys.has("KeyS") || keys.has("KeyZ")) dy += 1;
+        pd.boost = keys.has("Space") || keys.has("ShiftLeft") || keys.has("ShiftRight");
+        if (!keyMove(pd, dx, dy, dt)) {
+            if (pd.hand) chase(pd, pd.hand.x, pd.hand.y, HAND_SPEED, dt);
+            else { pd.v.x = pd.v.y = 0; }
+        } else pd.hand = null;
+    };
+
     const updateInput = (dt) => {
         // Jogador 1 (esquerda): setas + Espaço (forte); contra o computador vale também W A S D.
         let dx1 = 0, dy1 = 0;
@@ -287,79 +295,37 @@
         } else pads[1].hand = null;
     };
 
-    // ---------- Física (igual ao original, em passos menores) ----------
-    const collidePaddle = (pd) => {
-        let nx = puck.p.x - pd.p.x, ny = puck.p.y - pd.p.y;
-        let dist = Math.hypot(nx, ny);
-        const minDist = padR() + PUCK_RADIUS;
-        if (dist >= minDist) return;
-        if (dist < 0.0001) { nx = 1; ny = 0; dist = 1; }
-        nx /= dist; ny /= dist;                     // normal do rebatedor para o disco
-        puck.p.x = pd.p.x + nx * minDist;           // separa (sem "afundar")
-        puck.p.y = pd.p.y + ny * minDist;
-        const vn = (puck.v.x - pd.v.x) * nx + (puck.v.y - pd.v.y) * ny;
-        if (vn < 0) {                                // disco se aproximando
-            let impulse = -(1 + RESTITUTION) * vn;
-            if (pd.boost) impulse *= BOOST_FACTOR;
-            puck.v.x += nx * impulse; puck.v.y += ny * impulse;
-            const exit = puck.v.x * nx + puck.v.y * ny;
-            if (exit < MIN_EXIT_SPEED) { puck.v.x += nx * (MIN_EXIT_SPEED - exit); puck.v.y += ny * (MIN_EXIT_SPEED - exit); }
-            const now = performance.now();
-            if (now - lastHitSound > 60) { sound.hit(impulse / 1200); lastHitSound = now; }
-        }
-        const maxV = PUCK_MAX_SPEED * speedK(), sp = Math.hypot(puck.v.x, puck.v.y);
-        if (sp > maxV) { puck.v.x *= maxV / sp; puck.v.y *= maxV / sp; }
-    };
-
-    /** Paredes (sempre rebatem) e gols (só na abertura do meio da lateral). Devolve o jogador que marcou ou −1. */
-    const wallsAndGoals = () => {
-        let bounced = false;
-        if (puck.p.y - PUCK_RADIUS < FIELD_TOP) { puck.p.y = FIELD_TOP + PUCK_RADIUS; puck.v.y = -puck.v.y * RESTITUTION; bounced = true; }
-        if (puck.p.y + PUCK_RADIUS > FIELD_BOTTOM) { puck.p.y = FIELD_BOTTOM - PUCK_RADIUS; puck.v.y = -puck.v.y * RESTITUTION; bounced = true; }
-        const inGoalBand = puck.p.y > GOAL_TOP && puck.p.y < GOAL_BOTTOM;
-        if (inGoalBand) {
-            if (puck.p.x < FIELD_LEFT) return 1;   // gol do Jogador 2
-            if (puck.p.x > FIELD_RIGHT) return 0;  // gol do Jogador 1
-        } else {
-            if (puck.p.x - PUCK_RADIUS < FIELD_LEFT) { puck.p.x = FIELD_LEFT + PUCK_RADIUS; puck.v.x = -puck.v.x * RESTITUTION; bounced = true; }
-            if (puck.p.x + PUCK_RADIUS > FIELD_RIGHT) { puck.p.x = FIELD_RIGHT - PUCK_RADIUS; puck.v.x = -puck.v.x * RESTITUTION; bounced = true; }
-        }
-        if (bounced && Math.hypot(puck.v.x, puck.v.y) > 120) {
-            const now = performance.now();
-            if (now - lastHitSound > 60) { sound.wall(); lastHitSound = now; }
-        }
-        return -1;
+    // ---------- Física (aero-core.js, igual ao original, em passos menores) ----------
+    /** Sons da batida e da parede (no máximo um a cada 60 ms). */
+    const playHit = (hit, wall) => {
+        const now = performance.now();
+        if (now - lastHitSound <= 60 || (!hit && !wall)) return;
+        if (hit) sound.hit(hit / 1200); else sound.wall();
+        lastHitSound = now;
     };
 
     const updatePhysics = (dt) => {
-        const h = dt / SUBSTEPS;
-        for (let s = 0; s < SUBSTEPS; s++) {
-            puck.p.x += puck.v.x * h; puck.p.y += puck.v.y * h;
-            // Atrito (decaimento suave, como no original)
-            const sp = Math.hypot(puck.v.x, puck.v.y);
-            if (sp > 0) {
-                const ns = Math.max(0, sp - PUCK_FRICTION * sp * h);
-                if (ns > 0) { puck.v.x *= ns / sp; puck.v.y *= ns / sp; } else { puck.v.x = puck.v.y = 0; }
-            }
-            collidePaddle(pads[0]);
-            collidePaddle(pads[1]);
-            const scorer = wallsAndGoals();
-            if (scorer >= 0) { scored(scorer); return; }
-        }
+        const ev = A.stepPuck(puck, pads, padR(), PUCK_MAX_SPEED * speedK(), dt);
+        playHit(ev.hit, ev.wall);
+        if (ev.scorer >= 0) { scored(ev.scorer); return; }
         puck.trail.push({ x: puck.p.x, y: puck.p.y });
         if (puck.trail.length > 8) puck.trail.shift();
     };
 
     // ---------- Partida ----------
     const setStatus = (text, kind = "") => { ui.status.textContent = text; ui.status.className = `status ${kind}`.trim(); };
-    const name = (i) => (i === 0 ? "Jogador 1" : vsCpu() ? "Computador" : "Jogador 2");
+    const name = (i) => (online() && net.code ? (i === me() ? "Você" : net.players[i] ? "Adversário" : "Aguardando…")
+        : i === 0 ? "Jogador 1" : vsCpu() ? "Computador" : "Jogador 2");
     const renderScore = () => {
         ui.score.forEach((el, i) => { if (el.textContent !== String(score[i])) { el.textContent = String(score[i]); el.classList.remove("pulo"); void el.offsetWidth; el.classList.add("pulo"); } });
+        ui.name0.textContent = name(0);
         ui.name1.textContent = name(1);
         ui.avatar1.textContent = vsCpu() ? "🤖" : "2";
-        ui.keys1.textContent = vsCpu() ? (LEVELS[prefs.level] || LEVELS.normal).title : "A S W Z · Shift";
-        ui.keys0.textContent = vsCpu() ? "Mouse/dedo · setas · Espaço" : "Setas · Espaço";
+        const own = "Mouse/dedo · setas · Espaço";
+        ui.keys1.textContent = vsCpu() ? (LEVELS[prefs.level] || LEVELS.normal).title : online() ? (me() === 1 ? own : "Online") : "A S W Z · Shift";
+        ui.keys0.textContent = vsCpu() ? own : online() ? (me() === 0 ? own : "Online") : "Setas · Espaço";
         ui.fieldLevel.hidden = !vsCpu();
+        ui.playersBar.classList.toggle("espelho", mirrored());
     };
     const renderRecords = () => {
         ui.records.innerHTML = Object.entries(LEVELS).map(([id, L]) => {
@@ -369,17 +335,22 @@
     };
     const showOverlay = (icon, title, text, button = "Jogar") => {
         ui.ovIcon.textContent = icon; ui.ovTitle.textContent = title; ui.ovText.innerHTML = text; ui.ovPlay.textContent = button;
+        ui.ovOnline.hidden = true; ui.ovPlay.hidden = false; ui.ovPlay.disabled = false;
         ui.overlay.hidden = false;
         ui.canvas.classList.add("paused-cursor");
     };
     const hideOverlay = () => { ui.overlay.hidden = true; ui.canvas.classList.remove("paused-cursor"); };
     const updateButtons = () => {
-        ui.pause.disabled = !(phase === "play" || phase === "goal" || phase === "pause");
+        ui.pause.disabled = online() || !(phase === "play" || phase === "goal" || phase === "pause");
         ui.pause.textContent = phase === "pause" ? "▶ Continuar" : "⏸ Pausar";
-        ui.play.textContent = phase === "menu" ? "Jogar" : "Recomeçar";
+        ui.play.textContent = online() ? (net.code ? "↻ Revanche" : "Jogar online") : phase === "menu" ? "Jogar" : "Recomeçar";
+        ui.play.disabled = online() && !!net.code && phase !== "over";
+        ui.onlineCard.hidden = !online();
+        if (online()) renderOnline();
     };
 
     const startMatch = () => {
+        if (online()) { if (net.code) askRematch(); else showOnlineMenu(); return; }
         sound.ensure();
         score[0] = score[1] = 0;
         resetAll(Math.random() < 0.5 ? 0 : 1);
@@ -396,9 +367,7 @@
 
     const scored = (i) => {
         // O disco continua até o fundo do gol (pelo menos numa velocidade que dá para ver).
-        const dir = i === 0 ? 1 : -1;
-        puck.v.x = dir * Math.min(900, Math.max(380, Math.abs(puck.v.x)));
-        puck.v.y *= 0.4;
+        A.goalKick(puck, i);
         sink.t = 0; sink.on = true;
         score[i]++;
         goalBy = i;
@@ -433,6 +402,7 @@
     };
 
     const togglePause = () => {
+        if (online()) return; // online não pausa: o adversário continua na mesa
         if (phase === "play" || phase === "goal") {
             pausedFrom = phase;
             phase = "pause";
@@ -459,8 +429,10 @@
         ctx.setTransform(1, 0, 0, 1, 0, 0);
         ctx.clearRect(0, 0, ui.canvas.width, ui.canvas.height);
         // Mundo → tela (em pé: girado 90°, o lado esquerdo da mesa fica embaixo).
-        if (vertical) ctx.setTransform(0, -scale, scale, 0, 0, WORLD_W * scale);
-        else ctx.setTransform(scale, 0, 0, scale, 0, 0);
+        // Espelhada (Jogador 2 online): o lado direito da mesa fica à esquerda (ou embaixo).
+        const mir = mirrored();
+        if (vertical) ctx.setTransform(0, mir ? scale : -scale, scale, 0, 0, mir ? 0 : WORLD_W * scale);
+        else ctx.setTransform(mir ? -scale : scale, 0, 0, scale, mir ? WORLD_W * scale : 0, 0);
 
         // Borda da mesa
         const fw = FIELD_RIGHT - FIELD_LEFT, fh = FIELD_BOTTOM - FIELD_TOP;
@@ -544,6 +516,15 @@
                 ctx.shadowBlur = 0;
             }
         }
+        // Online: contagem antes de começar.
+        if (phase === "start" && net.timer > 0) {
+            ctx.setTransform(1, 0, 0, 1, 0, 0);
+            ctx.fillStyle = "#ffffff"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+            ctx.font = `800 ${Math.round(ui.canvas.width * (vertical ? 0.2 : 0.11))}px "Segoe UI", system-ui, sans-serif`;
+            ctx.shadowColor = "#38bdf8"; ctx.shadowBlur = 24 * dpr;
+            ctx.fillText(String(Math.ceil(net.timer)), ui.canvas.width / 2, ui.canvas.height / 2);
+            ctx.shadowBlur = 0;
+        }
     };
 
     // ---------- Laço do jogo ----------
@@ -551,7 +532,9 @@
     const loop = (now) => {
         const dt = Math.min((now - last) / 1000, 1 / 30); // como o original: no máximo 1/30 s por quadro
         last = now;
-        if (phase === "play") {
+        if (online()) {
+            onlineFrame(dt);
+        } else if (phase === "play") {
             updateInput(dt);
             updatePhysics(dt * speedK());
         } else if (phase === "goal") {
@@ -561,11 +544,7 @@
         if (sink.on && phase !== "pause" && sink.t < GOAL_ANIM) {
             // Disco entrando: vai até o fundo da abertura, sem sair da faixa do gol.
             sink.t += dt;
-            const back = goalBy === 0 ? FIELD_RIGHT + 24 : FIELD_LEFT - 24;
-            puck.p.x += puck.v.x * dt;
-            if (goalBy === 0 ? puck.p.x > back : puck.p.x < back) puck.p.x = back;
-            puck.p.y = Math.min(GOAL_BOTTOM - PUCK_RADIUS, Math.max(GOAL_TOP + PUCK_RADIUS, puck.p.y + puck.v.y * dt));
-            puck.trail.length = 0;
+            if (!online()) A.sinkStep(puck, goalBy, dt); // online: o disco vem do servidor
         }
         if (flash > 0) flash = Math.max(0, flash - dt * 1.4);
         draw();
@@ -581,6 +560,11 @@
     const optionChanged = () => {
         renderScore();
         renderRecords();
+        if (online()) {
+            if (net.code) setStatus("As opções valem para a próxima partida que você criar. Esta segue com as opções de quem a criou.");
+            else showOnlineMenu();
+            return;
+        }
         if (phase !== "menu") {
             phase = "menu";
             resetAll();
@@ -591,13 +575,209 @@
             updateButtons();
         }
     };
-    bind(ui.players, "players", optionChanged);
+    bind(ui.players, "players", () => {
+        // Troca de modo: sai da partida online (se houver) e volta ao começo.
+        if (net.code || net.ws) net.leave();
+        hands.clear();
+        pads.forEach((pd) => { pd.hand = null; });
+        phase = "menu";
+        score[0] = score[1] = 0;
+        resetAll();
+        fit();
+        renderScore();
+        renderRecords();
+        if (online()) showOnlineMenu();
+        else {
+            showOverlay("🏒", "AeroHockey", "Leve o disco até o gol do adversário. Mova o rebatedor com o mouse, o dedo ou as setas.");
+            setStatus("Toque em Jogar para começar.");
+            updateButtons();
+        }
+    });
     bind(ui.level, "level", optionChanged);
     bind(ui.goal, "goal", optionChanged);
     bind(ui.speed, "speed", optionChanged);
     bind(ui.paddle, "paddle", () => { resetAll(); optionChanged(); });
 
     ui.ovPlay.addEventListener("click", () => (phase === "pause" ? togglePause() : startMatch()));
+
+    // ---------- Online (servidor do DinoGames, como o Xadrez e as Damas) ----------
+    const net = {
+        ws: null, code: "", index: 0, cfg: null, players: [false, false], ips: [], port: 0, statusText: "",
+        snap: null, snapAt: 0, round: -1, timer: 0, lastSend: 0, sent: "", rematch: [],
+        connect(first) {
+            this.leave(true);
+            if (!window.DinoOnline?.available()) { this.statusText = window.DinoOnline?.missing || "O online precisa do servidor do DinoGames (npm start)."; showOnlineMenu(); return; }
+            let ws;
+            try { ws = new WebSocket(window.DinoOnline.url("aero-ws")); } catch { this.statusText = "Não foi possível conectar ao servidor online."; showOnlineMenu(); return; }
+            this.ws = ws;
+            this.statusText = "Conectando…";
+            showOnlineMenu();
+            ws.onopen = () => ws.send(JSON.stringify(first));
+            ws.onmessage = (e) => { try { this.onMessage(JSON.parse(e.data)); } catch { /* ignora */ } };
+            ws.onclose = () => {
+                if (this.ws !== ws) return;
+                const had = !!this.code;
+                this.leave(true);
+                this.statusText = had ? "A conexão caiu. Entre de novo com o código para continuar." : "Não foi possível conectar ao servidor online (rode o DinoGames com npm start).";
+                if (online()) { score[0] = score[1] = 0; resetAll(); fit(); renderScore(); showOnlineMenu(); }
+            };
+        },
+        send(obj) { if (this.ws?.readyState === 1) this.ws.send(JSON.stringify(obj)); },
+        leave(silent) {
+            const ws = this.ws;
+            this.ws = null; this.code = ""; this.cfg = null; this.snap = null; this.round = -1; this.players = [false, false]; this.rematch = [];
+            if (ws) try { ws.close(); } catch { /* já fechado */ }
+            if (!silent) this.statusText = "";
+        },
+        onMessage(msg) {
+            if (msg.type === "error") { this.statusText = msg.message; showOnlineMenu(); return; }
+            if (msg.type === "welcome") {
+                this.code = msg.code; this.index = msg.index; this.cfg = msg.cfg; this.ips = msg.ips || []; this.port = msg.port;
+                this.round = -1; this.statusText = "";
+                phase = "wait";
+                score[0] = score[1] = 0;
+                resetAll();
+                hideOverlay();
+                fit(); // espelho e tamanho do rebatedor
+                renderScore();
+                sound.start();
+                this.describe("menu");
+                return;
+            }
+            if (msg.type === "state") this.applyState(msg);
+        },
+        applyState(s) {
+            const was = phase;
+            this.snap = s; this.snapAt = performance.now();
+            this.players = s.players; this.timer = s.timer;
+            const rematchChanged = s.rematch.join() !== this.rematch.join();
+            this.rematch = s.rematch;
+            phase = s.phase;
+            score[0] = s.score[0]; score[1] = s.score[1];
+            goalBy = s.goalBy;
+            sink.on = s.sink >= 0;
+            if (sink.on) sink.t = s.sink;
+            // Rodada nova (começo ou depois de um gol): o seu rebatedor volta para a frente do gol.
+            if (s.round !== this.round) {
+                this.round = s.round;
+                const mine = pads[me()], sp = s.pads[me()];
+                mine.p.x = sp.x; mine.p.y = sp.y; mine.hand = null; mine.v.x = mine.v.y = 0;
+                puck.trail.length = 0;
+            }
+            s.ev.forEach((e) => {
+                if (e.hit) playHit(e.hit, false);
+                else if (e.wall) playHit(0, true);
+                else if (e.goal != null) {
+                    flash = 1;
+                    if (e.goal === me()) sound.goal(); else sound.lose();
+                }
+            });
+            renderScore();
+            if (phase !== was || rematchChanged || s.ev.some((e) => e.goal != null)) this.describe(was);
+        },
+        /** Status e cartões conforme a fase da partida online. */
+        describe(was) {
+            const t = target(), my = score[me()], their = score[1 - me()];
+            if (phase !== "over") ui.ovPlay.disabled = false;
+            if (phase === "wait") {
+                setStatus(`Partida ${this.code}: aguardando o adversário entrar…`);
+                if (was === "over") hideOverlay();
+            } else if (phase === "start") {
+                hideOverlay();
+                setStatus(`${t ? `Quem fizer ${t} gols vence. ` : "Partida sem fim. "}Você é o ${me() === 0 ? "vermelho" : "azul"} e defende o gol ${vertical ? "de baixo" : "da esquerda"}.`, "bom");
+                if (vertical && was !== "start") ui.area.scrollIntoView({ block: "start", behavior: "smooth" });
+            } else if (phase === "play") {
+                setStatus(`${my} × ${their}`);
+            } else if (phase === "goal") {
+                setStatus(`Gol ${goalBy === me() ? "seu" : "do adversário"}! ${my} × ${their}`, goalBy === me() ? "bom" : "ruim");
+            } else if (phase === "over") {
+                const won = this.snap.winner === me();
+                if (was !== "over") { if (won) sound.win(); else sound.lose(); }
+                const asked = this.rematch.includes(me()), other = this.rematch.includes(1 - me());
+                const extra = asked ? "Revanche pedida: aguardando o adversário." : other ? "O adversário quer revanche!" : "Quer jogar de novo?";
+                showOverlay(won ? "🏆" : "💪", won ? "Você venceu!" : "O adversário venceu", `Placar: <b>${my} × ${their}</b><br>${extra}`, "↻ Revanche");
+                ui.ovPlay.disabled = asked;
+                setStatus(won ? `Você venceu por ${my} × ${their}! 🎉` : `O adversário venceu por ${their} × ${my}.`, won ? "bom" : "ruim");
+            }
+            updateButtons();
+        },
+    };
+
+    /** Online, quadro a quadro: o seu rebatedor anda aqui; disco e adversário vêm do servidor. */
+    const onlineFrame = (dt) => {
+        const s = net.snap;
+        if (!s) return;
+        const mine = me(), other = 1 - mine;
+        if (phase === "play") {
+            updateOwn(dt);
+            // Manda a posição (até 30 vezes por segundo, só quando muda).
+            const pd = pads[mine];
+            const x = Math.round(pd.p.x), y = Math.round(pd.p.y);
+            const key = `${x},${y},${pd.boost ? 1 : 0}`;
+            const now = performance.now();
+            if (key !== net.sent && now - net.lastSend >= 33) {
+                net.send({ type: "pad", x, y, boost: pd.boost });
+                net.sent = key; net.lastSend = now;
+            }
+        } else {
+            const sp = s.pads[mine];
+            pads[mine].p.x = sp.x; pads[mine].p.y = sp.y; pads[mine].boost = false;
+        }
+        // Adversário: desliza até a última posição recebida.
+        const op = pads[other], so = s.pads[other], k = Math.min(1, dt * 22);
+        op.p.x += (so.x - op.p.x) * k; op.p.y += (so.y - op.p.y) * k; op.boost = !!so.b;
+        // Disco: a última posição recebida, adiantada pelo tempo que passou (só paredes).
+        puck.p.x = s.puck.x; puck.p.y = s.puck.y; puck.v.x = s.puck.vx; puck.v.y = s.puck.vy;
+        const ahead = Math.min(0.12, (performance.now() - net.snapAt) / 1000);
+        if (phase === "play" && ahead > 0) A.stepPuck(puck, [], padR(), PUCK_MAX_SPEED * speedK(), ahead * speedK());
+        else if (sink.on && phase === "goal" && ahead > 0) A.sinkStep(puck, goalBy, ahead);
+        if (phase === "play") { puck.trail.push({ x: puck.p.x, y: puck.p.y }); if (puck.trail.length > 8) puck.trail.shift(); }
+        if (phase === "start") net.timer = Math.max(0, s.timer - (performance.now() - net.snapAt) / 1000);
+    };
+
+    /** Online sem sala: o cartão da mesa mostra Criar partida / Entrar com o código. */
+    function showOnlineMenu() {
+        if (!online() || net.code) { updateButtons(); return; }
+        phase = "menu";
+        const msg = net.statusText || "Crie uma partida e passe o código para o amigo, ou digite o código que recebeu.";
+        showOverlay("🌐", "AeroHockey online", msg, "");
+        ui.ovOnline.hidden = false;
+        ui.ovPlay.hidden = true;
+        setStatus(msg);
+        updateButtons();
+    }
+    function renderOnline() {
+        $("btn-leave").hidden = !net.code;
+        if (!net.code) { ui.onlineInfo.textContent = net.statusText || "Crie uma partida ou entre com o código que recebeu (no cartão sobre a mesa)."; return; }
+        const ready = net.players[0] && net.players[1];
+        const addr = net.ips.length ? ` Na mesma rede, o amigo abre <strong>http://${net.ips[0]}:${net.port}</strong>, escolhe AeroHockey → Online e digita o código.` : "";
+        const c = net.cfg || {};
+        const opts = `${Number(c.goal) ? `até ${c.goal} gols` : "sem fim"} · disco ${{ 0.8: "lento", 1: "normal", 1.2: "rápido" }[c.speed] || "normal"} · rebatedor ${{ 40: "normal", 50: "grande", 62: "gigante" }[c.paddle] || "normal"}`;
+        ui.onlineInfo.innerHTML = `Código da partida: <span class="code">${net.code}</span><br>Você é o <strong>${me() === 0 ? "vermelho" : "azul"}</strong> (${opts}).${ready ? " Adversário conectado. Bom jogo!" : addr}`;
+    }
+    function askRematch() {
+        if (phase !== "over") return;
+        net.send({ type: "rematch" });
+        ui.ovPlay.disabled = true;
+        setStatus("Revanche pedida: aguardando o adversário.");
+    }
+    $("btn-create").addEventListener("click", () => { sound.ensure(); net.connect({ type: "create", goal: prefs.goal, speed: prefs.speed, paddle: prefs.paddle }); });
+    const joinOnline = () => {
+        const code = ui.joinCode.value.trim().toUpperCase();
+        if (code.length !== 4) { net.statusText = "Digite o código de 4 letras."; showOnlineMenu(); return; }
+        sound.ensure();
+        net.connect({ type: "join", code });
+    };
+    $("btn-join").addEventListener("click", joinOnline);
+    ui.joinCode.addEventListener("keydown", (e) => { if (e.key === "Enter") joinOnline(); });
+    $("btn-leave").addEventListener("click", () => {
+        net.leave();
+        score[0] = score[1] = 0;
+        resetAll();
+        fit();
+        renderScore();
+        showOnlineMenu();
+    });
     ui.play.addEventListener("click", startMatch);
     ui.pause.addEventListener("click", togglePause);
     ui.sound.addEventListener("click", toggleSound);
@@ -605,12 +785,13 @@
     window.addEventListener("resize", fit);
 
     // Leitura do estado (só leitura; usada nos testes automáticos).
-    window.__aero = () => ({ phase, score: [...score], puck: { ...puck.p }, vel: { ...puck.v }, pads: pads.map((pd) => ({ ...pd.p })), vertical });
+    window.__aero = () => ({ phase, score: [...score], puck: { ...puck.p }, vel: { ...puck.v }, pads: pads.map((pd) => ({ ...pd.p })), vertical, online: { code: net.code, index: net.index } });
 
     resetAll();
     renderScore();
     renderRecords();
     updateButtons();
     fit();
+    if (online()) showOnlineMenu();
     requestAnimationFrame(loop);
 })();

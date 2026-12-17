@@ -1,6 +1,9 @@
 // Servidor estático mínimo (sem dependências) para rodar o DinoGames localmente.
-// Também hospeda as partidas online do Labirinto do Ratinho (WebSocket em /maze-ws) e do Xadrez (/xadrez-ws).
+// Também hospeda as partidas online (WebSocket): Labirinto do Ratinho (/maze-ws), Xadrez (/xadrez-ws),
+// Damas (/damas-ws) e AeroHockey (/aero-ws).
 // Uso: node server.js [porta]   ->   http://localhost:8080
+// Para jogar online com o site no GitHub Pages, rode este servidor num serviço com Node.js
+// (Render, Fly.io, Railway...: a porta vem de PORT) e ponha o endereço dele em assets/online.js.
 const http = require("http");
 const fs = require("fs");
 const path = require("path");
@@ -56,6 +59,8 @@ const server = http.createServer((req, res) => {
 
 require("./Maze/maze-server").attach(server);
 require("./Xadrez/xadrez-server").attach(server);
+require("./Damas/damas-server").attach(server);
+require("./AeroHockey/aero-server").attach(server);
 // Conexão WebSocket que nenhum jogo atendeu: fecha.
 server.on("upgrade", (req, socket) => { if (!socket.dinoHandled) socket.destroy(); });
 

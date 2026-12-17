@@ -924,13 +924,13 @@ class OnlineScreen {
     }
 
     connect() {
-        if (location.protocol === "file:") {
-            this.fail("O modo online precisa do servidor do DinoGames.", "Rode \"npm start\" e abra http://localhost:8080");
+        if (!window.DinoOnline?.available()) {
+            this.fail("O modo online precisa do servidor do DinoGames.", "Rode \"npm start\" e abra http://localhost:8080 (ou configure o servidor em assets/online.js).");
             return;
         }
         let ws;
         try {
-            ws = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}${location.pathname.replace(/[^/]*$/, "")}maze-ws`);
+            ws = new WebSocket(window.DinoOnline.url("maze-ws"));
         } catch {
             this.fail("Não foi possível conectar.");
             return;

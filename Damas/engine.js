@@ -8,7 +8,8 @@
      e não podem ser capturadas duas vezes); pode passar várias vezes pela mesma
      casa vazia (casa cruz);
    - pedra que só passa pela casa de coroação durante a captura não vira dama.
-   Este arquivo funciona no navegador (window.DamasEngine) e como Web Worker.
+   Este arquivo funciona no navegador (window.DamasEngine), como Web Worker
+   e no Node.js (require(...).DamasEngine, usado pelo damas-server.js).
    ===================================================================== */
 (function (root) {
     "use strict";
@@ -190,6 +191,23 @@
         return n;
     }
 
+    // Regras de empate dos finais (art. 99 e 100 das regras da CBD): "art99", "art100" ou null.
+    function endgameRule(b) {
+        const n = count(b);
+        const w = { k: n.wk, m: n.wm }, k = { k: n.bk, m: n.bm };
+        const is = (x, kings, men) => x.k === kings && x.m === men;
+        const art99 = (x, y) => (is(x, 2, 0) && (is(y, 2, 0) || is(y, 1, 0) || is(y, 1, 1))) ||
+            (is(x, 1, 0) && (is(y, 1, 0) || is(y, 1, 1)));
+        if (art99(w, k) || art99(k, w)) return "art99";
+        const loneOnDiagonal = (color) => {
+            for (let sq = 0; sq < N * N; sq++) if (b[sq] === color * 2) return onLongDiagonal(sq);
+            return false;
+        };
+        if (is(k, 1, 0) && w.k >= 1 && w.k + w.m === 3 && loneOnDiagonal(BLACK)) return "art100";
+        if (is(w, 1, 0) && k.k >= 1 && k.k + k.m === 3 && loneOnDiagonal(WHITE)) return "art100";
+        return null;
+    }
+
     // ---------- Avaliação ----------
 
     // Bônus posicional das pedras brancas por casa (pretas usam o espelho).
@@ -362,7 +380,7 @@
     const api = {
         N, WM, WK, BM, BK, WHITE, BLACK,
         idx, rowOf, colOf, isDark, side, isKing, sqName, onLongDiagonal,
-        initialBoard, generateMoves, makeMove, unmakeMove, promotes, notation, count, evaluate,
+        initialBoard, generateMoves, makeMove, unmakeMove, promotes, notation, count, endgameRule, evaluate,
         bestMove, LEVELS,
     };
 

@@ -1,6 +1,6 @@
 // Service worker do DinoGames: deixa os jogos disponíveis offline e permite instalar como app.
 // Ao alterar arquivos do projeto, aumente CACHE_VERSION para que os usuários recebam a atualização.
-const CACHE_VERSION = "dinogames-v1.162";
+const CACHE_VERSION = "dinogames-v1.163";
 
 // As músicas do Siga o Dino (os .txt) vêm da lista dele: incluir uma música não mexe aqui.
 importScripts("SigaDino/musicas/lista.js");
@@ -21,6 +21,7 @@ const APP_FILES = [
     "assets/combobox.js",
     "assets/combobox.css",
     "assets/opcoes.js",
+    "assets/online.js",
     "assets/opcoes.css",
     "assets/icons/icon-192.png",
     "assets/icons/icon-512.png",
@@ -141,6 +142,7 @@ const APP_FILES = [
 
     "AeroHockey/index.html",
     "AeroHockey/style.css",
+    "AeroHockey/aero-core.js",
     "AeroHockey/game.js",
 
     "Canhao/index.html",

@@ -6,9 +6,9 @@
     <meta name="theme-color" content="#151b26">
     <title>Damas</title>
     <link rel="icon" type="image/svg+xml" href="../assets/dino.svg">
-    <link rel="stylesheet" href="../assets/combobox.css?v=1.162">
-    <link rel="stylesheet" href="style.css?v=1.162">
-    <link rel="stylesheet" href="../assets/opcoes.css?v=1.162">
+    <link rel="stylesheet" href="../assets/combobox.css?v=1.163">
+    <link rel="stylesheet" href="style.css?v=1.163">
+    <link rel="stylesheet" href="../assets/opcoes.css?v=1.163">
 </head>
 <body data-board="madeira">
     <main class="app">
@@ -29,6 +29,7 @@
                     <select id="mode" aria-label="Modo de jogo">
                         <option value="cpu">Computador</option>
                         <option value="two">2 jogadores</option>
+                        <option value="online">Online (código)</option>
                     </select>
                 </label>
                 <label class="field cpu-only">
@@ -40,7 +41,7 @@
                         <option value="mestre">Mestre</option>
                     </select>
                 </label>
-                <label class="field cpu-only">
+                <label class="field color-field">
                     <span>Suas peças</span>
                     <select id="color" aria-label="Cor das suas peças">
                         <option value="1">Brancas (começa)</option>
@@ -91,6 +92,23 @@
                     <button class="btn icon" id="btn-sound" type="button" title="Som (M)" aria-label="Ligar/desligar som">🔊</button>
                 </div>
 
+                <!-- Online (servidor do DinoGames) -->
+                <div class="card net online-only" id="online-card">
+                    <h2>Online</h2>
+                    <div class="net-row" id="online-start">
+                        <button class="btn primary" id="btn-create" type="button">Criar partida</button>
+                        <input id="join-code" type="text" maxlength="4" placeholder="Código" autocomplete="off" aria-label="Código da partida">
+                        <button class="btn" id="btn-join" type="button">Entrar</button>
+                    </div>
+                    <p class="net-info" id="online-info">Crie uma partida e passe o código para o amigo, ou digite o código que recebeu.</p>
+                    <div class="net-row" id="online-actions" hidden>
+                        <button class="btn" id="btn-draw" type="button">½ Propor empate</button>
+                        <button class="btn" id="btn-resign" type="button" title="Desistir da partida">⚐ Desistir</button>
+                        <button class="btn" id="btn-rematch" type="button" hidden>↻ Revanche</button>
+                        <button class="btn" id="btn-leave" type="button">Sair</button>
+                    </div>
+                </div>
+
                 <div class="card score">
                     <h2>Placar</h2>
                     <div class="score-row" id="score"></div>
@@ -126,10 +144,11 @@
 
     <div class="confetti" id="confetti" aria-hidden="true"></div>
 
-    <script src="../assets/combobox.js?v=1.162"></script>
+    <script src="../assets/combobox.js?v=1.163"></script>
 
-    <script src="../assets/opcoes.js?v=1.162"></script>
-    <script src="engine.js?v=1.162"></script>
-    <script src="game.js?v=1.162"></script>
+    <script src="../assets/opcoes.js?v=1.163"></script>
+    <script src="../assets/online.js?v=1.163"></script>
+    <script src="engine.js?v=1.163"></script>
+    <script src="game.js?v=1.163"></script>
 </body>
 </html>

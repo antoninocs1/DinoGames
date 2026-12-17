@@ -1418,18 +1418,22 @@ const drawRoad = (pal) => {
 
         ctx.fillStyle = f(alt ? pal.grass1 : pal.grass2);
         ctx.fillRect(0, p2.y, view.w, p1.y - p2.y + 1);
+        // A pista é desenhada de perto para longe e a grama acima desce 1 px sobre o trecho da frente:
+        // o asfalto, a zebra e o pátio também descem 1 px (y1) para cobrir essa fresta, senão aparece
+        // um risco de grama atravessando a pista na emenda dos trechos.
+        const y1 = p1.y + 1;
 
         // Pátio da oficina (asfalto mais claro do lado da pista)
         if (seg.pit) {
             const w1 = pitWidth(seg.index), w2 = pitWidth(seg.index + 1);
             const sd = seg.pit, apron = f(pal.road1.map((c) => Math.min(255, c * 1.25 + 14)));
-            poly(p1.x + sd * p1.w, p1.y, p1.x + sd * p1.w * (1 + w1), p1.y, p2.x + sd * p2.w * (1 + w2), p2.y, p2.x + sd * p2.w, p2.y, apron);
+            poly(p1.x + sd * p1.w, y1, p1.x + sd * p1.w * (1 + w1), y1, p2.x + sd * p2.w * (1 + w2), p2.y, p2.x + sd * p2.w, p2.y, apron);
         }
 
         const r1 = p1.w / 6, r2 = p2.w / 6;
-        poly(p1.x - p1.w - r1, p1.y, p1.x - p1.w, p1.y, p2.x - p2.w, p2.y, p2.x - p2.w - r2, p2.y, f(alt ? pal.rumble1 : pal.rumble2));
-        poly(p1.x + p1.w + r1, p1.y, p1.x + p1.w, p1.y, p2.x + p2.w, p2.y, p2.x + p2.w + r2, p2.y, f(alt ? pal.rumble1 : pal.rumble2));
-        poly(p1.x - p1.w, p1.y, p1.x + p1.w, p1.y, p2.x + p2.w, p2.y, p2.x - p2.w, p2.y, f(alt ? pal.road1 : pal.road2));
+        poly(p1.x - p1.w - r1, y1, p1.x - p1.w, y1, p2.x - p2.w, p2.y, p2.x - p2.w - r2, p2.y, f(alt ? pal.rumble1 : pal.rumble2));
+        poly(p1.x + p1.w + r1, y1, p1.x + p1.w, y1, p2.x + p2.w, p2.y, p2.x + p2.w + r2, p2.y, f(alt ? pal.rumble1 : pal.rumble2));
+        poly(p1.x - p1.w, y1, p1.x + p1.w, y1, p2.x + p2.w, p2.y, p2.x - p2.w, p2.y, f(alt ? pal.road1 : pal.road2));
 
         if (alt) {
             const l1 = p1.w / 32, l2 = p2.w / 32;

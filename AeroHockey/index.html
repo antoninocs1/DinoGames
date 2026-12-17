@@ -6,9 +6,9 @@
     <meta name="theme-color" content="#0c111b">
     <title>AeroHockey</title>
     <link rel="icon" type="image/svg+xml" href="../assets/dino.svg">
-    <link rel="stylesheet" href="../assets/combobox.css?v=1.162">
-    <link rel="stylesheet" href="style.css?v=1.162">
-    <link rel="stylesheet" href="../assets/opcoes.css?v=1.162">
+    <link rel="stylesheet" href="../assets/combobox.css?v=1.163">
+    <link rel="stylesheet" href="style.css?v=1.163">
+    <link rel="stylesheet" href="../assets/opcoes.css?v=1.163">
 </head>
 <body>
     <main class="app">
@@ -29,6 +29,7 @@
                     <select id="opt-players" aria-label="Jogadores">
                         <option value="cpu">Contra o computador</option>
                         <option value="2">2 jogadores</option>
+                        <option value="online">Online (código)</option>
                     </select>
                 </label>
                 <label class="field" id="field-level">
@@ -80,6 +81,11 @@
                             <div class="overlay-icon" id="ov-icon">🏒</div>
                             <h2 id="ov-title">AeroHockey</h2>
                             <p id="ov-text">Leve o disco até o gol do adversário. Mova o rebatedor com o mouse, o dedo ou as setas.</p>
+                            <div class="net-row" id="ov-online" hidden>
+                                <button class="btn primary" id="btn-create" type="button">Criar partida</button>
+                                <input id="join-code" type="text" maxlength="4" placeholder="Código" autocomplete="off" aria-label="Código da partida">
+                                <button class="btn" id="btn-join" type="button">Entrar</button>
+                            </div>
                             <div class="overlay-actions">
                                 <button class="btn primary" id="ov-play" type="button">Jogar</button>
                             </div>
@@ -97,6 +103,12 @@
                     <button class="btn icon" id="btn-sound" type="button" title="Som (M)" aria-label="Ligar/desligar som">🔊</button>
                 </div>
 
+                <div class="card net" id="online-card" hidden>
+                    <h2>Online</h2>
+                    <p class="net-info" id="online-info"></p>
+                    <button class="btn" id="btn-leave" type="button" hidden>Sair da partida</button>
+                </div>
+
                 <div class="card">
                     <h2>Contra o computador</h2>
                     <div class="records" id="records"></div>
@@ -111,6 +123,7 @@
                         <li><b>Teclado</b>: Jogador 1 com as <b>setas</b> e <b>Espaço</b> para bater forte; Jogador 2 com <b>A S W Z</b> (esquerda, direita, cima, baixo) e <b>Shift</b> para bater forte.</li>
                         <li><b>2 jogadores no celular</b>: cada um põe o dedo na sua metade da mesa.</li>
                         <li>Com o celular em pé, a mesa fica na vertical: o Jogador 1 joga embaixo.</li>
+                        <li><b>Online</b>: escolha Jogadores → Online, toque em <b>Criar partida</b> e passe o código de 4 letras para o amigo, que entra com ele. Cada um vê o próprio gol à esquerda (ou embaixo, com o celular em pé). Valem as opções de quem criou a partida.</li>
                         <li>Depois de um gol, o disco volta para o lado de quem sofreu o gol.</li>
                         <li>Em <b>Rebatedor</b>, deixe o rebatedor <b>Grande</b> ou <b>Gigante</b>: fica mais fácil defender e acertar o disco (vale para os dois lados).</li>
                     </ul>
@@ -121,9 +134,11 @@
         </section>
     </main>
 
-    <script src="../assets/combobox.js?v=1.162"></script>
+    <script src="../assets/combobox.js?v=1.163"></script>
 
-    <script src="../assets/opcoes.js?v=1.162"></script>
-    <script src="game.js?v=1.162"></script>
+    <script src="../assets/opcoes.js?v=1.163"></script>
+    <script src="../assets/online.js?v=1.163"></script>
+    <script src="aero-core.js?v=1.163"></script>
+    <script src="game.js?v=1.163"></script>
 </body>
 </html>
