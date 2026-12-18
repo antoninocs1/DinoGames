@@ -1,0 +1,53 @@
+/* DinoGames — janela "Como jogar online" (assets/online-help.js) */
+.oh-btn {
+    display: inline-grid; place-items: center; flex: none; width: 22px; height: 22px; margin-left: 6px; padding: 0;
+    border-radius: 50%; vertical-align: middle; border: 1px solid #f2c14e99; background: #f2c14e26; color: #f7d27a;
+    font: 700 13px/1 system-ui, sans-serif; letter-spacing: 0; text-transform: none; cursor: pointer;
+}
+.oh-btn:hover, .oh-btn:focus-visible { background: #f2c14e4d; }
+.oh-link {
+    padding: 0; border: 0; background: none; color: #f7d27a; font: inherit; font-weight: 600;
+    text-decoration: underline; text-underline-offset: 2px; cursor: pointer;
+}
+.oh-row { margin: 4px 0 8px; text-align: center; font-size: 14px; }
+.online-help {
+    position: fixed; inset: 0; margin: auto; height: fit-content;
+    width: min(calc(100vw - 20px), 520px); max-height: min(88vh, 760px); padding: 0; box-sizing: border-box;
+    border: 1px solid #f2c14e55; border-radius: 18px; background: linear-gradient(160deg, #263247, #171e2b);
+    color: #dfe5ee; box-shadow: 0 30px 70px #000a; font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+.online-help::backdrop { background: #0b0f17b8; backdrop-filter: blur(3px); }
+.online-help[open] { animation: oh-in .28s cubic-bezier(.2, .8, .3, 1.2); }
+@keyframes oh-in { from { transform: translateY(20px) scale(.94); opacity: 0; } }
+.online-help *, .online-help *::before { box-sizing: border-box; }
+.oh-card { display: flex; flex-direction: column; max-height: min(88vh, 760px); margin: 0; }
+.oh-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 16px 18px 8px; }
+.oh-head h2 { margin: 0; font: 700 22px Georgia, serif; color: #f7d27a; letter-spacing: 0; text-transform: none; }
+.oh-x { border: 0; background: none; color: #c9d0da; font-size: 18px; cursor: pointer; padding: 4px 8px; border-radius: 8px; }
+.oh-x:hover { background: #ffffff14; }
+.oh-tabs { display: flex; gap: 6px; padding: 0 18px 10px; }
+.oh-tabs button {
+    flex: 1; min-width: 0; padding: 8px 6px; border-radius: 10px; border: 1px solid #ffffff22; background: #ffffff0d;
+    color: #c9d0da; font: 600 13px system-ui, sans-serif; cursor: pointer;
+}
+.oh-tabs button[aria-selected="true"] { background: #f2c14e2e; border-color: #f2c14e99; color: #f7d27a; }
+.oh-pane { overflow-y: auto; min-height: 0; padding: 4px 18px 6px; text-align: left; }
+.oh-pane[hidden] { display: none; }
+.oh-lead { margin: 0 0 10px; }
+.oh-pane ol { margin: 0 0 10px; padding-left: 22px; }
+.oh-pane ol li { margin-bottom: 5px; }
+.oh-notes { margin: 0 0 10px; padding: 10px 12px 10px 28px; border-radius: 12px; background: #0b0f1766; font-size: 13px; color: #c9d0da; }
+.oh-notes li { margin-bottom: 4px; }
+.oh-pane b { color: #fff; }
+.oh-pane code { padding: 1px 5px; border-radius: 5px; background: #ffffff1a; color: #f7d27a; letter-spacing: .1em; }
+.oh-best { margin: 0 0 6px; font-weight: 600; color: #a8e6b8; }
+.oh-foot { padding: 10px 18px 16px; text-align: right; }
+.oh-ok {
+    padding: 9px 20px; border: 0; border-radius: 10px; background: linear-gradient(#f7d27a, #e2a93f); color: #2a1d05;
+    font: 700 14px system-ui, sans-serif; cursor: pointer;
+}
+@media (max-width: 420px) {
+    .oh-head h2 { font-size: 19px; }
+    .oh-tabs button { font-size: 12px; }
+    .online-help { font-size: 13.5px; }
+}

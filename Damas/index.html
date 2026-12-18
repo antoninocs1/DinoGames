@@ -6,9 +6,10 @@
     <meta name="theme-color" content="#151b26">
     <title>Damas</title>
     <link rel="icon" type="image/svg+xml" href="../assets/dino.svg">
-    <link rel="stylesheet" href="../assets/combobox.css?v=1.168">
-    <link rel="stylesheet" href="style.css?v=1.168">
-    <link rel="stylesheet" href="../assets/opcoes.css?v=1.168">
+    <link rel="stylesheet" href="../assets/combobox.css?v=1.169">
+    <link rel="stylesheet" href="../assets/online-help.css?v=1.169">
+    <link rel="stylesheet" href="style.css?v=1.169">
+    <link rel="stylesheet" href="../assets/opcoes.css?v=1.169">
 </head>
 <body data-board="madeira">
     <main class="app">
@@ -94,7 +95,7 @@
 
                 <!-- Online (servidor do DinoGames) -->
                 <div class="card net online-only" id="online-card">
-                    <h2>Online</h2>
+                    <h2>Online <button class="oh-btn" type="button" data-online-help aria-label="Como funciona o modo online" title="Como funciona">?</button></h2>
                     <div class="net-row" id="online-start">
                         <button class="btn primary" id="btn-create" type="button">Criar partida</button>
                         <input id="join-code" type="text" maxlength="4" placeholder="Código" autocomplete="off" aria-label="Código da partida">
@@ -144,11 +145,12 @@
 
     <div class="confetti" id="confetti" aria-hidden="true"></div>
 
-    <script src="../assets/combobox.js?v=1.168"></script>
+    <script src="../assets/combobox.js?v=1.169"></script>
 
-    <script src="../assets/opcoes.js?v=1.168"></script>
-    <script src="../assets/online.js?v=1.168"></script>
-    <script src="engine.js?v=1.168"></script>
-    <script src="game.js?v=1.168"></script>
+    <script src="../assets/opcoes.js?v=1.169"></script>
+    <script src="../assets/online.js?v=1.169"></script>
+    <script src="../assets/online-help.js?v=1.169" data-game="damas"></script>
+    <script src="engine.js?v=1.169"></script>
+    <script src="game.js?v=1.169"></script>
 </body>
 </html>

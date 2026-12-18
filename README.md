@@ -55,6 +55,10 @@ O modo online desses jogos usa o próprio `server.js` (WebSocket em `/maze-ws`, 
 sem dependências). Quem cria a partida recebe um código de 4 letras; na mesma rede, os amigos abrem
 `http://<IP-do-anfitrião>:8080`, escolhem o jogo → **Online** e digitam o código.
 
+Em cada um desses jogos, o botão **?** (no cartão Online, ou "❓ Como jogar online" no Labirinto) abre uma janela
+que explica passo a passo como jogar online; no Xadrez ela tem também a aba **Por link (WhatsApp)**, que explica que
+a cada lance se manda um link novo. O texto fica em `assets/online-help.js` (com `assets/online-help.css`).
+
 No GitHub Pages (só arquivos estáticos) os modos locais funcionam, mas o online precisa de um servidor.
 O servidor online do DinoGames roda no **Render**: **https://dinogames.onrender.com** (o mesmo `server.js`; a
 porta vem da variável `PORT`). O endereço fica em `SERVER`, no `assets/online.js`:

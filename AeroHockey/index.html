@@ -6,9 +6,10 @@
     <meta name="theme-color" content="#0c111b">
     <title>AeroHockey</title>
     <link rel="icon" type="image/svg+xml" href="../assets/dino.svg">
-    <link rel="stylesheet" href="../assets/combobox.css?v=1.168">
-    <link rel="stylesheet" href="style.css?v=1.168">
-    <link rel="stylesheet" href="../assets/opcoes.css?v=1.168">
+    <link rel="stylesheet" href="../assets/combobox.css?v=1.169">
+    <link rel="stylesheet" href="../assets/online-help.css?v=1.169">
+    <link rel="stylesheet" href="style.css?v=1.169">
+    <link rel="stylesheet" href="../assets/opcoes.css?v=1.169">
 </head>
 <body>
     <main class="app">
@@ -85,6 +86,7 @@
                                 <button class="btn primary" id="btn-create" type="button">Criar partida</button>
                                 <input id="join-code" type="text" maxlength="4" placeholder="Código" autocomplete="off" aria-label="Código da partida">
                                 <button class="btn" id="btn-join" type="button">Entrar</button>
+                                <button class="oh-btn" type="button" data-online-help aria-label="Como funciona o modo online" title="Como funciona">?</button>
                             </div>
                             <div class="overlay-actions">
                                 <button class="btn primary" id="ov-play" type="button">Jogar</button>
@@ -104,7 +106,7 @@
                 </div>
 
                 <div class="card net" id="online-card" hidden>
-                    <h2>Online</h2>
+                    <h2>Online <button class="oh-btn" type="button" data-online-help aria-label="Como funciona o modo online" title="Como funciona">?</button></h2>
                     <p class="net-info" id="online-info"></p>
                     <button class="btn" id="btn-leave" type="button" hidden>Sair da partida</button>
                 </div>
@@ -134,11 +136,12 @@
         </section>
     </main>
 
-    <script src="../assets/combobox.js?v=1.168"></script>
+    <script src="../assets/combobox.js?v=1.169"></script>
 
-    <script src="../assets/opcoes.js?v=1.168"></script>
-    <script src="../assets/online.js?v=1.168"></script>
-    <script src="aero-core.js?v=1.168"></script>
-    <script src="game.js?v=1.168"></script>
+    <script src="../assets/opcoes.js?v=1.169"></script>
+    <script src="../assets/online.js?v=1.169"></script>
+    <script src="../assets/online-help.js?v=1.169" data-game="aero"></script>
+    <script src="aero-core.js?v=1.169"></script>
+    <script src="game.js?v=1.169"></script>
 </body>
 </html>

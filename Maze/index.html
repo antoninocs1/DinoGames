@@ -6,8 +6,9 @@
     <meta name="theme-color" content="#12141f">
     <title>Labirinto do Ratinho</title>
     <link rel="icon" type="image/svg+xml" href="../assets/dino.svg">
-    <link rel="stylesheet" href="../assets/combobox.css?v=1.168">
-    <link rel="stylesheet" href="style.css?v=1.168">
+    <link rel="stylesheet" href="../assets/combobox.css?v=1.169">
+    <link rel="stylesheet" href="../assets/online-help.css?v=1.169">
+    <link rel="stylesheet" href="style.css?v=1.169">
 </head>
 <body>
     <main class="stage" id="stage">
@@ -61,6 +62,7 @@
                 </div>
 
                 <p class="help" id="help"></p>
+                <p class="oh-row"><button class="oh-link" type="button" data-online-help>❓ Como jogar online</button></p>
                 <button class="play" id="btn-play" type="button">▶ Jogar</button>
                 <p class="help small">Túneis e ratoeiras desde a 1ª rodada; gato e biscoito de força a partir da 2ª.</p>
                 <p class="keys">Enter: jogar · Setas/WASD: mover · Esc: menu · P: pausa · T: tema · M: som · Tab: jogadores (online)</p>
@@ -79,9 +81,10 @@
         </div>
     </main>
 
-    <script src="../assets/combobox.js?v=1.168"></script>
-    <script src="../assets/online.js?v=1.168"></script>
-    <script src="maze-core.js?v=1.168"></script>
-    <script src="game.js?v=1.168"></script>
+    <script src="../assets/combobox.js?v=1.169"></script>
+    <script src="../assets/online.js?v=1.169"></script>
+    <script src="../assets/online-help.js?v=1.169" data-game="maze"></script>
+    <script src="maze-core.js?v=1.169"></script>
+    <script src="game.js?v=1.169"></script>
 </body>
 </html>
