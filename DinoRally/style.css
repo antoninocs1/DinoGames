@@ -100,7 +100,8 @@ canvas {
 }
 
 .touch .touch-pause,
-.touch .touch-swap {
+.touch .touch-swap,
+.touch .touch-horn {
     width: 46px;
     height: 46px;
     font-size: 1rem;
@@ -363,4 +364,95 @@ canvas.pointer-steer {
 
 .desk-pause:hover {
     background: rgba(255, 255, 255, 0.15);
+}
+
+/* Setas e farol alto: fileira de botões pequenos logo acima da direção */
+.touch .touch-row {
+    position: absolute;
+    bottom: calc(100% + 10px);
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: space-between;
+    pointer-events: none;
+}
+
+.touch .touch-small {
+    width: 42px;
+    height: 42px;
+    font-size: 1.1rem;
+}
+
+.touch .touch-sig {
+    color: #8fffb4;
+    font-size: 1.3rem;
+}
+
+.touch .touch-sig.on {
+    background: rgba(56, 224, 122, 0.55);
+    border-color: #38e07a;
+    color: #fff;
+}
+
+.touch .touch-small.beam-on {
+    background: rgba(74, 168, 255, 0.55);
+    border-color: #4aa8ff;
+}
+
+/* Conquistas no menu */
+.ach > summary {
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #ffd36b;
+    list-style: none;
+}
+
+.ach > summary::-webkit-details-marker {
+    display: none;
+}
+
+.ach > summary::after {
+    content: " ▾";
+}
+
+.ach[open] > summary::after {
+    content: " ▴";
+}
+
+.ach-list {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 6px;
+    margin-top: 8px;
+    max-height: 190px;
+    overflow-y: auto;
+}
+
+.ach-list li {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    padding: 6px 8px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.05);
+    font-size: 0.75rem;
+    color: #8fb3cc;
+    opacity: 0.6;
+}
+
+.ach-list li.got {
+    opacity: 1;
+    background: rgba(255, 211, 107, 0.12);
+    color: #d6e6f5;
+}
+
+.ach-list li b {
+    color: #fff;
+}
+
+.ach-icon {
+    font-size: 1.2rem;
+    line-height: 1.2;
 }
