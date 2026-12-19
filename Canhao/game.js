@@ -105,7 +105,7 @@
         boom() { this.noise(0.8, { gain: 0.4, freq: 1000 }); this.tone(55, 0.5, { gain: 0.22, slide: 0.6 }); },
         thud() { this.noise(0.22, { gain: 0.16, freq: 420 }); },
         ding(bull) { (bull ? [784, 988, 1318, 1568] : [880, 1175]).forEach((f, i) => this.tone(f, 0.16, { type: "triangle", gain: 0.09, delay: i * 0.08 })); },
-        click() { this.tone(1200, 0.03, { type: "square", gain: 0.025 }); },
+        click() { this.tone(1000, 0.03, { type: "triangle", gain: 0.04 }); },
         win() { [523, 659, 784, 1046, 1318].forEach((f, i) => this.tone(f, 0.22, { type: "triangle", gain: 0.09, delay: i * 0.1 })); },
         lose() { [392, 330, 262].forEach((f, i) => this.tone(f, 0.2, { type: "sine", gain: 0.08, delay: i * 0.12 })); },
         start() { [392, 523].forEach((f, i) => this.tone(f, 0.12, { type: "sine", gain: 0.07, delay: i * 0.1 })); },

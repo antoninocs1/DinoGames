@@ -76,7 +76,7 @@
             s.start();
         },
         open(many) { this.tone(many ? 520 : 680, many ? 0.14 : 0.05, { type: "triangle", gain: 0.06, slide: many ? 1.6 : 0 }); },
-        flag(on) { this.tone(on ? 900 : 600, 0.05, { type: "square", gain: 0.03 }); },
+        flag(on) { this.tone(on ? 900 : 600, 0.05, { type: "triangle", gain: 0.05 }); },
         boom() { this.noise(0.9, 0.45); this.tone(70, 0.5, { gain: 0.2, slide: 0.5 }); },
         win() { [523, 659, 784, 1046, 1318].forEach((f, i) => this.tone(f, 0.22, { type: "triangle", gain: 0.08, delay: i * 0.1 })); },
         error() { this.tone(200, 0.12, { type: "sawtooth", gain: 0.04 }); },

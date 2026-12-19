@@ -1,29 +1,19 @@
+// Efeitos gravados (tiro, acerto, explosão, próxima fase). Tocam pelo assets/som.js (Web Audio,
+// com os filtros e o limitador comuns): cada tiro é uma voz nova, sem "rebobinar" o anterior
+// no meio (currentTime = 0 dava estalo).
+const AUDIO = "src/assets/audios/";
+const SOUNDS = {
+    shoot: { file: "shoot.mp3", volume: 0.5, max: 5 },
+    hit: { file: "hit.mp3", volume: 0.2, max: 5 },
+    explosion: { file: "explosion.mp3", volume: 0.2, max: 2 },
+    nextLevel: { file: "next_level.mp3", volume: 0.4, max: 1 },
+};
+
 class SoundEffects {
     constructor() {
         this.muted = false;
-        this.shootSounds = [
-            new Audio("src/assets/audios/shoot.mp3"),
-            new Audio("src/assets/audios/shoot.mp3"),
-            new Audio("src/assets/audios/shoot.mp3"),
-            new Audio("src/assets/audios/shoot.mp3"),
-            new Audio("src/assets/audios/shoot.mp3"),
-        ];
-
-        this.hitSounds = [
-            new Audio("src/assets/audios/hit.mp3"),
-            new Audio("src/assets/audios/hit.mp3"),
-            new Audio("src/assets/audios/hit.mp3"),
-            new Audio("src/assets/audios/hit.mp3"),
-            new Audio("src/assets/audios/hit.mp3"),
-        ];
-
-        this.explosionSound = new Audio("src/assets/audios/explosion.mp3");
-        this.nextLevelSound = new Audio("src/assets/audios/next_level.mp3");
-
-        this.currentShootSound = 0;
-        this.currentHitSound = 0;
-
-        this.adjustVolumes();
+        // já baixa e decodifica os arquivos (o 1º tiro não atrasa)
+        Object.values(SOUNDS).forEach((s) => window.DinoSom?.load(AUDIO + s.file).catch(() => {}));
     }
 
     isMuted() {
@@ -32,45 +22,23 @@ class SoundEffects {
 
     toggleMute() {
         this.muted = !this.muted;
-        this.adjustVolumes();
     }
 
-    playShootSound() {
+    play(name) {
         if (this.muted) return;
-
-        this.shootSounds[this.currentShootSound].currentTime = 0;
-        this.shootSounds[this.currentShootSound].play();
-        this.currentShootSound =
-            (this.currentShootSound + 1) % this.shootSounds.length;
+        const s = SOUNDS[name];
+        if (window.DinoSom) window.DinoSom.play(AUDIO + s.file, { volume: s.volume, max: s.max });
+        else {
+            const a = new Audio(AUDIO + s.file);
+            a.volume = s.volume;
+            a.play().catch(() => {});
+        }
     }
 
-    playHitSound() {
-        if (this.muted) return;
-
-        this.hitSounds[this.currentHitSound].currentTime = 0;
-        this.hitSounds[this.currentHitSound].play();
-        this.currentHitSound = (this.currentHitSound + 1) % this.hitSounds.length;
-    }
-
-    playExplosionSound() {
-        if (this.muted) return;
-        this.explosionSound.currentTime = 0;
-        this.explosionSound.play();
-    }
-
-    playNextLevelSound() {
-        if (this.muted) return;
-        this.nextLevelSound.play();
-    }
-
-    adjustVolumes() {
-        const volume = this.muted ? 0 : 1;
-
-        this.hitSounds.forEach((sound) => (sound.volume = 0.2 * volume));
-        this.shootSounds.forEach((sound) => (sound.volume = 0.5 * volume));
-        this.explosionSound.volume = 0.2 * volume;
-        this.nextLevelSound.volume = 0.4 * volume;
-    }
+    playShootSound() { this.play("shoot"); }
+    playHitSound() { this.play("hit"); }
+    playExplosionSound() { this.play("explosion"); }
+    playNextLevelSound() { this.play("nextLevel"); }
 }
 
 export default SoundEffects;

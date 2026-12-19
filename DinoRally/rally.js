@@ -98,6 +98,12 @@ let cameraMode = "perto";
 
 // ---------- Relevo, marcha, vibração (opções do menu) ----------
 const HILLS_KEY = "dinogames-rally-hills";
+const BUILDINGS_KEY = "dinogames-rally-buildings";
+// Casas, prédios e arranha-céus: "full" (com todos os detalhes), "simple" (desenho simples, mais leve
+// para celulares mais fracos) ou "off" (sem eles na beira da pista)
+const BUILDING_TYPES = new Set(["house", "building", "tower"]);
+const hiddenSprite = (s) => s.down || (settings.buildings === "off" && BUILDING_TYPES.has(s.type));
+const detailed = () => settings.buildings !== "simple";
 const GEAR_KEY = "dinogames-rally-gear";
 const VIBRATE_KEY = "dinogames-rally-vibrate";
 const GEARS = 5; // as mesmas 5 marchas do som do motor
@@ -704,7 +710,7 @@ const sound = {
     scrape() {
         // metal raspando no concreto
         this.noise(0.18, 2600, 0.22, 3, "bandpass");
-        this.tone(rand(700, 1100), 0.12, 0.025, 0, "sawtooth");
+        this.tone(rand(600, 900), 0.12, 0.03, 0, "triangle");
     },
     bump() {
         this.noise(0.25, 400, 0.5, 7);
@@ -728,14 +734,14 @@ const sound = {
         this.tone(160, 0.5, 0.08, 0, "sawtooth");
     },
     beep(go) {
-        this.tone(go ? 880 : 440, go ? 0.5 : 0.22, 0.14, 0, "square");
+        this.tone(go ? 880 : 440, go ? 0.5 : 0.22, 0.13, 0, "triangle");
     },
     gameOver() {
         [392, 330, 262, 196].forEach((f, i) => this.tone(f, 0.45, 0.12, i * 0.2));
     },
     repair() {
         // chave catraca e um sininho
-        for (let i = 0; i < 4; i++) this.tone(900, 0.04, 0.05, i * 0.08, "square");
+        for (let i = 0; i < 4; i++) this.tone(900, 0.04, 0.06, i * 0.08, "triangle");
         [659, 880, 1175].forEach((f, i) => this.tone(f, 0.25, 0.1, 0.36 + i * 0.09));
     },
     wreck() {
@@ -807,7 +813,8 @@ const sound = {
     toggle() {
         this.enabled = !this.enabled;
         storage.set(SOUND_KEY, this.enabled ? "1" : "0");
-        if (this.master) this.master.gain.value = this.enabled ? 0.5 : 0;
+        // sem corte seco (estalo): o volume desliza para o novo valor
+        if (this.master) this.master.gain.setTargetAtTime(this.enabled ? 0.5 : 0, this.ctx.currentTime, 0.015);
     },
 };
 
@@ -1416,7 +1423,7 @@ const updatePlayerSignal = (dt) => {
     state.signalT += dt;
     // tique-taque do pisca
     const on = blinkOn();
-    if (on !== lastBlink) sound.tone(on ? 1500 : 1100, 0.025, 0.05, 0, "square");
+    if (on !== lastBlink) sound.tone(on ? 1300 : 1000, 0.025, 0.06, 0, "triangle");
     lastBlink = on;
     // mudou de faixa (uns 2/3 da distância entre faixas): a seta desliga sozinha
     if ((state.playerX - state.signalX) * state.signal > 0.5) {
@@ -1442,7 +1449,7 @@ const darkness = (pal) => Math.max(clamp((0.6 - pal.light) / 0.5, 0, 1), state.i
 const toggleHighBeam = () => {
     if (state.phase !== "playing" && state.phase !== "countdown") return;
     state.highBeam = !state.highBeam;
-    sound.tone(state.highBeam ? 900 : 600, 0.04, 0.06, 0, "square");
+    sound.tone(state.highBeam ? 900 : 600, 0.04, 0.07, 0, "triangle");
 };
 // O carro logo à frente na sua faixa, ofuscado pelo farol alto, reclama: pisca o freio e o pisca-alerta
 const updateHighBeam = (dt) => {
@@ -1802,7 +1809,7 @@ const hitAhead = (step) => {
     // de frente, a parte de trás do carro entra no segmento k quando anda para trás; os objetos ficam no início do segmento
     const objSeg = dir > 0 ? seg : prev;
     for (const s of objSeg.sprites) {
-        if (s.down) continue;
+        if (hiddenSprite(s)) continue;
         if (SOLID[s.type] && Math.abs(s.offset - x) < hitWidth(SOLID, s) + CAR_HALF * 0.85) return { kind: s.type, side: Math.sign(s.offset - x) || 1, sprite: s };
         if (KNOCK[s.type] && Math.abs(s.offset - x) < hitWidth(KNOCK, s) + CAR_HALF * 0.85) knockDown(s);
         if (BRUSH[s.type] && Math.abs(s.offset - x) < hitWidth(BRUSH, s) + CAR_HALF * 0.85) {
@@ -3445,7 +3452,7 @@ const groundShadow = (x, y, w, light) => {
 const drawHouse = (x, y, w, color, gable, pal, alpha) => {
     const h = w * 0.62;
     const shade = darken(pal.light);
-    const fancy = w >= 24;
+    const fancy = w >= 24 && detailed();
     const base = HOUSE_COLORS[color];
     ctx.globalAlpha = alpha;
     const roofC = [150, 60, 40];
@@ -3529,7 +3536,7 @@ const drawBuilding = (x, y, w, floors, color, pal, alpha) => {
     const fh = w * 0.4; // altura de um andar
     const h = fh * floors + w * 0.06;
     const shade = darken(pal.light);
-    const fancy = w >= 24;
+    const fancy = w >= 24 && detailed();
     const base = HOUSE_COLORS[color];
     const lit = pal.light < 0.5;
     ctx.globalAlpha = alpha;
@@ -3765,7 +3772,7 @@ const drawTower = (x, y, w, floors, color, pal, alpha) => {
     const fh = w * 0.22;
     const h = fh * floors + w * 0.1;
     const base = TOWER_COLORS[color % TOWER_COLORS.length];
-    const fancy = w >= 20;
+    const fancy = w >= 20 && detailed();
     const lit = pal.light < 0.5;
     ctx.globalAlpha = alpha;
     if (fancy) {
@@ -4451,7 +4458,7 @@ const drawSprites = (visible, pal) => {
     const items = [];
     visible.forEach((seg) => {
         if (!seg.view || seg.view.frame !== frameId || seg.view.p1.scale <= 0) return;
-        seg.sprites.forEach((s) => { if (!s.down) items.push({ seg, offset: s.offset, sprite: s, percent: 0 }); });
+        seg.sprites.forEach((s) => { if (!hiddenSprite(s)) items.push({ seg, offset: s.offset, sprite: s, percent: 0 }); });
     });
 
     const baseIdx = Math.floor(state.position / SEG_LEN) % TRACK_SEGS;
@@ -5593,7 +5600,14 @@ const settings = {
     gear: storage.get(GEAR_KEY) !== "0", // padrão: marcha no painel
     vibrate: storage.get(VIBRATE_KEY) !== "0",
     mirror: storage.get(MIRROR_KEY) === "1", // padrão: sem retrovisor
+    buildings: ["full", "simple", "off"].includes(storage.get(BUILDINGS_KEY)) ? storage.get(BUILDINGS_KEY) : "full",
 };
+const buildingsSel = document.getElementById("buildings");
+buildingsSel.value = settings.buildings;
+buildingsSel.addEventListener("change", () => {
+    settings.buildings = ["full", "simple", "off"].includes(buildingsSel.value) ? buildingsSel.value : "full";
+    storage.set(BUILDINGS_KEY, settings.buildings);
+});
 // Opções Liga/desliga simples (Relevo, Marcha no painel, Vibração)
 [["hills", HILLS_KEY], ["gear", GEAR_KEY], ["vibrate", VIBRATE_KEY], ["mirror", MIRROR_KEY]].forEach(([name, key]) => {
     const sel = document.getElementById(name);

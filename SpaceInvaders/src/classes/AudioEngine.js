@@ -29,7 +29,8 @@ class AudioEngine {
     toggleMute() {
         this.enabled = !this.enabled;
         if (this.master) {
-            this.master.gain.value = this.enabled ? 0.12 : 0;
+            // sem corte seco (estalo): o volume desliza para o novo valor
+            this.master.gain.setTargetAtTime(this.enabled ? 0.12 : 0, this.ctx.currentTime, 0.015);
         }
 
         if (this.enabled && this.musicRequested && this.musicIntervalId === null) {

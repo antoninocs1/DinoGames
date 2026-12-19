@@ -89,6 +89,12 @@ const sfx = {
 
     play(id, pitch = 1) {
         if (!this.enabled) return;
+        const volume = this.volumes[id] ?? 0.7;
+        // Pelo assets/som.js (Web Audio): mesma saída suave e sem estalos dos outros jogos
+        if (window.DinoSom) {
+            window.DinoSom.play(`sounds/${id}.wav`, { volume, rate: pitch, max: id === "step" ? 2 : 4 });
+            return;
+        }
         let base = this.cache[id];
         if (!base) {
             base = new Audio(`sounds/${id}.wav`);
@@ -96,7 +102,7 @@ const sfx = {
             this.cache[id] = base;
         }
         const a = base.cloneNode();
-        a.volume = this.volumes[id] ?? 0.7;
+        a.volume = volume;
         a.preservesPitch = false;
         a.playbackRate = pitch;
         a.play().catch(() => { /* bloqueado até o primeiro gesto */ });

@@ -88,7 +88,7 @@
             get on() { return on; },
             toggle() { on = !on; store.set("cobrinha-som", on ? "1" : "0"); if (on) init(); return on; },
             eat(n) { tone(520 + (n % 5) * 60, 0.08, { type: "triangle", vol: 0.12, to: 900 + (n % 5) * 80 }); },
-            power() { [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.1, { type: "square", vol: 0.05, at: i * 0.06 })); },
+            power() { [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.1, { type: "triangle", vol: 0.08, at: i * 0.06 })); },
             die() { tone(400, 0.5, { type: "sawtooth", vol: 0.08, to: 60 }); },
             start() { [392, 523, 659, 784].forEach((f, i) => tone(f, 0.12, { type: "triangle", vol: 0.1, at: i * 0.08 })); },
             level() { [659, 784, 988, 1319].forEach((f, i) => tone(f, 0.12, { type: "triangle", vol: 0.1, at: i * 0.07 })); },

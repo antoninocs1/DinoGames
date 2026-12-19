@@ -80,7 +80,7 @@ window.DinoSound = (() => {
             tone(fast ? 330 : 220, 0.12, { type: "triangle", vol: 0.06, to: fast ? 260 : 180 });
         },
         eatRaptor(n) {
-            tone(260 * (1 + n * 0.25), 0.22, { type: "square", vol: 0.08, to: 1400 * (1 + n * 0.15) });
+            tone(260 * (1 + n * 0.25), 0.22, { type: "triangle", vol: 0.11, to: 1400 * (1 + n * 0.15) });
         },
         bones() {
             tone(900, 0.05, { type: "triangle", vol: 0.04 });
@@ -101,7 +101,7 @@ window.DinoSound = (() => {
             noise(0.4, { vol: 0.15, at: 1.15, from: 1200, to: 100 });
         },
         extraLife() {
-            notes([1319, 0, 1319, 0, 1760], 0.07, { type: "square", vol: 0.06 });
+            notes([1319, 0, 1319, 0, 1760], 0.07, { type: "triangle", vol: 0.09 });
         },
         clear() {
             notes([523, 659, 784, 1047, 0, 784, 1047, 1319], 0.09, { type: "triangle", vol: 0.12 });

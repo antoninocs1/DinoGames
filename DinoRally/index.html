@@ -6,8 +6,9 @@
     <meta name="theme-color" content="#0b0d26">
     <title>Dino Rally</title>
     <link rel="icon" type="image/svg+xml" href="../assets/dino.svg">
-    <link rel="stylesheet" href="../assets/combobox.css?v=1.169">
-    <link rel="stylesheet" href="style.css?v=1.169">
+    <link rel="stylesheet" href="../assets/combobox.css?v=1.170">
+    <link rel="stylesheet" href="style.css?v=1.170">
+    <script src="../assets/som.js?v=1.170"></script>
 </head>
 <body>
     <main class="stage">
@@ -75,6 +76,14 @@
                         <select id="hills" aria-label="Relevo: com subidas e descidas (morros e lombadas) ou pista plana">
                             <option value="1">Com morros</option>
                             <option value="0">Plano</option>
+                        </select>
+                    </label>
+                    <label class="field">
+                        <span>Casas e prédios</span>
+                        <select id="buildings" aria-label="Casas, prédios e arranha-céus na beira da pista: completos, simples (mais leve) ou desligados">
+                            <option value="full">Completos</option>
+                            <option value="simple">Simples (mais leve)</option>
+                            <option value="off">Desligados</option>
                         </select>
                     </label>
                     <label class="field">
@@ -168,7 +177,7 @@
         </div>
     </main>
 
-    <script src="../assets/combobox.js?v=1.169"></script>
-    <script src="rally.js?v=1.169"></script>
+    <script src="../assets/combobox.js?v=1.170"></script>
+    <script src="rally.js?v=1.170"></script>
 </body>
 </html>
