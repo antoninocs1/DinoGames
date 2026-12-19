@@ -2427,6 +2427,7 @@ const drawRoad = (pal) => {
     // com o farol alto no escuro, a neblina "abre" e dá para ver mais longe
     const fogDensity = pal.fogDensity * (state.highBeam ? 1 - 0.4 * darkness(pal) : 1);
     const visible = [];
+    const camInTunnel = !!findSegment(state.position).tunnel;
 
     // Chão ao longe (cor da neblina): cobre a faixa entre o horizonte e o último segmento desenhado
     ctx.fillStyle = rgb(mixRgb(pal.fog, pal.grass1, 0.15));
@@ -2459,7 +2460,9 @@ const drawRoad = (pal) => {
         // Chão dos lados: grama, água (ponte) ou a calçada do túnel
         if (seg.bridge) drawWater(seg, q1, p2, pal, fog);
         else {
-            let ground = tunnel ? TUNNEL_SIDE : alt ? pal.grass1 : pal.grass2;
+            // Visto de fora, o chão do túnel só existe entre as paredes; dos lados (além da montanha) é campo
+            const tunnelFloor = tunnel && camInTunnel;
+            let ground = tunnelFloor ? TUNNEL_SIDE : alt ? pal.grass1 : pal.grass2;
             // praia, cerrado, caatinga e cidade: o chão muda aos poucos (com neve fica quase todo branco)
             const land = ground;
             const tint = (kind) => mixRgb(land, BIOME_GROUND[kind][alt].map((c) => c * darken(pal.light)), 1 - 0.85 * pal.snowAmount);
@@ -2470,8 +2473,9 @@ const drawRoad = (pal) => {
             }
             // margens do rio: barranco de terra
             if (seg.bank && !tunnel) ground = mixRgb(ground, [118, 92, 60].map((c) => c * darken(pal.light)), 0.85);
-            ctx.fillStyle = f(ground);
+            ctx.fillStyle = tunnel && !tunnelFloor ? rgb(mixRgb(pal.fog, ground, fog)) : f(ground);
             ctx.fillRect(0, p2.y, view.w, q1.y - p2.y + 1);
+            if (tunnel && !tunnelFloor) poly(q1.x - q1.w * TUNNEL_W, y1, q1.x + q1.w * TUNNEL_W, y1, p2.x + p2.w * TUNNEL_W, p2.y, p2.x - p2.w * TUNNEL_W, p2.y, f(TUNNEL_SIDE));
             // faixa de areia entre a pista e o mar (só do lado esquerdo)
             const beach = tunnel ? 0 : biomeWeight(seg, "praia");
             if (beach > 0.02) poly(-2, y1, q1.x - q1.w, y1, p2.x - p2.w, p2.y, -2, p2.y, f(mixRgb(ground, tint("praia"), beach)));
@@ -2588,7 +2592,13 @@ const drawTunnel = (visible, pal) => {
     for (let k = visible.length - 1; k >= 0; k--) {
         const seg = visible[k];
         const { p1, p2, n } = seg.view;
-        if (n < 1 || !seg.view.drawn) continue;
+        if (n < 1) continue;
+        if (!seg.view.drawn) {
+            // A pista da entrada está escondida atrás de uma lombada, mas a montanha é alta:
+            // aparece de longe por cima dela (antes só surgia bem perto).
+            if (seg.index === TUNNEL.from && seg.tunnel && !inside && p1.scale > 0) drawPortal(seg, pal, true);
+            continue;
+        }
         if (seg.tunnel) {
             const fogT = Math.exp(-Math.pow(n / 90, 2) * 1.2);
             const f = (c) => rgb(mixRgb(TUNNEL_HAZE, c, fogT));
@@ -2653,7 +2663,7 @@ const tunnelMouth = (seg) => {
 };
 
 // Encosta do morro em volta da entrada: rocha com degradê, grama no alto e a moldura de concreto da boca
-const drawPortal = (seg, pal) => {
+const drawPortal = (seg, pal, hidden = false) => {
     const { p1, fog } = seg.view;
     const m = tunnelMouth(seg);
     const u = p1.scale * view.sx;
@@ -2686,6 +2696,11 @@ const drawPortal = (seg, pal) => {
     hill();
     ctx.rect(m.x, m.y, m.w, m.h);
     ctx.fill("evenodd");
+    // de longe (a pista da entrada escondida pela lombada), o lado de dentro ainda não foi desenhado: boca escura
+    if (hidden) {
+        ctx.fillStyle = rgb(mixRgb(pal.fog, TUNNEL_HAZE.map((v) => v * 0.7), fog));
+        ctx.fillRect(m.x, m.y, m.w, m.h);
+    }
     // moldura de concreto em volta da boca (com brilho no alto)
     const fr = Math.max(1, ROAD_W * 0.12 * u);
     ctx.fillStyle = f([190, 186, 176]);
@@ -4495,9 +4510,11 @@ const drawSprites = (visible, pal) => {
     const inside = findSegment(state.position).tunnel;
     [TUNNEL.from, TUNNEL.to].forEach((idx) => {
         const seg = segments[idx % TRACK_SEGS];
-        if (!seg.view || seg.view.frame !== frameId || !seg.view.drawn || seg.view.n < 1) return;
-        if (idx === TUNNEL.from && inside) return;
         if (!tunnelOn()) return;
+        if (!seg.view || seg.view.frame !== frameId || seg.view.n < 1) return;
+        // a boca da entrada vale mesmo com a pista dela escondida por uma lombada (a montanha aparece)
+        if (!seg.view.drawn && !(idx === TUNNEL.from && seg.view.p1.scale > 0)) return;
+        if (idx === TUNNEL.from && inside) return;
         mouths.push({ n: seg.view.n, rect: tunnelMouth(seg) });
     });
     // Dentro do túnel a luz é das lâmpadas: os carros lá dentro andam com as lanternas acesas
