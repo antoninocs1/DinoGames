@@ -102,7 +102,10 @@ const BUILDINGS_KEY = "dinogames-rally-buildings";
 // Casas, prédios e arranha-céus: "full" (com todos os detalhes), "simple" (desenho simples, mais leve
 // para celulares mais fracos) ou "off" (sem eles na beira da pista)
 const BUILDING_TYPES = new Set(["house", "building", "tower"]);
-const hiddenSprite = (s) => s.down || (settings.buildings === "off" && BUILDING_TYPES.has(s.type));
+// Desligados: também sem o túnel (a pista passa ali a céu aberto) e sem as placas dele
+const tunnelOn = () => settings.buildings !== "off";
+const hiddenSprite = (s) => s.down || (settings.buildings === "off" && (BUILDING_TYPES.has(s.type) || (s.type === "distSign" && s.label === "TÚNEL")));
+const applyTunnel = () => segments.forEach((seg, i) => (seg.tunnel = tunnelOn() && i >= TUNNEL.from && i < TUNNEL.to));
 const detailed = () => settings.buildings !== "simple";
 const GEAR_KEY = "dinogames-rally-gear";
 const VIBRATE_KEY = "dinogames-rally-vibrate";
@@ -278,6 +281,7 @@ const buildTrack = () => {
     const realRandom = Math.random;
     Math.random = mulberry32(TRACK_SEED);
     try { buildTrackShape(); } finally { Math.random = realRandom; }
+    applyTunnel();
     placeScenery(true, false);
 };
 
@@ -315,7 +319,7 @@ const buildTrackShape = () => {
         seg.bridge = br ? br.kind : false;
         // barranco de terra nas margens do rio
         seg.bank = BRIDGES.some((b) => b.kind === "rio" && ((i >= b.from - BANK && i < b.from) || (i >= b.to && i < b.to + BANK)));
-        seg.tunnel = i >= TUNNEL.from && i < TUNNEL.to;
+        seg.tunnel = false; // ligado por applyTunnel (opção Prédios e túnel)
     });
 
     // cenário de cada segmento: mistura de dois tipos (bA → bB) e o mar da praia
@@ -1473,7 +1477,7 @@ const trackAchievements = (seg) => {
     // cenários visitados nesta partida
     const main = seg.bT < 0.5 ? seg.bA : seg.bB;
     state.seenZones.add(seg.tunnel ? "tunel" : seg.bridge ? "ponte" : main);
-    if (["campo", "ponte", "praia", "caatinga", "tunel", "cidade"].every((z) => state.seenZones.has(z))) unlock("turista");
+    if (["campo", "ponte", "praia", "caatinga", "tunel", "cidade"].every((z) => state.seenZones.has(z) || (z === "tunel" && !tunnelOn()))) unlock("turista");
     // túnel no nitro: entrou e saiu com o nitro ligado, sem desligar no meio
     if (seg.tunnel && !state.prevTunnel) state.tunnelNitro = state.nitroOn;
     else if (seg.tunnel && !state.nitroOn) state.tunnelNitro = false;
@@ -2612,7 +2616,7 @@ const drawTunnel = (visible, pal) => {
                 const lw1 = p1.w * 0.22;
                 const lyA = c1, lyB = lerp(c1, c2, 0.45);
                 poly(p1.x - lw1, lyA, p1.x + lw1, lyA, lerp(p1.x, p2.x, 0.45) + lw1 * 0.9, lyB, lerp(p1.x, p2.x, 0.45) - lw1 * 0.9, lyB, f([255, 236, 170]));
-                if (n < 40) { // só as de perto (as de longe somadas estouravam em branco)
+                if (n < 40 && detailed()) { // só as de perto (as de longe somadas estouravam em branco); no Simples, sem o clarão
                     ctx.save();
                     ctx.globalCompositeOperation = "lighter";
                     const gx = p1.x, gy = (lyA + lyB) / 2, gr = p1.w * 0.9;
@@ -2627,7 +2631,7 @@ const drawTunnel = (visible, pal) => {
             if (inside && p1.y > view.horizon) nearest = seg;
         }
         // entrada vista de fora: a encosta com a boca do túnel
-        if (seg.index === TUNNEL.from && !inside) drawPortal(seg, pal);
+        if (seg.index === TUNNEL.from && seg.tunnel && !inside) drawPortal(seg, pal);
     }
     // Dentro do túnel: tudo fora da seção mais próxima é parede ou teto (moldura escura)
     if (inside && nearest) {
@@ -4493,6 +4497,7 @@ const drawSprites = (visible, pal) => {
         const seg = segments[idx % TRACK_SEGS];
         if (!seg.view || seg.view.frame !== frameId || !seg.view.drawn || seg.view.n < 1) return;
         if (idx === TUNNEL.from && inside) return;
+        if (!tunnelOn()) return;
         mouths.push({ n: seg.view.n, rect: tunnelMouth(seg) });
     });
     // Dentro do túnel a luz é das lâmpadas: os carros lá dentro andam com as lanternas acesas
@@ -5183,7 +5188,7 @@ const drawMinimap = (x0, y0, size) => {
     ctx.lineWidth = 4;
     ctx.stroke();
     // ponte (azul) e túnel (escuro, com a borda clara)
-    [...BRIDGES.map((b) => [b, "#4aa8ff"]), [TUNNEL, "#3a3530"]].forEach(([{ from, to }, color]) => {
+    [...BRIDGES.map((b) => [b, "#4aa8ff"]), ...(tunnelOn() ? [[TUNNEL, "#3a3530"]] : [])].forEach(([{ from, to }, color]) => {
         ctx.beginPath();
         let any = false;
         for (let k = from; k <= to; k += 2) {
@@ -5607,6 +5612,7 @@ buildingsSel.value = settings.buildings;
 buildingsSel.addEventListener("change", () => {
     settings.buildings = ["full", "simple", "off"].includes(buildingsSel.value) ? buildingsSel.value : "full";
     storage.set(BUILDINGS_KEY, settings.buildings);
+    applyTunnel();
 });
 // Opções Liga/desliga simples (Relevo, Marcha no painel, Vibração)
 [["hills", HILLS_KEY], ["gear", GEAR_KEY], ["vibrate", VIBRATE_KEY], ["mirror", MIRROR_KEY]].forEach(([name, key]) => {
