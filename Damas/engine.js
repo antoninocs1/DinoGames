@@ -110,6 +110,18 @@
         b[from] = piece;
     }
 
+    // A peça tem alguma captura? Conta rápida, para só montar as cadeias de quem captura.
+    function canCapture(b, sq) {
+        const p = b[sq], enemy = p > 0 ? -1 : 1, king = isKing(p);
+        for (let d = 0; d < 4; d++) {
+            const ray = RAYS[sq][d], last = ray.length - 1;
+            let i = 0;
+            if (king) while (i < last && b[ray[i]] === 0) i++;
+            if (i < last && b[ray[i]] * enemy > 0 && b[ray[i + 1]] === 0) return true;
+        }
+        return false;
+    }
+
     /**
      * Todos os lances legais de `color`.
      * Com unique=true junta capturas que só diferem na ordem/caminho (mesma origem,
@@ -118,7 +130,7 @@
     function generateMoves(b, color, unique = false) {
         let caps = [];
         for (let sq = 0; sq < N * N; sq++) {
-            if (side(b[sq]) === color) captureSearch(b, sq, caps);
+            if (b[sq] * color > 0 && canCapture(b, sq)) captureSearch(b, sq, caps);
         }
         if (caps.length) {
             // Lei da Maioria: só valem as capturas com o maior número de peças.
@@ -239,8 +251,10 @@
         }
         // Quem está na frente quer trocar peças; quem está atrás quer manter.
         const diff = white - black;
+        // Final que a regra dá como empate: a vantagem de peças não vale nada (a vitória, só se a busca achar).
+        if (pieces <= 4 && wKings && bKings && endgameRule(b)) return 0;
         if (diff) score += Math.sign(diff) * Math.min(Math.abs(diff), 300) * (24 - pieces) / 24;
-        return score * color;
+        return Math.round(score) * color;
     }
 
     // ---------- Busca (negamax + alfa-beta + tabela de transposição) ----------
@@ -256,33 +270,56 @@
         Z1[sq] = [rnd(), rnd(), rnd(), rnd(), rnd()];
         Z2[sq] = [rnd(), rnd(), rnd(), rnd(), rnd()];
     }
-    const zIndex = (p) => p + 2; // -2..2 -> 0..4
-    const SIDE1 = rnd(), SIDE2 = rnd();
+    const DARK = [];
+    for (let sq = 0; sq < N * N; sq++) if (isDark(rowOf(sq), colOf(sq))) DARK.push(sq);
+    const SIDE1 = rnd() | 0, SIDE2 = rnd() | 0;
 
+    // Resultado do hashBoard: duas metades de 32 bits (evita criar objetos na busca).
+    let H1 = 0, H2 = 0;
     function hashBoard(b, color) {
-        let h1 = color === WHITE ? SIDE1 : 0, h2 = color === WHITE ? SIDE2 : 0;
-        for (let sq = 0; sq < N * N; sq++) {
-            if (b[sq]) { h1 ^= Z1[sq][zIndex(b[sq])]; h2 ^= Z2[sq][zIndex(b[sq])]; }
+        H1 = color === WHITE ? SIDE1 : 0; H2 = color === WHITE ? SIDE2 : 0;
+        for (let i = 0; i < 32; i++) {
+            const p = b[DARK[i]];
+            if (p) { H1 ^= Z1[DARK[i]][p + 2]; H2 ^= Z2[DARK[i]][p + 2]; }
         }
-        return (h1 >>> 0) * 0x100000 + (h2 & 0xfffff);
     }
 
+    // Tabela de transposição: posições já estudadas, com o melhor lance de cada uma.
+    const TT_SIZE = 1 << 20;
+    let tt = null;
+    const newTable = () => ({
+        k1: new Int32Array(TT_SIZE), k2: new Int32Array(TT_SIZE), score: new Int32Array(TT_SIZE),
+        depth: new Int8Array(TT_SIZE), flag: new Uint8Array(TT_SIZE), best: new Uint8Array(TT_SIZE),
+    });
+
     const WIN = 100000;
-    const moveKey = (m) => `${m.from}>${m.path.join(">")}`;
+    const INF = 1e6;
+    const MAX_PLY = 120; // limite das sequências forçadas (que não gastam profundidade)
+
+    const EXACT = 1, LOWER = 2, UPPER = 3;
 
     class TimeUp extends Error {}
 
-    function search(board, color, { maxDepth = 6, timeMs = 1000, noise = 0, randomChance = 0 } = {}) {
+    function search(board, color, { maxDepth = 6, timeMs = 1000, noise = 0, randomChance = 0, history = [] } = {}) {
         const b = Int8Array.from(board);
         const rootMoves = generateMoves(b, color, true);
         if (!rootMoves.length) return null;
-        if (rootMoves.length === 1) return { move: rootMoves[0], score: 0, depth: 0 };
+        if (rootMoves.length === 1) return { move: rootMoves[0], score: 0, depth: 0, only: true };
         if (randomChance && Math.random() < randomChance) {
             return { move: rootMoves[(Math.random() * rootMoves.length) | 0], score: 0, depth: 0 };
         }
 
-        const tt = new Map();
+        tt = tt || newTable();
+        tt.flag.fill(0);
         const hist = new Int32Array(N * N * N * N); // lances que já cortaram a busca vêm antes
+        // Posições da partida: repetir uma delas caminha para o empate.
+        const past = history.map((h) => { hashBoard(h.board, h.color); return [H1, H2]; });
+        const line1 = new Int32Array(MAX_PLY + 2), line2 = new Int32Array(MAX_PLY + 2); // linha em estudo
+        const repeated = (k1, k2, ply) => {
+            for (let i = ply - 4; i >= 0; i -= 2) if (line1[i] === k1 && line2[i] === k2) return true;
+            for (let i = 0; i < past.length; i++) if (past[i][0] === k1 && past[i][1] === k2) return true;
+            return false;
+        };
         const start = Date.now();
         let nodes = 0;
 
@@ -290,45 +327,60 @@
             if ((++nodes & 1023) === 0 && Date.now() - start > timeMs) throw new TimeUp();
             const moves = generateMoves(b, col, true);
             if (!moves.length) return -WIN + ply;
+            if (ply > MAX_PLY) return evaluate(b, col);
             const forced = moves[0].captures.length > 0;
             // Quiescência: com captura obrigatória a posição não está "calma"; continua buscando.
             if (depth <= 0 && (!forced || depth < -10)) return evaluate(b, col);
 
-            const key = hashBoard(b, col);
-            const entry = tt.get(key);
-            const alpha0 = alpha;
-            if (entry && entry.depth >= depth) {
-                if (entry.flag === 0) return entry.score;
-                if (entry.flag === 1 && entry.score > alpha) alpha = entry.score;
-                else if (entry.flag === 2 && entry.score < beta) beta = entry.score;
-                if (alpha >= beta) return entry.score;
+            hashBoard(b, col);
+            const k1 = H1, k2 = H2, slot = k1 & (TT_SIZE - 1);
+            if (repeated(k1, k2, ply)) return 0;
+            line1[ply] = k1; line2[ply] = k2;
+            let first = -1;
+            if (tt.flag[slot] && tt.k1[slot] === k1 && tt.k2[slot] === k2) {
+                first = tt.best[slot];
+                if (tt.depth[slot] >= depth) {
+                    // Vitórias são guardadas contando desta posição, não do começo da busca.
+                    const v = tt.score[slot], f = tt.flag[slot];
+                    const known = v > WIN - 1000 ? v - ply : v < 1000 - WIN ? v + ply : v;
+                    if (f === EXACT || (f === LOWER && known >= beta) || (f === UPPER && known <= alpha)) return known;
+                }
             }
-            if (entry?.best) {
-                const i = moves.findIndex((m) => moveKey(m) === entry.best);
-                if (i > 0) moves.unshift(moves.splice(i, 1)[0]);
-            } else if (!forced) {
-                // Promoções primeiro (costumam ser os melhores lances), depois os que já cortaram a busca.
-                moves.sort((x, y) => (promotes(y) - promotes(x)) * 1e9 + hist[y.from * 64 + y.to] - hist[x.from * 64 + x.to]);
+            const count = moves.length;
+            // Ordem de estudo: o melhor já conhecido, promoções, os que mais cortaram a busca.
+            for (let i = 0; i < count; i++) {
+                const m = moves[i];
+                m.index = i;
+                m.order = i === first ? 2e9 : promotes(m) ? 1e9 : hist[m.from * 64 + m.to];
             }
+            if (count > 1) moves.sort((x, y) => y.order - x.order);
 
-            let best = -Infinity, bestKey = null;
-            for (const m of moves) {
+            const alpha0 = alpha;
+            const next = depth - (count === 1 ? 0 : 1); // lance único não gasta profundidade
+            let best = -Infinity, bestIndex = 0;
+            for (let i = 0; i < count; i++) {
+                const m = moves[i];
                 const undo = makeMove(b, m);
-                // Lance único não gasta profundidade (sequências forçadas).
-                const score = -negamax(depth - (moves.length === 1 ? 0 : 1), -beta, -alpha, -col, ply + 1);
+                let score;
+                if (i === 0) score = -negamax(next, -beta, -alpha, -col, ply + 1);
+                else {
+                    // Os demais só precisam provar que não são melhores; se forem, estuda de verdade.
+                    const cut = !forced && depth >= 4 && i >= 3 && m.order < 1e9 ? 1 : 0;
+                    score = -negamax(next - cut, -alpha - 1, -alpha, -col, ply + 1);
+                    if (cut && score > alpha) score = -negamax(next, -alpha - 1, -alpha, -col, ply + 1);
+                    if (score > alpha && score < beta) score = -negamax(next, -beta, -alpha, -col, ply + 1);
+                }
                 unmakeMove(b, m, undo);
-                if (score > best) { best = score; bestKey = moveKey(m); }
+                if (score > best) { best = score; bestIndex = m.index; }
                 if (best > alpha) alpha = best;
                 if (alpha >= beta) {
                     if (!forced && depth > 0) hist[m.from * 64 + m.to] += depth * depth;
                     break;
                 }
             }
-            if (tt.size > 400000) tt.clear();
-            tt.set(key, {
-                depth, score: best, best: bestKey,
-                flag: best <= alpha0 ? 2 : best >= beta ? 1 : 0,
-            });
+            tt.k1[slot] = k1; tt.k2[slot] = k2; tt.depth[slot] = depth; tt.best[slot] = bestIndex;
+            tt.score[slot] = best > WIN - 1000 ? best + ply : best < 1000 - WIN ? best - ply : best;
+            tt.flag[slot] = best <= alpha0 ? UPPER : best >= beta ? LOWER : EXACT;
             return best;
         };
 
@@ -340,8 +392,13 @@
                 for (const m of ordered) {
                     const undo = makeMove(b, m);
                     // Com "ruído" precisa da nota exata de cada lance (janela cheia).
-                    const alpha = noise ? -Infinity : (scored.length ? Math.max(...scored.map((s) => s.score)) : -Infinity);
-                    const score = -negamax(depth - 1, -Infinity, noise ? Infinity : -alpha, -color, 1);
+                    const top = scored.length ? Math.max(...scored.map((s) => s.score)) : -INF;
+                    let score;
+                    if (noise || !scored.length) score = -negamax(depth - 1, -INF, INF, -color, 1);
+                    else {
+                        score = -negamax(depth - 1, -top - 1, -top, -color, 1);
+                        if (score > top) score = -negamax(depth - 1, -INF, -top, -color, 1);
+                    }
                     unmakeMove(b, m, undo);
                     scored.push({ move: m, score });
                 }
@@ -366,30 +423,33 @@
         facil: { maxDepth: 2, timeMs: 400, noise: 60, randomChance: 0.3 },
         medio: { maxDepth: 4, timeMs: 700, noise: 18 },
         dificil: { maxDepth: 9, timeMs: 1200 },
-        mestre: { maxDepth: 40, timeMs: 3000 },
-        // Dica: o mais forte que der em ~2,5 s (sem sorteio).
-        dica: { maxDepth: 40, timeMs: 2500 },
-        dicaMestre: { maxDepth: 40, timeMs: 4500 },
+        mestre: { maxDepth: 40, timeMs: 1500 },
+        // Dica: pensa mais que qualquer nível, para orientar melhor do que o computador joga.
+        dica: { maxDepth: 40, timeMs: 4000 },
     };
 
-    function bestMove(board, color, level) {
-        const r = search(board, color, LEVELS[level] || LEVELS.medio);
-        return r && r.move;
+    /** history: posições anteriores [{ board, color }], para não andar em círculos. Devolve { move, score } ou null. */
+    function study(board, color, level, history = []) {
+        return search(board, color, { ...(LEVELS[level] || LEVELS.medio), history });
     }
+    const bestMove = (board, color, level, history) => study(board, color, level, history)?.move ?? null;
+
+    /** Nota da busca em palavras: "ganha", "melhor", "igual", "pior" ou "perde" (para quem joga). */
+    const verdict = (score) => (score > WIN - 1000 ? "ganha" : score < 1000 - WIN ? "perde"
+        : score > 130 ? "melhor" : score < -130 ? "pior" : "igual");
 
     const api = {
         N, WM, WK, BM, BK, WHITE, BLACK,
         idx, rowOf, colOf, isDark, side, isKing, sqName, onLongDiagonal,
         initialBoard, generateMoves, makeMove, unmakeMove, promotes, notation, count, endgameRule, evaluate,
-        bestMove, LEVELS,
+        bestMove, study, search, verdict, LEVELS,
     };
 
     if (typeof window === "undefined" && typeof self !== "undefined" && typeof importScripts === "function") {
         // Web Worker: calcula o lance do computador sem travar a tela.
         self.onmessage = (event) => {
-            const { id, board, color, level } = event.data;
-            const move = bestMove(board, color, level);
-            self.postMessage({ id, move });
+            const { id, board, color, level, history } = event.data;
+            self.postMessage({ id, result: study(board, color, level, history) });
         };
     } else {
         root.DamasEngine = api;

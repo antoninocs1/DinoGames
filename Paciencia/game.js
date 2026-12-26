@@ -471,6 +471,7 @@
         if (!s.bestTime || ms < s.bestTime) { s.bestTime = ms; news.time = true; }
         if (!s.bestMoves || st.moves < s.bestMoves) { s.bestMoves = st.moves; news.moves = true; }
         if (st.score > s.bestScore) { s.bestScore = st.score; news.score = true; }
+        window.DinoRanking?.score("paciencia", String(st.draw) === "3" ? "Virar 3 cartas" : "Virar 1 carta", st.score);
         storage.set(STATS_KEY, stats);
         storage.del(SAVE_KEY);
         renderRecords();

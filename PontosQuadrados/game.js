@@ -406,6 +406,7 @@
         if (r.kind === "empate") sc.d++;
         else sc[state.score[0] > state.score[1] ? 0 : 1]++;
         scores[key] = sc;
+        if (vsCpu()) window.DinoRanking?.result("pontos-quadrados", `Nível ${LEVEL_NAMES[prefs.level]}`, r.kind === "empate" ? "e" : r.kind === "vitoria" ? "v" : "d");
         storage.set(SCORE_KEY, scores);
         render();
         renderScore();

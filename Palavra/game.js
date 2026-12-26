@@ -275,6 +275,7 @@
     function recordStats() {
         const s = (stats[statKey()] ||= { played: 0, won: 0, streak: 0, best: 0, dist: [0, 0, 0, 0, 0, 0], lastDay: null });
         s.played++;
+        window.DinoRanking?.result("palavra", `${prefs.mode === "dia" ? "Palavra do dia" : "Treino"} · ${prefs.len} letras`, g.won ? "v" : "d");
         if (g.won) {
             s.won++;
             // Palavra do dia: a sequência só continua com o dia seguinte.

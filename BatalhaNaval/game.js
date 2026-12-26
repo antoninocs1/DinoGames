@@ -802,6 +802,7 @@ const enemyTurn = () => {
 
 const endGame = (won) => {
     state.phase = "over";
+    window.DinoRanking?.result("batalha-naval", `Nível ${ui.difficulty.selectedOptions[0].text}`, won ? "v" : "d");
     if (won) {
         state.wins++;
         storage.set(WINS_KEY, String(state.wins));

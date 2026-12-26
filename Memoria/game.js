@@ -335,6 +335,7 @@
             if (newMoves) r.bestMoves = g.moves;
             if (newTime) r.bestTime = ms;
             r.bestStars = Math.max(r.bestStars, stars);
+            window.DinoRanking?.score("memoria", `Sozinho · ${g.pairs} pares`, g.moves, { lower: true, unit: "jogadas" });
             storage.set(KEYS.records, records);
             title = stars === 3 ? "Memória de elefante!" : stars === 2 ? "Muito bem!" : "Conseguiu!";
             text = `<span class="stars">${"★".repeat(stars)}${"☆".repeat(3 - stars)}</span><br>Todos os ${g.pairs} pares encontrados${g.bestCombo >= 3 ? ` · melhor sequência 🔥 ${g.bestCombo}` : ""}.`;
@@ -343,6 +344,10 @@
         } else {
             const [s0, s1] = g.scores;
             const names = PLAYER_NAMES();
+            if (prefs.mode === "dino") {
+                const level = { facil: "Esquecido", medio: "Atento", dificil: "Elefante" }[prefs.level];
+                window.DinoRanking?.result("memoria", `Contra o Dino · ${level}`, s0 === s1 ? "e" : s0 > s1 ? "v" : "d");
+            }
             if (s0 === s1) { icon = "🤝"; title = "Empate!"; text = `${s0} pares para cada um.`; audio.win(); }
             else {
                 const w = s0 > s1 ? 0 : 1;

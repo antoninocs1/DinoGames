@@ -142,7 +142,7 @@
         worker.onmessage = (event) => {
             const done = pending.get(event.data.id);
             pending.delete(event.data.id);
-            done?.(event.data.move);
+            done?.(event.data.result);
         };
         worker.onerror = (event) => {
             event.preventDefault?.();
@@ -154,16 +154,19 @@
         };
     } catch { worker = null; }
 
+    /** Estuda a posição e devolve { move, score } (ou null). */
     function think(lvl, color) {
         const snapshot = Int8Array.from(board);
+        // Posições anteriores desde a última captura ou lance de pedra (só essas podem se repetir).
+        const history = kingPlies ? snapshots.slice(-kingPlies).map((s) => ({ board: Array.from(s.board), color: s.turn })) : [];
         return new Promise((resolve) => {
-            const fallback = () => setTimeout(() => resolve(E.bestMove(snapshot, color, lvl)), 20);
+            const fallback = () => setTimeout(() => resolve(E.study(snapshot, color, lvl, history)), 20);
             if (!worker) return fallback();
             const id = ++requestId;
-            const done = (move) => resolve(move);
+            const done = (result) => resolve(result);
             done.fallback = fallback;
             pending.set(id, done);
-            worker.postMessage({ id, board: Array.from(snapshot), color, level: lvl });
+            worker.postMessage({ id, board: Array.from(snapshot), color, level: lvl, history });
         });
     }
 
@@ -339,6 +342,9 @@
         const scores = loadScores();
         const key = scoreKey();
         scores[key] = scores[key] || [0, 0, 0];
+        if (mode !== "two") {
+            window.DinoRanking?.result("damas", mode === "cpu" ? `Nível ${LEVEL_NAMES[level]}` : "Online", winner === 0 ? "e" : winner === humanColor ? "v" : "d");
+        }
         let title, icon, sound;
         if (winner === 0) {
             scores[key][1]++;
@@ -448,15 +454,24 @@
         if (!humanTurn() || mode === "online") return;
         const token = aiToken;
         busy = true;
-        setFlash("Procurando um bom lance…", 5000);
+        setFlash("Procurando o melhor lance…", 6000);
         render();
-        const move = matchLegal(await think(level === "mestre" ? "dicaMestre" : "dica", turn));
+        const result = await think("dica", turn);
+        const move = matchLegal(result?.move);
         busy = false;
         if (token !== aiToken || !move) return render();
         hint = move;
         selected = null; prefix = [];
         audio.hint();
-        setFlash(`Dica: ${E.notation(move)}`);
+        // Diz também como está a partida: numa posição perdida, nem o melhor lance salva.
+        const outlook = result.only ? "é o único lance possível." : {
+            ganha: "leva à vitória, se você continuar bem!",
+            melhor: "você está em vantagem.",
+            igual: "a partida está equilibrada.",
+            pior: "você está em desvantagem; este é o lance que mais resiste. Se quiser, use Desfazer.",
+            perde: "a posição já está perdida; este lance só adia o fim. Use Desfazer para voltar e tentar outro caminho.",
+        }[E.verdict(result.score)];
+        setFlash(`Dica: ${E.notation(move)} — ${outlook}`, 9000);
         render();
     }
 
@@ -469,7 +484,7 @@
         thinking = true;
         render();
         const started = Date.now();
-        const move = matchLegal(await think(level, turn)) || legal[0];
+        const move = matchLegal((await think(level, turn))?.move) || legal[0];
         await sleep(Math.max(0, 450 - (Date.now() - started)));
         if (token !== aiToken) return;
         thinking = false;

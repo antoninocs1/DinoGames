@@ -1632,6 +1632,7 @@
     /** Guarda o recorde do modo + velocidade. Devolve true se for novo recorde. */
     const saveRecord = (score) => {
         const key = recordKey();
+        window.DinoRanking?.score("siga-o-dino", `${MODES[modeId()].title} · ${levelName()}`, score, { unit: "passos" });
         if (score <= (records[key] || 0)) return false;
         records[key] = score;
         storage.set(RECORDS_KEY, records);

@@ -517,11 +517,13 @@
         if (alive.length === 1) {
             matchOver = true;
             const w = alive[0];
+            if (humans.length && !multi()) window.DinoRanking?.result("poker", "Contra o computador", w.human ? "v" : "d");
             showOverlay(w.human ? "🏆" : "🦖", w.human ? (multi() ? `${w.name} venceu!` : "Você venceu!") : `${w.name} venceu`,
                 `${w.name} ficou com todas as ${fmt(w.chips)} fichas depois de ${g.handNo} mãos.`);
             if (w.human) { sound.win(); confetti(); } else sound.lose();
         } else if (humans.length && !humansAlive.length) {
             matchOver = true;
+            if (!multi()) window.DinoRanking?.result("poker", "Contra o computador", "d");
             showOverlay("🦖", multi() ? "Todos sem fichas" : "Suas fichas acabaram",
                 `Ainda restam ${alive.length} jogadores na mesa. Comece outra partida — as fichas são só de brincadeira!`);
             sound.lose();

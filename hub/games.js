@@ -252,6 +252,20 @@ window.DINO_GAMES = [
         ],
     },
     {
+        id: "corrida-dados",
+        title: "Corrida dos Dados",
+        icon: "dicerace",
+        path: "CorridaDados/index.html",
+        color: "#e5383b",
+        description: "Jogue 1 ou 2 dados e faça o carrinho avançar pela pista. Turbo, óleo, box, bandeira e estrela mudam a corrida, e o nitro dá um dado a mais. 2 ou 4 carrinhos, contra o computador ou com até 4 pessoas no mesmo aparelho.",
+        controls: [
+            ["Espaço / botão", "Jogar os dados"],
+            ["T", "Nitro (um dado a mais)"],
+            ["N", "Nova corrida"],
+            ["M", "Som liga/desliga"],
+        ],
+    },
+    {
         id: "dino-come-come",
         title: "Dino Come-Come",
         icon: "chomp",
@@ -354,6 +368,6 @@ window.DINO_GAMES = [
 // Jogo novo sem grupo aparece no fim, em "Outros".
 window.DINO_GROUPS = [
     { id: "musica", title: "Memória, música e palavras", games: ["siga-o-dino", "memoria", "palavra"] },
-    { id: "tabuleiro", title: "Tabuleiro e cartas", games: ["xadrez", "damas", "domino", "paciencia", "poker", "batalha-naval", "pontos-quadrados", "campo-minado"] },
+    { id: "tabuleiro", title: "Tabuleiro e cartas", games: ["xadrez", "damas", "domino", "paciencia", "poker", "batalha-naval", "pontos-quadrados", "corrida-dados", "campo-minado"] },
     { id: "acao", title: "Ação e arcade", games: ["tetris", "space-invaders", "dino-come-come", "cobrinha", "dino-rally", "aerohockey", "canhao", "pingo", "labirinto"] },
 ];

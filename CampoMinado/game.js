@@ -345,6 +345,9 @@
         const lv = LEVELS[prefs.level];
         let rec = "";
         if (lv && !peeked) {
+            // O nome escrito no jogo vale mais que o escolhido no Ranking.
+            const typed = playerName();
+            window.DinoRanking?.score("campo-minado", lv.title, Math.max(1, elapsed), { lower: true, unit: "tempo", name: typed === "Jogador" ? "" : typed });
             const best = records[prefs.level];
             if (!best || elapsed < best.time) {
                 records[prefs.level] = { time: elapsed, player: playerName(), date: Date.now() };

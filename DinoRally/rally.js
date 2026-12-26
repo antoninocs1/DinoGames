@@ -1494,6 +1494,7 @@ const finishLap = (show = true) => {
     const t = state.raceTime - state.lapStart;
     state.lapStart = state.raceTime;
     state.lapTimes.push(t);
+    window.DinoRanking?.score("dino-rally", "Melhor volta", t, { lower: true, unit: "tempo" });
     const record = !bestLap || t < bestLap;
     if (record) {
         bestLap = t;
@@ -1576,6 +1577,7 @@ const saveBest = () => storage.set(BEST_KEY, JSON.stringify(best));
 
 const finishRace = () => {
     state.finishPos = racePosition();
+    window.DinoRanking?.result("dino-rally", "Corridas", state.finishPos === 1 ? "v" : "d");
     if (state.lapsTotal) finishLap(false);
     if (state.finishPos === 1) {
         unlock("vitoria");
@@ -1606,6 +1608,7 @@ const winEndurance = () => {
     if (state.dayHits === 0) unlock("perfeito");
     if (state.maxDays >= 7) unlock("campeao");
     state.phase = "victory";
+    window.DinoRanking?.score("dino-rally", "Resistência", state.km, { unit: "km" });
     best.day = Math.max(best.day, state.day);
     best.km = Math.max(best.km, state.km);
     saveBest();
@@ -1985,6 +1988,7 @@ const endGame = (reason = "") => {
     state.wreck = 0;
     sound.gameOver();
     if (state.mode === "race") return;
+    window.DinoRanking?.score("dino-rally", "Resistência", state.km, { unit: "km" });
     if (state.km > best.km || state.day > best.day) {
         best.km = Math.max(best.km, state.km);
         best.day = Math.max(best.day, state.day);

@@ -540,6 +540,9 @@
         if (solo) {
             const old = Number(store.get(recKey(S.mode))) || 0;
             const isNew = a.score > old && a.score > 0;
+            // O Desafio do dia muda todo dia: não dá para comparar entre pessoas.
+            const board = { classico: "Clássico", tempo: "Contra o tempo", zen: "Zen", obstaculos: "Obstáculos" }[S.mode];
+            if (board) window.DinoRanking?.score("cobrinha", board, a.score);
             if (isNew) store.set(recKey(S.mode), String(a.score));
             if (a.score > bestOverall()) {
                 const before = bestOverall();
@@ -556,6 +559,7 @@
             if (timeUp) winner = a.score === b.score ? null : a.score > b.score ? a : b;
             else if (a.alive !== b.alive) winner = a.alive ? a : b;
             else winner = a.score === b.score ? null : a.score > b.score ? a : b;
+            if (S.playersMode === "cpu") window.DinoRanking?.result("cobrinha", "Contra o Dino", !winner ? "e" : winner.cpu ? "d" : "v");
             if (!winner) { icon = "🤝"; title = "Empate!"; }
             else if (winner.cpu) { icon = "🦖"; title = "O Dino venceu!"; }
             else { icon = "🏆"; title = S.playersMode === "cpu" ? "Você venceu o Dino!" : `${winner.name} venceu!`; }

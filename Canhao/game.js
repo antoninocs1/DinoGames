@@ -444,6 +444,7 @@
             const best = records.alvo[prefs.level] || 0;
             const novo = points > best;
             if (novo) records.alvo[prefs.level] = points;
+            window.DinoRanking?.score("canhao", `Tiro ao alvo · ${LEVELS[prefs.level].title}`, points);
             storage.set(REC_KEY, records);
             (novo && points ? sound.win() : sound.lose());
             showOverlay(novo && points ? "🏆" : "🎯", novo && points ? "Novo recorde!" : "Fim das balas",
@@ -455,6 +456,7 @@
                 const r = records.duelo[prefs.level] || { win: 0, lose: 0 };
                 if (winner === 0) r.win++; else r.lose++;
                 records.duelo[prefs.level] = r;
+                window.DinoRanking?.result("canhao", `Duelo · ${LEVELS[prefs.level].title}`, winner === 0 ? "v" : "d");
                 storage.set(REC_KEY, records);
             }
             const youWin = prefs.mode === "2" || winner === 0;

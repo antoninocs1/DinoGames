@@ -387,6 +387,7 @@
         if (vsCpu()) {
             const r = records[prefs.level] || (records[prefs.level] = { win: 0, lose: 0 });
             if (winner === 0) r.win++; else r.lose++;
+            window.DinoRanking?.result("aerohockey", `Nível ${LEVELS[prefs.level].title}`, winner === 0 ? "v" : "d");
             storage.set(REC_KEY, records);
             renderRecords();
         }

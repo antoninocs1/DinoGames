@@ -408,6 +408,7 @@ const addScore = (points) => {
 
 const gameOver = () => {
     state.phase = "over";
+    window.DinoRanking?.score("tetris", state.specials ? "Com peças especiais" : "Normal", state.score);
     input.held = {};
 
     // Animação: linhas ocupadas ficam cinza de baixo para cima

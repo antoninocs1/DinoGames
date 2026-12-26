@@ -315,6 +315,10 @@
             text = `${cap1(COLOR_NAME[winner])} vencem por ${reason}.`;
             if (mine) { audio.win(); confetti(); } else if (lost) audio.lose(); else { audio.win(); confetti(); }
         } else audio.draw();
+        if (prefs.mode !== "two") {
+            const board = prefs.mode === "cpu" ? `Nível ${LEVEL_NAMES[prefs.level]}` : prefs.mode === "online" ? "Online" : "Por link";
+            window.DinoRanking?.result("xadrez", board, !winner ? "e" : winner === myColor ? "v" : "d");
+        }
         if (prefs.mode === "cpu") {
             const s = (scoreTable[prefs.level] ||= { v: 0, e: 0, d: 0 });
             if (!winner) s.e++; else if (winner === myColor) s.v++; else s.d++;

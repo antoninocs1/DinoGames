@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#141a24">
+    <title>Corrida dos Dados</title>
+    <link rel="icon" type="image/svg+xml" href="../assets/dino.svg">
+    <link rel="stylesheet" href="../assets/combobox.css?v=1.173">
+    <link rel="stylesheet" href="style.css?v=1.173">
+    <link rel="stylesheet" href="../assets/opcoes.css?v=1.173">
+    <script src="../assets/som.js?v=1.173"></script>
+    <script src="../assets/ranking.js?v=1.173"></script>
+</head>
+<body data-theme="dia">
+    <main class="app">
+        <header class="bar">
+            <div class="brand">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><rect x="3" y="8" width="13" height="13" rx="3" fill="#fff" stroke="#1c2a44" stroke-width="1.6"/><g fill="#e5383b"><circle cx="6.6" cy="11.6" r="1.4"/><circle cx="9.5" cy="14.5" r="1.4"/><circle cx="12.4" cy="17.4" r="1.4"/></g><path d="M14 2v6M14 2h7.5v5H14" fill="#1c2a44" stroke="#1c2a44" stroke-width="1.4" stroke-linejoin="round"/><path d="M15 3h2v1.5h-2zM19 3h2v1.5h-2zM17 4.5h2V6h-2z" fill="#fff"/></svg>
+                </span>
+                <div>
+                    <p class="eyebrow">Role e acelere</p>
+                    <h1>Corrida dos Dados</h1>
+                </div>
+            </div>
+
+            <div class="settings">
+                <label class="field">
+                    <span>Jogadores</span>
+                    <select id="humans" aria-label="Jogadores"></select>
+                </label>
+                <label class="field">
+                    <span>Dados</span>
+                    <select id="dice" aria-label="Quantos dados">
+                        <option value="1">1 dado</option>
+                        <option value="2">2 dados</option>
+                    </select>
+                </label>
+                <label class="field">
+                    <span>Carrinhos</span>
+                    <select id="cars" aria-label="Quantos carrinhos">
+                        <option value="2">2 carrinhos</option>
+                        <option value="4">4 carrinhos</option>
+                    </select>
+                </label>
+                <label class="field">
+                    <span>Voltas</span>
+                    <select id="laps" aria-label="Quantas voltas">
+                        <option value="1">1 volta</option>
+                        <option value="2">2 voltas</option>
+                        <option value="3">3 voltas</option>
+                        <option value="5">5 voltas</option>
+                    </select>
+                </label>
+                <label class="field">
+                    <span>Pista</span>
+                    <select id="shape" aria-label="Formato da pista">
+                        <option value="oval">Oval</option>
+                        <option value="cotovelo">Cotovelo</option>
+                        <option value="vulcao">Vulcão</option>
+                    </select>
+                </label>
+                <label class="field">
+                    <span>Casas especiais</span>
+                    <select id="cells" aria-label="Casas especiais">
+                        <option value="classica">Clássicas</option>
+                        <option value="cheia">Muitas</option>
+                        <option value="sorteada">Sorteadas</option>
+                        <option value="nenhuma">Nenhuma</option>
+                    </select>
+                </label>
+                <label class="field">
+                    <span>Nitro</span>
+                    <select id="nitro" aria-label="Nitro">
+                        <option value="sim">2 por corrida</option>
+                        <option value="nao">Sem nitro</option>
+                    </select>
+                </label>
+                <label class="field">
+                    <span>Cenário</span>
+                    <select id="theme" aria-label="Cenário">
+                        <option value="dia">Campo</option>
+                        <option value="deserto">Deserto</option>
+                        <option value="noite">Noite</option>
+                    </select>
+                </label>
+                <label class="field">
+                    <span>Ritmo</span>
+                    <select id="speed" aria-label="Ritmo das animações">
+                        <option value="normal">Normal</option>
+                        <option value="rapido">Rápido</option>
+                    </select>
+                </label>
+            </div>
+        </header>
+
+        <section class="layout">
+            <div class="board-area">
+                <div class="players" id="players"></div>
+                <div class="board-frame" id="frame">
+                    <svg class="board" id="board" role="img" aria-label="Pista de corrida"></svg>
+                    <div class="center" id="center">
+                        <p class="lap" id="lap"></p>
+                        <div class="dice" id="dice-row" aria-hidden="true"></div>
+                        <p class="sum" id="sum" aria-live="polite"></p>
+                        <div class="center-actions">
+                            <button class="btn roll" id="btn-roll" type="button" title="Jogar (Espaço)">Jogar</button>
+                            <button class="btn nitro" id="btn-nitro" type="button" title="Nitro: um dado a mais (T)" aria-pressed="false"></button>
+                        </div>
+                    </div>
+                    <div class="overlay" id="overlay" hidden>
+                        <div class="overlay-card">
+                            <div class="overlay-icon" id="overlay-icon"></div>
+                            <h2 id="overlay-title"></h2>
+                            <p id="overlay-text"></p>
+                            <ol class="podium" id="podium"></ol>
+                            <div class="overlay-actions">
+                                <button class="btn primary" id="overlay-new" type="button">Nova corrida</button>
+                                <button class="btn" id="overlay-close" type="button">Ver pista</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <aside class="panel">
+                <div class="status" id="status" aria-live="polite"></div>
+
+                <div class="actions">
+                    <button class="btn primary" id="btn-new" type="button" title="Nova corrida (N)">Nova corrida</button>
+                    <button class="btn icon" id="btn-sound" type="button" title="Som (M)" aria-label="Ligar/desligar som">🔊</button>
+                </div>
+
+                <div class="card" id="legend-card">
+                    <h2>Casas especiais</h2>
+                    <ul class="legend" id="legend"></ul>
+                </div>
+
+                <div class="card">
+                    <h2>O que aconteceu</h2>
+                    <ol class="log" id="log" tabindex="0" aria-label="Histórico da corrida"></ol>
+                </div>
+
+                <div class="card">
+                    <h2>Vitórias</h2>
+                    <div class="score-row" id="score"></div>
+                    <p class="score-info" id="score-info"></p>
+                </div>
+
+                <div class="card names">
+                    <h2>Nomes</h2>
+                    <div id="names"></div>
+                </div>
+
+                <details class="card rules">
+                    <summary>Como jogar</summary>
+                    <ul>
+                        <li>Na sua vez, toque em <strong>Jogar</strong>: o carrinho anda a soma dos dados. Quem completar todas as voltas primeiro vence.</li>
+                        <li>Se parar numa casa especial, acontece o que ela diz. Ao ser levado para outra casa, a casa nova não conta.</li>
+                        <li><strong>Joga de novo</strong> quem tirar dois dados iguais (com 1 dado, quem tirar 6), no máximo 2 vezes seguidas.</li>
+                        <li><strong>🔥 Nitro:</strong> ligue antes de jogar para ter um dado a mais naquela jogada. São 2 por corrida: olhe as casas à frente antes de gastar!</li>
+                        <li>O primeiro a jogar é sorteado em cada corrida.</li>
+                    </ul>
+                </details>
+
+                <p class="keys">Espaço joga · T nitro · N nova corrida · M som</p>
+            </aside>
+        </section>
+    </main>
+
+    <div class="confetti" id="confetti" aria-hidden="true"></div>
+
+    <script src="../assets/combobox.js?v=1.173"></script>
+
+    <script src="../assets/opcoes.js?v=1.173"></script>
+    <script src="engine.js?v=1.173"></script>
+    <script src="track.js?v=1.173"></script>
+    <script src="game.js?v=1.173"></script>
+</body>
+</html>

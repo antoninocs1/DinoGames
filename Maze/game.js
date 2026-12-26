@@ -884,6 +884,7 @@ class LocalScreen {
         const m = this.match;
         if (!this.recordSaved) {
             this.recordSaved = true;
+            window.DinoRanking?.score("labirinto", "Sozinho (rodada em que chegou)", m.round, { unit: "rodadas" });
             this.bestRound = Number(storage.get(KEY("best-round"))) || 0;
             if (m.round > this.bestRound) {
                 this.newRecord = true;

@@ -364,6 +364,7 @@
         sound.rainOff();
         const k = recKey(), isRec = score > 0 && score > (records[k] || 0);
         if (isRec) { records[k] = score; storage.set(REC_KEY, records); }
+        window.DinoRanking?.score("pingo", `${MODES[prefs.mode]} · ${LEVELS[prefs.level].title}`, score);
         renderRecords();
         const head = why === "time" ? "Tempo esgotado!" : why === "end" ? "Fim da chuva" : "O balde cansou!";
         const det = `Você pegou <b>${score}</b> ponto${score === 1 ? "" : "s"}.<br>${caught} gota${caught === 1 ? "" : "s"} · maior sequência ${best} · nível ${level}`;

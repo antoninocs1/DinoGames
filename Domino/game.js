@@ -471,6 +471,7 @@
         matchOver = winnerTeam >= 0;
         const mineWon = o.points > 0 && o.team === 0;
         if (matchOver) {
+            window.DinoRanking?.result("domino", { 4: "Duplas", 2: "1 contra 1", 3: "3 jogadores" }[n], winnerTeam === 0 ? "v" : "d");
             if (winnerTeam === 0) { stats.wins++; title = "Vitória!"; icon = "🏆"; sound.win(); confetti(); }
             else { stats.losses++; title = "Derrota"; icon = "🦖"; sound.lose(); }
             storage.set(STATS_KEY, stats);

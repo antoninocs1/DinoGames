@@ -484,6 +484,7 @@
     const saveRecord = () => {
         const old = Number(store.get(recordKey())) || 0;
         const isNew = G.score > old;
+        window.DinoRanking?.score("dino-come-come", G.diff.name, G.score);
         if (isNew) {
             store.set(recordKey(), String(G.score));
             store.set(`${recordKey()}-fase`, String(G.level));
