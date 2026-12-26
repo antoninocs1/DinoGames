@@ -10,8 +10,8 @@
 
     const SVG_NS = "http://www.w3.org/2000/svg";
     const CELLS = window.CorridaEngine.CELLS;
-    const HALF = 52;        // meia largura do asfalto
-    const MARGIN = 72;      // da borda do desenho até a linha do meio
+    const HALF = 46;        // meia largura do asfalto
+    const MARGIN = 80;      // da borda do desenho até a linha do meio
 
     const SIZES = { deitada: [1000, 560], empe: [640, 760] };
     // Cantos de 0 a 1 dentro da margem, no sentido da corrida; center = onde ficam os dados.
@@ -117,7 +117,7 @@
         return { W, H, pts, at, distance, center: place(shape[view].center).map((v, i) => v / (i ? H : W)) };
     };
 
-    const LANES = { 2: [-19, 19], 4: [-37.5, -12.5, 12.5, 37.5] };
+    const LANES = { 2: [-19, 19], 4: [-33, -11, 11, 33] };
 
     /** Carrinho de corrida visto de cima, com um dino no volante; a frente aponta para a direita. */
     const makeCar = (index) => {
@@ -208,10 +208,13 @@
             const area = make("path", { class: "cell-area", d: cellPath(i) });
             if (info) area.style.fill = info.color;
             g.append(area);
-            const p = at(i);
             if (info) {
+                // Selo do lado de fora: em cima da pista, o desenho se misturava com os carrinhos.
+                const p = at(i, -(HALF + 15));
                 g.append(make("title", {}, `Casa ${i} — ${info.name}: ${info.text}`));
-                g.append(make("text", { class: "cell-icon", x: p.x, y: p.y + 2 }, info.icon));
+                const badge = make("circle", { class: "cell-badge", cx: p.x, cy: p.y, r: 18 });
+                badge.style.stroke = info.color;
+                g.append(badge, make("text", { class: "cell-icon", x: p.x, y: p.y + 1.5 }, info.icon));
             }
             const n = at(i, HALF + 23);
             g.append(make("text", { class: "cell-number", x: n.x, y: n.y }, i === 0 ? "🏁" : i));
@@ -232,7 +235,7 @@
             /** Põe o carro numa posição (com fração); spin = giro da derrapagem, em graus. */
             setCar(i, pos, spin = 0) {
                 const p = at(pos, lanes[i]);
-                carEls[i].setAttribute("transform", `translate(${p.x.toFixed(2)} ${p.y.toFixed(2)}) rotate(${(p.angle + spin).toFixed(2)})`);
+                carEls[i].setAttribute("transform", `translate(${p.x.toFixed(2)} ${p.y.toFixed(2)}) rotate(${(p.angle + spin).toFixed(2)}) scale(.9)`);
             },
             setTarget(cell, color) {
                 target.setAttribute("d", cell === null ? "" : cellPath(cell, HALF - 3));

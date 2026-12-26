@@ -16,7 +16,7 @@
     };
     const PREFS_KEY = "corrida-dados-prefs";
     const SCORE_KEY = "corrida-dados-score";
-    const CPU_NAMES = ["Rex", "Tricera", "Ptero", "Bronto"];
+    const CPU_NAMES = ["", "Dino", "Cat", "Dog"]; // o carrinho 1 é sempre de uma pessoa
 
     // =================================================================
     // Sons (Web Audio, sintetizados)
@@ -102,6 +102,7 @@
     let armed = false;      // nitro ligado para a próxima jogada
     let token = 0;          // muda a cada corrida: cancela animações e o computador
     let portrait = false;
+    let sumText = "";       // soma da jogada, no lugar da "Volta" enquanto o carro anda
 
     const pace = () => (prefs.speed === "rapido" ? 0.45 : 1);
     const sleep = (ms) => new Promise((done) => setTimeout(done, ms * pace()));
@@ -120,11 +121,12 @@
         armed = false;
         $("overlay").hidden = true;
         $("log").replaceChildren();
-        $("sum").textContent = "";
+        sumText = "";
         drawScene();
         buildDice();
         renderLegend();
         render();
+        fitCenter(); // agora com os dados e os botões na tela
         log(first, isYou(first) ? "No sorteio, você larga primeiro!" : `No sorteio, <b>${escapeHtml(nameOf(first))}</b> larga primeiro!`);
         startTurn(my);
     };
@@ -136,6 +138,40 @@
         $("center").style.left = `${x * 100}%`;
         $("center").style.top = `${y * 100}%`;
         shown.forEach((p, i) => scene.setCar(i, p));
+        fitCenter();
+    };
+
+    /**
+     * Ajusta o miolo ao espaço entre os números das casas: procura o maior dado que cabe (até 60 px),
+     * encolhendo antes os textos e botões (--k) e subindo ou descendo um pouco o conjunto.
+     */
+    const fitCenter = () => {
+        const center = $("center"), lap = $("lap"), row = $("dice-row");
+        const actions = center.querySelector(".center-actions");
+        const box = $("frame").getBoundingClientRect();
+        if (!box.width || !dice.length) return;
+        const [cx, cy] = scene.track.center;
+        const x = box.left + cx * box.width;
+        center.style.top = `${cy * 100}%`;
+        const numbers = [...$("board").querySelectorAll(".cell-number")].map((el) => el.getBoundingClientRect());
+        const GAP = 2;
+        const shifts = [0, -0.02, 0.02, -0.04, 0.04, -0.06, 0.06, -0.08, 0.08, 0.1, 0.12, 0.14].map((v) => v * box.height);
+        const biggest = Math.round(Math.min(60, Math.max(46, box.width * 0.08))); // nem miúdo, nem tomando a pista
+        for (let die = biggest; die >= 30; die -= 2) {
+            for (const k of [1, 0.85, 0.7, 0.55]) {
+                center.style.setProperty("--die", `${die}px`);
+                center.style.setProperty("--k", k);
+                // Cada linha com a sua largura; a do texto conta com a maior soma ("6 + 6 + 6 = 18").
+                const lines = [[lap, parseFloat(getComputedStyle(lap).fontSize) * 7.6],
+                    [row, die * (dice.length * 1.26 - 0.26) * 1.1], [actions, actions.offsetWidth]]
+                    .map(([el, width]) => ({ r: el.getBoundingClientRect(), half: width / 2 + GAP }));
+                const dy = shifts.find((d) => !numbers.some((n) => lines.some(({ r, half }) =>
+                    x - half < n.right && x + half > n.left && r.top + d - GAP < n.bottom && r.bottom + d + GAP > n.top)));
+                if (dy === undefined) continue;
+                center.style.top = `calc(${cy * 100}% + ${dy.toFixed(1)}px)`;
+                return;
+            }
+        }
     };
 
     // =================================================================
@@ -171,6 +207,13 @@
             setDie(die, 1 + Math.floor(Math.random() * 6));
             $("dice-row").append(die.el);
         }
+        fitCenter();
+    };
+
+    const dropNitroDie = () => {
+        if (dice.length <= race.dice) return;
+        dice.pop().el.remove();
+        fitCenter();
     };
 
     // =================================================================
@@ -208,11 +251,11 @@
 
     const renderCenter = () => {
         const lead = Math.round(Math.max(...shown));
-        $("lap").textContent = E.isOver(race) ? "🏁 Chegada!" : `Volta ${E.lapOf(race, lead)} de ${race.laps}`;
+        $("lap").textContent = E.isOver(race) ? "🏁 Chegada!" : sumText || `Volta ${E.lapOf(race, lead)} de ${race.laps}`;
         const rollBtn = $("btn-roll"), nitroBtn = $("btn-nitro");
         rollBtn.style.setProperty("--pc", color(turn));
         rollBtn.disabled = !canPlay();
-        rollBtn.textContent = canPlay() ? (race.dice === 1 && !armed ? "🎲 Jogar dado" : "🎲 Jogar dados") : E.isOver(race) ? "Fim" : "Aguarde…";
+        rollBtn.textContent = canPlay() ? "🎲 Jogar" : E.isOver(race) ? "Fim" : "Aguarde…";
         const left = race.nitro[turn];
         nitroBtn.hidden = prefs.nitro !== "sim";
         nitroBtn.disabled = !canPlay() || !left;
@@ -372,8 +415,8 @@
         buildDice();
         const withNitro = armed;
         const rolled = E.roll(race, withNitro);
+        sumText = "";
         render();
-        $("sum").textContent = "";
         say(`${isYou(car) ? "Você" : nameOf(car)} ${withNitro ? "ligou o nitro 🔥" : "jogou…"}`, car);
 
         audio.dice();
@@ -390,7 +433,8 @@
 
         const sum = values.length > 1 ? `${values.join(" + ")} = ${rolled.total}` : String(rolled.total);
         const houses = plural(rolled.total, "casa", "casas");
-        $("sum").textContent = values.length > 1 ? sum : houses;
+        sumText = values.length > 1 ? sum : houses;
+        $("lap").textContent = sumText;
         say(`${isYou(car) ? "Você tirou" : `${nameOf(car)} tirou`} ${rolled.total}.`, car);
         log(car, `<b>${escapeHtml(nameOf(car))}</b> tirou ${values.join(" + ")}${withNitro ? " 🔥" : ""} e andou ${houses}.`);
         const goal = Math.min(race.goal, race.pos[car] + rolled.total);
@@ -408,11 +452,12 @@
         }
         armed = false;
         busy = false;
+        sumText = "";
         turn = race.turn;
         if (E.isOver(race)) { finish(my); return; }
         await sleep(250);
         if (my !== token) return;
-        if (dice.length > race.dice) dice.pop().el.remove();
+        dropNitroDie();
         render();
         startTurn(my);
     };
@@ -424,8 +469,7 @@
     const toggleNitro = () => {
         if (!canPlay() || !race.nitro[turn]) return;
         armed = !armed;
-        if (!armed && dice.length > race.dice) dice.pop().el.remove();
-        buildDice();
+        if (armed) buildDice(); else dropNitroDie();
         audio.tone(armed ? 330 : 440, 0.16, { to: armed ? 660 : 260, gain: 0.05 });
         render();
     };
@@ -579,7 +623,9 @@
     const drawKeeping = () => { drawScene(); render(); };
     // Girou o celular ou mudou a janela: troca entre a pista deitada e em pé.
     window.addEventListener("resize", () => {
-        if (race && ($("frame").clientWidth < 560) !== portrait) drawKeeping();
+        if (!race) return;
+        if (($("frame").clientWidth < 560) !== portrait) drawKeeping();
+        else fitCenter();
     });
 
     applyTheme();
