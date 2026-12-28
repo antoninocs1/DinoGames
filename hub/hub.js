@@ -29,7 +29,7 @@
 
     // Versão do app (mostrada no rodapé do menu). Para publicar uma nova versão rode
     // "npm run versao": ele atualiza este número, o cache do sw.js e os ?v= dos arquivos.
-    const APP_VERSION = "1.178";
+    const APP_VERSION = "1.179";
     // Abre os jogos com ?v= para o navegador não usar arquivos de uma versão antiga.
     const withVersion = (path) => `${path}${path.includes("?") ? "&" : "?"}v=${APP_VERSION}`;
     $("app-version").innerHTML = `<span class="app-version-label">Versão </span>${APP_VERSION}`;
@@ -146,12 +146,17 @@
         player.hidden = !visible;
     };
 
+    const openTutorial = () => window.DinoPaginas.carregar(PAGES.tutorial.el).then((ok) => {
+        if (ok) window.DinoTutorialMusica?.build();
+    });
+    PAGES.tutorial.el.addEventListener("click", (e) => e.target.closest("[data-tentar]") && openTutorial());
+
     const showPage = (name) => {
         Object.entries(PAGES).forEach(([key, page]) => {
             page.el.hidden = key !== name;
         });
-        // Tutorial de Música: desenha as partituras na 1ª visita e cala o som ao sair.
-        if (name === "tutorial") window.DinoTutorialMusica?.build();
+        // Tutorial de Música: busca o texto e desenha as partituras na 1ª visita; cala o som ao sair.
+        if (name === "tutorial") openTutorial();
         else window.DinoTutorialMusica?.stop();
         if (name === "ranking") window.DinoRankingPage?.render(lastGame);
     };

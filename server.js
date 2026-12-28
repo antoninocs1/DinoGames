@@ -35,7 +35,9 @@ const server = http.createServer((req, res) => {
     }
 
     let filePath = path.normalize(path.join(ROOT, urlPath));
-    if (!filePath.startsWith(ROOT)) {
+    // Nada fora da pasta do app nem em pastas ocultas (.git, .github…).
+    const relative = path.relative(ROOT, filePath);
+    if (path.isAbsolute(relative) || relative.split(path.sep).some((part) => part.startsWith("."))) {
         res.writeHead(403).end("Forbidden");
         return;
     }
@@ -64,6 +66,9 @@ require("./AeroHockey/aero-server").attach(server);
 // Conexão WebSocket que nenhum jogo atendeu: fecha.
 server.on("upgrade", (req, socket) => { if (!socket.dinoHandled) socket.destroy(); });
 
-server.listen(PORT, () => {
-    console.log(`DinoGames rodando em http://localhost:${PORT}`);
-});
+// Nos testes (tests/servidor.test.js) o servidor é importado e escolhe a própria porta.
+if (require.main === module) {
+    server.listen(PORT, () => console.log(`DinoGames rodando em http://localhost:${PORT}`));
+}
+
+module.exports = server;

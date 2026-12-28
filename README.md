@@ -36,7 +36,7 @@ celular (controles de toque). Pode ser instalado como **PWA** e funciona offline
 - No computador, o botão **⚙ Ocultar opções** esconde as opções do topo do jogo; a escolha vale para todos os jogos
 - No celular em pé, as opções do topo de cada jogo ficam recolhidas em **⚙ Opções** (com o resumo do que está escolhido), para o jogo aparecer logo (`assets/opcoes.js`)
 - Menu lateral recolhível (gaveta no celular) e janela do jogo com reiniciar, tela cheia e fechar
-- **Tutorial de Música**: notas, pauta, claves, figuras, compasso, acidentes, escalas, acordes, piano, violão, flauta doce e como escrever no Siga o Dino, com exemplos em partitura para ouvir e exercícios resolvidos (`hub/tutorial-musica.js`)
+- **Tutorial de Música**: notas, pauta, claves, figuras, compasso, acidentes, escalas, acordes, piano, violão, flauta doce e como escrever no Siga o Dino, com exemplos em partitura para ouvir e exercícios resolvidos (texto em `tutoriais/musica.html`, baixado só ao abrir; desenhos e som em `hub/tutorial-musica.js`)
 - Tema claro/escuro, efeito lanterna, páginas **Sobre** e **Nos apoie**
 - **PWA**: botão *Instalar* (Android/Chrome/Edge); aberto dentro de outro app (WhatsApp...), oferece *Abrir no Chrome* e *Copiar o link*; ou *Compartilhar → Adicionar à Tela de Início* (iPhone)
 - Funciona offline depois do primeiro acesso (service worker)
@@ -98,11 +98,21 @@ Para trocar de serviço (Fly.io, Railway…), basta mudar `SERVER`. Vazio = onli
 endereço da página aberta. Funciona pelo GitHub Pages, pelo Render ou no PC — mas mande o link a partir do site
 publicado (um link de `localhost` não abre no celular do amigo).
 
+## Testes
+
+```bash
+npm test
+```
+
+Conferem (só com o Node.js, sem instalar nada) se links, ids, lista offline e versão combinam entre os arquivos, a
+sintaxe dos scripts, os acordes de violão e o que o servidor entrega ou bloqueia. Ficam em `tests/`.
+
 ## Nova versão
 
 Antes de publicar, rode:
 
 ```bash
+npm test                  # confere os arquivos
 npm run versao            # 1.004 -> 1.005 (ou: npm run versao -- 1.100)
 ```
 
@@ -121,7 +131,9 @@ Ative em *Settings → Pages → Deploy from a branch → main / (root)*. O PWA 
 ```
 index.html            # app principal (menu + janela dos jogos)
 hub/                  # estilos, ícones, catálogo de jogos e lógica do menu
+tutoriais/            # texto dos tutoriais, um arquivo por tutorial (carregado por hub/carregador.js)
 assets/               # ícone do dinossauro e ícones do PWA
+tests/                # testes (npm test)
 manifest.webmanifest  # configuração do PWA
 sw.js                 # service worker (offline)
 Tetris/  SpaceInvaders/  BatalhaNaval/  DinoRally/  Maze/  Damas/  Domino/  Xadrez/  Memoria/  Palavra/  Paciencia/  Poker/  SigaDino/  PontosQuadrados/  CorridaDados/  AeroHockey/  Canhao/  CampoMinado/  Cobrinha/  Pingo/
