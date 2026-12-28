@@ -29,7 +29,7 @@
 
     // Versão do app (mostrada no rodapé do menu). Para publicar uma nova versão rode
     // "npm run versao": ele atualiza este número, o cache do sw.js e os ?v= dos arquivos.
-    const APP_VERSION = "1.177";
+    const APP_VERSION = "1.178";
     // Abre os jogos com ?v= para o navegador não usar arquivos de uma versão antiga.
     const withVersion = (path) => `${path}${path.includes("?") ? "&" : "?"}v=${APP_VERSION}`;
     $("app-version").innerHTML = `<span class="app-version-label">Versão </span>${APP_VERSION}`;
@@ -396,24 +396,22 @@
 
     // ---------- PWA: modo offline e instalação ----------
 
-    // ---------- Limpar cookies/cache e carregar a versão atual (igual ao PCF) ----------
+    // ---------- Limpar o cache e carregar a versão atual ----------
+    // Só o que é do DinoGames: PCF, DinoGames, MathAcs, SSena e EvangLar ficam no mesmo endereço e dividem caches e cookies.
     const clearCacheAndReload = async () => {
-        if (!confirm("Limpar cookies/cache deste navegador e recarregar a versão atual?")) return;
+        if (!confirm("Limpar o cache do DinoGames e recarregar a versão atual?")) return;
         try {
-            document.cookie.split(";").forEach((cookie) => {
-                const name = cookie.split("=")[0].trim();
-                if (name) document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/`;
-            });
             if (window.caches) {
                 const keys = await caches.keys();
-                await Promise.all(keys.map((key) => caches.delete(key)));
+                await Promise.all(keys.filter((key) => key.startsWith("dinogames-")).map((key) => caches.delete(key)));
             }
             if ("serviceWorker" in navigator) {
                 const regs = await navigator.serviceWorker.getRegistrations();
-                await Promise.all(regs.map((reg) => reg.unregister()));
+                const escopo = new URL("./", location.href).href;
+                await Promise.all(regs.filter((reg) => reg.scope === escopo).map((reg) => reg.unregister()));
             }
         } catch (err) {
-            console.warn("[DinoGames] Falha ao limpar cache/cookies:", err);
+            console.warn("[DinoGames] Falha ao limpar o cache:", err);
         } finally {
             const url = new URL(window.location.href);
             url.searchParams.set("refresh", Date.now().toString());

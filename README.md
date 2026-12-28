@@ -109,7 +109,7 @@ npm run versao            # 1.004 -> 1.005 (ou: npm run versao -- 1.100)
 O script atualiza a versão mostrada no rodapé do menu (`hub/hub.js`), o cache do PWA (`sw.js`) e os
 `?v=` dos arquivos `.js`/`.css` de cada página. Quem estiver com o app aberto vê o aviso
 **Nova versão do DinoGames disponível → Atualizar**. Se algo ficar preso numa versão antiga, o botão
-⟳ no topo (**Limpar cookies/cache e carregar versão atual**) apaga cookies, caches e o service worker e recarrega.
+⟳ no topo (**Limpar o cache e carregar versão atual**) apaga os caches e o service worker do DinoGames (sem mexer nos outros apps) e recarrega.
 
 ## Publicar (GitHub Pages)
 

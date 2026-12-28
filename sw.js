@@ -1,6 +1,6 @@
 // Service worker do DinoGames: deixa os jogos disponíveis offline e permite instalar como app.
 // Ao alterar arquivos do projeto, aumente CACHE_VERSION para que os usuários recebam a atualização.
-const CACHE_VERSION = "dinogames-v1.177";
+const CACHE_VERSION = "dinogames-v1.178";
 
 // As músicas do Siga o Dino (os .txt) vêm da lista dele: incluir uma música não mexe aqui.
 importScripts("SigaDino/musicas/lista.js");
@@ -208,10 +208,11 @@ self.addEventListener("install", (event) => {
     );
 });
 
+// Apaga só as versões antigas do DinoGames: os outros apps do mesmo endereço dividem este armazenamento.
 self.addEventListener("activate", (event) => {
     event.waitUntil(
         caches.keys()
-            .then((keys) => Promise.all(keys.filter((key) => key !== CACHE_VERSION).map((key) => caches.delete(key))))
+            .then((keys) => Promise.all(keys.filter((key) => key.startsWith("dinogames-") && key !== CACHE_VERSION).map((key) => caches.delete(key))))
             .then(() => self.clients.claim())
     );
 });
