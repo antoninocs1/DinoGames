@@ -29,7 +29,7 @@
 
     // Versão do app (mostrada no rodapé do menu). Para publicar uma nova versão rode
     // "npm run versao": ele atualiza este número, o cache do sw.js e os ?v= dos arquivos.
-    const APP_VERSION = "1.175";
+    const APP_VERSION = "1.176";
     // Abre os jogos com ?v= para o navegador não usar arquivos de uma versão antiga.
     const withVersion = (path) => `${path}${path.includes("?") ? "&" : "?"}v=${APP_VERSION}`;
     $("app-version").innerHTML = `<span class="app-version-label">Versão </span>${APP_VERSION}`;
@@ -575,7 +575,7 @@
     // que o site fornece: https://s05.flagcounter.com/more/AbCd/ -> "s05/AbCd".
     // Não repita o do EvangLar (s05/2GiF): os visitantes dos dois sites se misturariam.
     // Vazio, o quadro não aparece.
-    const FLAG_COUNTER = "";
+    const FLAG_COUNTER = "s05/SfoX";
     const flagCounter = () => {
         // Só no site publicado: abrir no computador não conta visita.
         if (!FLAG_COUNTER || location.protocol === "file:" || ["localhost", "127.0.0.1"].includes(location.hostname)) return;
