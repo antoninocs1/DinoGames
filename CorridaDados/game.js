@@ -485,11 +485,8 @@
         const key = scoreKey();
         wins[key] = wins[key] || [0, 0, 0, 0];
         wins[key][w]++;
-        // Ranking: contra o computador vale para quem está jogando; entre pessoas, só quem escreveu o nome.
-        for (let i = 0; i < humanCount(); i++) {
-            const name = (prefs.names[i] || "").trim();
-            if (name || humanCount() === 1) window.DinoRanking?.result("corrida-dados", humanCount() === 1 ? "Contra o computador" : "Entre jogadores", i === w ? "v" : "d", { name });
-        }
+        // Placar pessoal: só contra o computador.
+        if (humanCount() === 1) window.DinoRanking?.result("corrida-dados", "Contra o computador", isHuman(w) ? "v" : "d", { name: prefs.names[0] });
         const rolls = race.rolls[w];
         const old = records[recordKey()];
         const record = isHuman(w) && (!old || rolls < old);

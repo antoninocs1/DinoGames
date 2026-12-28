@@ -345,9 +345,7 @@
         const lv = LEVELS[prefs.level];
         let rec = "";
         if (lv && !peeked) {
-            // O nome escrito no jogo vale mais que o escolhido no Ranking.
-            const typed = playerName();
-            window.DinoRanking?.score("campo-minado", lv.title, Math.max(1, elapsed), { lower: true, unit: "tempo", name: typed === "Jogador" ? "" : typed });
+            window.DinoRanking?.score("campo-minado", lv.title, Math.max(1, elapsed), { lower: true, unit: "tempo", name: ui.player.value });
             const best = records[prefs.level];
             if (!best || elapsed < best.time) {
                 records[prefs.level] = { time: elapsed, player: playerName(), date: Date.now() };
@@ -564,7 +562,7 @@
     ui.rows.value = prefs.rows; ui.cols.value = prefs.cols; ui.mines.value = prefs.mines;
     ui.rows.max = String(MAX_ROWS); ui.cols.max = String(MAX_COLS);
     ui.look.value = prefs.look;
-    ui.player.value = prefs.player || "";
+    ui.player.value = window.DinoRanking?.name() || prefs.player || "";
     const applyLook = () => ui.board.classList.toggle("look-cores", prefs.look === "cores");
     const confirmLeave = () => phase !== "play" || window.confirm("Começar outro jogo? A partida atual será perdida.");
 
@@ -586,7 +584,9 @@
         });
     });
     ui.look.addEventListener("change", () => { prefs.look = ui.look.value; savePrefs(); applyLook(); });
-    ui.player.addEventListener("change", () => { prefs.player = ui.player.value.trim(); savePrefs(); });
+    ui.player.addEventListener("change", () => { prefs.player = ui.player.value.trim(); savePrefs(); window.DinoRanking?.setName(prefs.player); });
+    // Nome trocado no placar do fim da partida.
+    window.addEventListener("dinoranking:nome", (e) => { prefs.player = ui.player.value = e.detail; savePrefs(); });
     ui.newGame.addEventListener("click", () => { if (confirmLeave()) newGame(); });
     ui.face.addEventListener("click", () => { if (confirmLeave()) newGame(); });
     ui.peek.addEventListener("click", togglePeek);

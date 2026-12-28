@@ -2082,24 +2082,3 @@ kbd {
 .tut-desenhos .mus-desenho {
     flex: 0 1 auto;
 }
-
-/* ---------- Ranking ---------- */
-.rank-who { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; margin: 18px 0 8px; padding: 16px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-elev); }
-.rank-field { display: inline-flex; flex-direction: column; gap: 4px; color: var(--text-dim); font-size: 0.82rem; }
-.rank-field[hidden], .rank-who [hidden] { display: none; }
-.rank-field select, .rank-form input { min-width: 180px; height: 40px; padding: 0 10px; border: 1px solid var(--border); border-radius: 9px; background: var(--bg); color: var(--text); font: inherit; font-size: 0.95rem; }
-.rank-field select:focus-visible, .rank-form input:focus-visible, .rank-btn:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
-.rank-btn { height: 40px; padding: 0 14px; border: 1px solid var(--border); border-radius: 9px; background: transparent; color: var(--text); font: inherit; font-size: 0.9rem; cursor: pointer; }
-.rank-btn:hover { background: var(--bg-hover); }
-.rank-btn.danger { border-color: #dc2626; background: #dc2626; color: #fff; }
-.rank-form { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; }
-.rank-form input { flex: 1; }
-.rank-ask { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; width: 100%; }
-.rank-table { width: 100%; border-collapse: collapse; font-size: 0.93rem; font-variant-numeric: tabular-nums; }
-.rank-table th { color: var(--text-dim); font-size: 0.8rem; font-weight: 600; text-align: left; }
-.rank-table th, .rank-table td { padding: 7px 10px; border-bottom: 1px solid var(--border); }
-.rank-table .me td { background: color-mix(in srgb, var(--brand) 14%, transparent); font-weight: 600; }
-.page-inner .rank-note { margin-top: 8px; font-size: 0.84rem; }
-.rank-boards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 14px; margin-top: 14px; }
-.rank-board { padding: 14px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-elev); }
-.rank-board h4 { margin: 0 0 6px; }

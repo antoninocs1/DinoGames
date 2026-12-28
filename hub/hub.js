@@ -24,12 +24,11 @@
         sobre: { el: $("page-sobre"), title: "Sobre" },
         apoie: { el: $("page-apoie"), title: "Nos apoie" },
         tutorial: { el: $("page-tutorial"), title: "Tutorial de Música" },
-        ranking: { el: $("page-ranking"), title: "Ranking" },
     };
 
     // Versão do app (mostrada no rodapé do menu). Para publicar uma nova versão rode
     // "npm run versao": ele atualiza este número, o cache do sw.js e os ?v= dos arquivos.
-    const APP_VERSION = "1.179";
+    const APP_VERSION = "1.180";
     // Abre os jogos com ?v= para o navegador não usar arquivos de uma versão antiga.
     const withVersion = (path) => `${path}${path.includes("?") ? "&" : "?"}v=${APP_VERSION}`;
     $("app-version").innerHTML = `<span class="app-version-label">Versão </span>${APP_VERSION}`;
@@ -41,7 +40,6 @@
     const mobileQuery = window.matchMedia("(max-width: 860px)");
 
     let currentGame = null;
-    let lastGame = null; // último jogo aberto: o Ranking já abre nele
 
     const storage = {
         get(key) {
@@ -158,7 +156,6 @@
         // Tutorial de Música: busca o texto e desenha as partituras na 1ª visita; cala o som ao sair.
         if (name === "tutorial") openTutorial();
         else window.DinoTutorialMusica?.stop();
-        if (name === "ranking") window.DinoRankingPage?.render(lastGame);
     };
 
     // Índice dos tutoriais: rola até o capítulo sem trocar o endereço.
@@ -193,7 +190,6 @@
         }
 
         currentGame = game;
-        lastGame = game.id;
         document.title = `${game.title} · DinoGames`;
         title.textContent = game.title;
         showPage(null);

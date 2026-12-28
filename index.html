@@ -24,7 +24,7 @@
             document.documentElement.setAttribute("data-theme", theme);
         })();
     </script>
-    <link rel="stylesheet" href="hub/hub.css?v=1.179">
+    <link rel="stylesheet" href="hub/hub.css?v=1.180">
 </head>
 <body>
     <div class="app">
@@ -46,10 +46,6 @@
 
             <p class="sidebar-label">Geral</p>
             <nav class="game-list" aria-label="Geral">
-                <a class="game-link nav-link" href="#ranking" data-page="ranking" title="Ranking">
-                    <span class="game-link-icon" data-icon="trophy"></span>
-                    <span class="game-link-title">Ranking</span>
-                </a>
                 <a class="game-link nav-link support-link" href="#apoie" data-page="apoie" title="Nos apoie">
                     <span class="game-link-icon" data-icon="heart"></span>
                     <span class="game-link-title">Nos apoie</span>
@@ -144,15 +140,6 @@
                 <div class="cards" id="cards"></div>
 
                 <div class="home-extras">
-                    <a class="glow-btn pcf-btn tut-btn" href="#ranking">
-                        <span class="tut-btn-icon" data-icon="trophy"></span>
-                        <span class="pcf-btn-text">
-                            <small>Dispute</small>
-                            <strong>Ranking dos jogadores</strong>
-                            <span>Escolha quem está jogando e veja quem lidera cada jogo neste aparelho</span>
-                        </span>
-                        <span class="pcf-btn-go" data-icon="arrow"></span>
-                    </a>
                     <a class="glow-btn pcf-btn tut-btn" href="#tutorial">
                         <span class="tut-btn-icon" data-icon="music"></span>
                         <span class="pcf-btn-text">
@@ -228,37 +215,6 @@
             <!-- ==================== Tutorial de Música ==================== -->
             <section class="page tutorial" id="page-tutorial" data-arquivo="tutoriais/musica.html" hidden></section>
 
-            <section class="page ranking" id="page-ranking" hidden>
-                <div class="page-inner">
-                    <h2>Ranking dos jogadores</h2>
-                    <p>Escolha quem está jogando: os pontos, tempos e vitórias das próximas partidas vão para essa pessoa. O ranking fica guardado só neste aparelho.</p>
-
-                    <div class="rank-who">
-                        <label class="rank-field"><span>Quem está jogando</span><select id="rank-current"></select></label>
-                        <button type="button" class="rank-btn" id="rank-rename">Trocar nome</button>
-                        <button type="button" class="rank-btn" id="rank-remove">Excluir</button>
-                        <form class="rank-form" id="rank-form">
-                            <input id="rank-new" maxlength="14" autocomplete="off" spellcheck="false" aria-label="Nome do jogador" required>
-                            <button type="submit" class="btn-primary" id="rank-add">Adicionar</button>
-                            <button type="button" class="rank-btn" id="rank-cancel" hidden>Cancelar</button>
-                        </form>
-                        <div class="rank-ask" id="rank-ask" role="alert" hidden>
-                            <span id="rank-ask-text"></span>
-                            <button type="button" class="rank-btn danger" id="rank-yes">Excluir</button>
-                            <button type="button" class="rank-btn" id="rank-no">Cancelar</button>
-                        </div>
-                    </div>
-
-                    <h3>Classificação geral</h3>
-                    <div id="rank-overall"></div>
-                    <p class="rank-note">As medalhas contam as listas com duas pessoas ou mais.</p>
-
-                    <h3>Por jogo</h3>
-                    <label class="rank-field" id="rank-game-field"><span>Jogo</span><select id="rank-game"></select></label>
-                    <div class="rank-boards" id="rank-boards"></div>
-                </div>
-            </section>
-
             <section class="page about" id="page-sobre" hidden>
                 <div class="page-inner">
                     <span class="about-logo" data-dino></span>
@@ -267,6 +223,7 @@
                     <p class="lead">Uma coleção de jogos clássicos feitos com JavaScript, HTML e CSS — sem instalação, direto no navegador do computador ou do celular.</p>
                     <p>
                         Cada jogo roda em sua própria janela dentro do DinoGames e salva o seu recorde no navegador.
+                        No fim da partida você vê o seu placar e tenta superar a sua melhor marca.
                         Os jogos se adaptam ao tamanho da tela e têm controles de toque no celular.
                     </p>
 
@@ -361,13 +318,11 @@
         <button class="btn-primary" id="btn-update" type="button">Atualizar</button>
     </div>
 
-    <script src="hub/icons.js?v=1.179"></script>
-    <script src="hub/games.js?v=1.179"></script>
-    <script src="hub/carregador.js?v=1.179"></script>
-    <script src="hub/acordes-violao.js?v=1.179"></script>
-    <script src="hub/tutorial-musica.js?v=1.179"></script>
-    <script src="assets/ranking.js?v=1.179"></script>
-    <script src="hub/ranking-page.js?v=1.179"></script>
-    <script src="hub/hub.js?v=1.179"></script>
+    <script src="hub/icons.js?v=1.180"></script>
+    <script src="hub/games.js?v=1.180"></script>
+    <script src="hub/carregador.js?v=1.180"></script>
+    <script src="hub/acordes-violao.js?v=1.180"></script>
+    <script src="hub/tutorial-musica.js?v=1.180"></script>
+    <script src="hub/hub.js?v=1.180"></script>
 </body>
 </html>

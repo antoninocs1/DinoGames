@@ -1494,7 +1494,6 @@ const finishLap = (show = true) => {
     const t = state.raceTime - state.lapStart;
     state.lapStart = state.raceTime;
     state.lapTimes.push(t);
-    window.DinoRanking?.score("dino-rally", "Melhor volta", t, { lower: true, unit: "tempo" });
     const record = !bestLap || t < bestLap;
     if (record) {
         bestLap = t;
@@ -1577,8 +1576,12 @@ const saveBest = () => storage.set(BEST_KEY, JSON.stringify(best));
 
 const finishRace = () => {
     state.finishPos = racePosition();
-    window.DinoRanking?.result("dino-rally", "Corridas", state.finishPos === 1 ? "v" : "d");
-    if (state.lapsTotal) finishLap(false);
+    // Corrida com voltas: o placar mostra a melhor volta (a colocação já está na tela do jogo).
+    window.DinoRanking?.result("dino-rally", "Corridas", state.finishPos === 1 ? "v" : "d", { show: !state.lapsTotal });
+    if (state.lapsTotal) {
+        finishLap(false);
+        window.DinoRanking?.score("dino-rally", "Melhor volta", Math.min(...state.lapTimes), { lower: true, unit: "tempo" });
+    }
     if (state.finishPos === 1) {
         unlock("vitoria");
         if (state.sawRain) unlock("chuva");

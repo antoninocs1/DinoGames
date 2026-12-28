@@ -32,7 +32,7 @@ celular (controles de toque). Pode ser instalado como **PWA** e funciona offline
 
 ## Recursos do app
 
-- **Ranking dos jogadores**: em *Ranking*, no menu, escolha quem está jogando; os pontos, tempos e vitórias vão para essa pessoa, com a lista dos 10 melhores de cada jogo e modalidade e a classificação geral por medalhas. Fica guardado só no aparelho (`assets/ranking.js` e `hub/ranking-page.js`)
+- **Placar pessoal**: no fim da partida aparece um cartão com os seus pontos (ou tempo, jogadas, vitórias), o seu recorde e as suas 5 melhores partidas: a disputa é com você mesmo. Na primeira vez ele pede o nome; depois aparece sozinho, com a opção de trocar o nome. Fica guardado só no aparelho (`assets/ranking.js`)
 - No computador, o botão **⚙ Ocultar opções** esconde as opções do topo do jogo; a escolha vale para todos os jogos
 - No celular em pé, as opções do topo de cada jogo ficam recolhidas em **⚙ Opções** (com o resumo do que está escolhido), para o jogo aparecer logo (`assets/opcoes.js`)
 - Menu lateral recolhível (gaveta no celular) e janela do jogo com reiniciar, tela cheia e fechar
@@ -141,7 +141,7 @@ assets/combobox.js    # lista dos <select> no celular (modelo do PCF) e texto en
 Maze/maze-server.js   # partidas online do Labirinto (usado pelo server.js)
 Xadrez/xadrez-server.js · Damas/damas-server.js · AeroHockey/aero-server.js  # partidas online (usados pelo server.js)
 AeroHockey/aero-core.js  # física da mesa, usada pela tela e pelo servidor
-assets/ranking.js     # ranking dos jogadores do aparelho: cada jogo avisa o resultado no fim da partida
+assets/ranking.js     # placar pessoal: cada jogo avisa o resultado no fim da partida e o cartão aparece
 assets/online.js      # endereço do servidor online (Render) e conexão com aviso de servidor acordando e reconexão
 SigaDino/sounds.js    # opções de som do Siga o Dino (geradas ou arquivos)
 SigaDino/music.js     # leitura do código de notas (Executar música)

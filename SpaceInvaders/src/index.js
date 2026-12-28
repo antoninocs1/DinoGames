@@ -418,6 +418,7 @@ const loseLife = () => {
             currentState = GameState.GAME_OVER;
             stopInvaderShooting();
             showGameOverScreen();
+            window.DinoRanking?.score("space-invaders", "Pontos", gameData.score);
             return;
         }
 
@@ -430,8 +431,6 @@ const loseLife = () => {
 
 const gameOver = () => {
     if (!player.alive || currentState !== GameState.PLAYING) return;
-
-    window.DinoRanking?.score("space-invaders", "Pontos", gameData.score);
 
     createExplosion(
         {
