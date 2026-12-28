@@ -24,7 +24,7 @@
             document.documentElement.setAttribute("data-theme", theme);
         })();
     </script>
-    <link rel="stylesheet" href="hub/hub.css?v=1.174">
+    <link rel="stylesheet" href="hub/hub.css?v=1.175">
 </head>
 <body>
     <div class="app">
@@ -206,7 +206,17 @@
                         <small class="pwa-install-hint">Instale o DinoGames no celular ou computador e jogue como um aplicativo.</small>
                     </div>
 
-                    <p class="visit-counter" id="visit-counter" hidden><span data-icon="eye"></span> <span id="visit-count-label"></span></p>
+                    <!-- Visitantes: contador de acessos e Flag Counter (código em hub/hub.js) -->
+                    <section class="visitas" id="visitas" aria-labelledby="visitas-titulo" hidden>
+                        <h3 class="visitas-titulo" id="visitas-titulo"><span data-icon="eye"></span> Visitantes</h3>
+                        <p class="visit-counter" id="visit-counter" hidden><span id="visit-count-label"></span></p>
+                        <div class="flag-counter" id="flag-counter" hidden>
+                            <a class="flag-quadro" target="_blank" rel="noopener" title="Ver todos os países e estatísticas">
+                                <img alt="Visitantes por país (Flag Counter)" width="230">
+                            </a>
+                            <a class="flag-mais" target="_blank" rel="noopener">Ver todos os países e estatísticas →</a>
+                        </div>
+                    </section>
                 </div>
                 <p class="server-warning" id="server-warning" hidden>
                     Você abriu o arquivo diretamente (file://). Alguns jogos usam módulos JavaScript e
@@ -931,6 +941,8 @@ ME: 3C[n1], 3G[n1]; 3G[n1], 3B[n1];
             <ol class="pwa-steps" id="install-steps"></ol>
             <p class="pwa-note" id="install-note"></p>
             <div class="modal-actions">
+                <a class="btn-primary" id="install-chrome" hidden>Abrir no Chrome</a>
+                <button type="button" class="btn-plain" id="install-copy" hidden>Copiar o link</button>
                 <button type="button" class="btn-primary" id="install-ok">Entendi</button>
             </div>
         </div>
@@ -941,12 +953,12 @@ ME: 3C[n1], 3G[n1]; 3G[n1], 3B[n1];
         <button class="btn-primary" id="btn-update" type="button">Atualizar</button>
     </div>
 
-    <script src="hub/icons.js?v=1.174"></script>
-    <script src="hub/games.js?v=1.174"></script>
-    <script src="hub/acordes-violao.js?v=1.174"></script>
-    <script src="hub/tutorial-musica.js?v=1.174"></script>
-    <script src="assets/ranking.js?v=1.174"></script>
-    <script src="hub/ranking-page.js?v=1.174"></script>
-    <script src="hub/hub.js?v=1.174"></script>
+    <script src="hub/icons.js?v=1.175"></script>
+    <script src="hub/games.js?v=1.175"></script>
+    <script src="hub/acordes-violao.js?v=1.175"></script>
+    <script src="hub/tutorial-musica.js?v=1.175"></script>
+    <script src="assets/ranking.js?v=1.175"></script>
+    <script src="hub/ranking-page.js?v=1.175"></script>
+    <script src="hub/hub.js?v=1.175"></script>
 </body>
 </html>

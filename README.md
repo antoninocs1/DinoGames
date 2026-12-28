@@ -38,7 +38,7 @@ celular (controles de toque). Pode ser instalado como **PWA** e funciona offline
 - Menu lateral recolhível (gaveta no celular) e janela do jogo com reiniciar, tela cheia e fechar
 - **Tutorial de Música**: notas, pauta, claves, figuras, compasso, acidentes, escalas, acordes, piano, violão, flauta doce e como escrever no Siga o Dino, com exemplos em partitura para ouvir e exercícios resolvidos (`hub/tutorial-musica.js`)
 - Tema claro/escuro, efeito lanterna, páginas **Sobre** e **Nos apoie**
-- **PWA**: botão *Instalar* (Android/Chrome/Edge) ou *Compartilhar → Adicionar à Tela de Início* (iPhone)
+- **PWA**: botão *Instalar* (Android/Chrome/Edge); aberto dentro de outro app (WhatsApp...), oferece *Abrir no Chrome* e *Copiar o link*; ou *Compartilhar → Adicionar à Tela de Início* (iPhone)
 - Funciona offline depois do primeiro acesso (service worker)
 
 ## Como rodar localmente

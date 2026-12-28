@@ -29,7 +29,7 @@
 
     // Versão do app (mostrada no rodapé do menu). Para publicar uma nova versão rode
     // "npm run versao": ele atualiza este número, o cache do sw.js e os ?v= dos arquivos.
-    const APP_VERSION = "1.174";
+    const APP_VERSION = "1.175";
     // Abre os jogos com ?v= para o navegador não usar arquivos de uma versão antiga.
     const withVersion = (path) => `${path}${path.includes("?") ? "&" : "?"}v=${APP_VERSION}`;
     $("app-version").innerHTML = `<span class="app-version-label">Versão </span>${APP_VERSION}`;
@@ -460,6 +460,7 @@
 
     const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent) ||
         (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    const isAndroid = /android/i.test(navigator.userAgent);
     const isStandalone = () => window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
 
     const syncInstall = () => {
@@ -468,20 +469,61 @@
         installBox.hidden = hide;
     };
 
+    const siteUrl = location.origin + location.pathname;
+    const copyText = async (text) => {
+        try {
+            // Há navegadores que nem copiam nem recusam: depois de 1 s, tenta o modo antigo.
+            await Promise.race([
+                navigator.clipboard.writeText(text),
+                new Promise((_, reject) => setTimeout(() => reject(new Error("sem resposta")), 1000)),
+            ]);
+            return true;
+        } catch {
+            // Janelas de dentro de outros apps podem bloquear a área de transferência.
+            const area = document.createElement("textarea");
+            area.value = text;
+            area.style.cssText = "position:fixed;opacity:0";
+            document.body.appendChild(area);
+            area.select();
+            let ok = false;
+            try { ok = document.execCommand("copy"); } catch { /* sem suporte */ }
+            area.remove();
+            return ok;
+        }
+    };
+
     const showInstallSteps = () => {
         $("install-steps").innerHTML = isIos
             ? `<li>Toque no botão <strong>Compartilhar</strong> <span aria-hidden="true">⎋</span> do Safari.</li>
                <li>Escolha <strong>Adicionar à Tela de Início</strong>.</li>
                <li>Confirme em <strong>Adicionar</strong>.</li>`
+            : isAndroid
+            ? `<li>Toque em <strong>Abrir no Chrome</strong>, aqui embaixo.</li>
+               <li>No Chrome, toque de novo em <strong>Instalar</strong> (a setinha no topo) ou no menu <strong>⋮</strong> → <strong>Adicionar à tela inicial</strong>.</li>
+               <li>Confirme em <strong>Instalar</strong>.</li>`
             : `<li>Abra o menu do navegador (<strong>⋮</strong> ou <strong>…</strong>).</li>
                <li>Escolha <strong>Instalar aplicativo</strong> ou <strong>Adicionar à tela inicial</strong>.</li>
                <li>Confirme a instalação.</li>`;
-        $("install-note").textContent = isIos ? "" : "Se a opção não aparecer, use o Chrome, Edge ou Samsung Internet com o site aberto em HTTPS.";
+        $("install-note").textContent = isIos ? "" : isAndroid
+            ? "Se há um ✕ no canto de cima, o DinoGames está aberto dentro de outro app (WhatsApp, por exemplo), e ali o Android não deixa instalar. Se o botão não funcionar, copie o link e cole no Chrome."
+            : "Se a opção não aparecer, use o Chrome, Edge ou Samsung Internet com o site aberto em HTTPS.";
+        // Android: abre este mesmo endereço no Chrome, saindo da janela de dentro de outro app.
+        const chrome = $("install-chrome");
+        const copy = $("install-copy");
+        chrome.hidden = copy.hidden = !isAndroid;
+        copy.textContent = "Copiar o link";
+        $("install-ok").className = isAndroid ? "btn-plain" : "btn-primary";
+        if (isAndroid) {
+            chrome.href = `intent://${siteUrl.replace(/^https?:\/\//, "")}#Intent;scheme=${location.protocol.slice(0, -1)};package=com.android.chrome;end`;
+        }
         installModal.hidden = false;
         $("install-ok").focus();
     };
     const closeInstallSteps = () => (installModal.hidden = true);
     $("install-ok").addEventListener("click", closeInstallSteps);
+    $("install-copy").addEventListener("click", async () => {
+        $("install-copy").textContent = await copyText(siteUrl) ? "Link copiado" : "Não foi possível copiar";
+    });
     installModal.addEventListener("click", (event) => event.target === installModal && closeInstallSteps());
     document.addEventListener("keydown", (event) => event.key === "Escape" && !installModal.hidden && closeInstallSteps());
 
@@ -522,9 +564,32 @@
             const count = Number((await res.json()).value) || 1;
             $("visit-count-label").textContent = count === 1 ? "1 acesso registrado" : `${count.toLocaleString("pt-BR")} acessos registrados`;
             $("visit-counter").hidden = false;
+            $("visitas").hidden = false;
         } catch (err) {
             console.warn("[DinoGames] Contador de acessos indisponível:", err.message);
         }
+    };
+
+    // ---------- Flag Counter (visitantes por país) ----------
+    // Servidor e código do contador do DinoGames, criado em flagcounter.com. Estão no endereço
+    // que o site fornece: https://s05.flagcounter.com/more/AbCd/ -> "s05/AbCd".
+    // Não repita o do EvangLar (s05/2GiF): os visitantes dos dois sites se misturariam.
+    // Vazio, o quadro não aparece.
+    const FLAG_COUNTER = "";
+    const flagCounter = () => {
+        // Só no site publicado: abrir no computador não conta visita.
+        if (!FLAG_COUNTER || location.protocol === "file:" || ["localhost", "127.0.0.1"].includes(location.hostname)) return;
+        const [server, code] = FLAG_COUNTER.split("/");
+        const base = `https://${server}.flagcounter.com`;
+        const box = $("flag-counter");
+        const img = box.querySelector("img");
+        box.querySelectorAll("a").forEach((a) => (a.href = `${base}/more/${code}/`));
+        // Só aparece quando a imagem chega (sem internet, continua oculto).
+        img.addEventListener("load", () => {
+            box.hidden = false;
+            $("visitas").hidden = false;
+        }, { once: true });
+        img.src = `${base}/count2/${code}/bg_FFFFFF/txt_000000/border_CCCCCC/columns_2/maxflags_10/viewers_0/labels_0/pageviews_0/flags_0/percent_0/`;
     };
 
     // ---------- Inicialização ----------
@@ -542,4 +607,5 @@
     window.addEventListener("popstate", route);
     route();
     countVisit();
+    flagCounter();
 })();

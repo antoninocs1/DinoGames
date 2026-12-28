@@ -828,8 +828,7 @@ kbd {
 }
 
 .pcf-btn-go svg,
-.pwa-install-btn svg,
-.visit-counter svg {
+.pwa-install-btn svg {
     width: 18px;
     height: 18px;
     display: block;
@@ -872,15 +871,63 @@ kbd {
     font-size: 0.78rem;
 }
 
-.visit-counter svg {
-    width: 13px;
-    height: 13px;
-    opacity: 0.7;
-}
-
 .visit-counter[hidden] {
     display: none;
 }
+
+/* Visitantes: contador de acessos + Flag Counter */
+.visitas {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 9px;
+    max-width: 100%;
+    padding: 14px 22px 16px;
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+}
+
+.visitas-titulo {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--brand);
+}
+
+.visitas-titulo [data-icon] { display: inline-flex; }
+.visitas-titulo svg { width: 15px; height: 15px; }
+
+.flag-counter {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+}
+
+.flag-quadro {
+    display: block;
+    padding: 6px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    line-height: 0;
+}
+
+.flag-quadro:hover { border-color: var(--brand); }
+.flag-quadro img { display: block; max-width: 100%; height: auto; }
+
+.flag-mais {
+    font-size: 0.78rem;
+    color: var(--text-dim);
+    text-decoration: none;
+}
+
+.flag-mais:hover { color: var(--brand); text-decoration: underline; }
 
 /* Instruções de instalação */
 .modal-overlay {
@@ -930,9 +977,25 @@ kbd {
 
 .modal-actions {
     display: flex;
+    flex-wrap: wrap;
     justify-content: flex-end;
+    gap: 8px;
     margin-top: 14px;
 }
+
+.modal-actions a { text-decoration: none; }
+
+.btn-plain {
+    padding: 10px 16px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    cursor: pointer;
+}
+
+.btn-plain:hover { background: var(--bg-hover); }
 
 /* Link do PCF no menu */
 .pcf-link img {
