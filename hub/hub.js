@@ -29,7 +29,7 @@
 
     // Versão do app (mostrada no rodapé do menu). Para publicar uma nova versão rode
     // "npm run versao": ele atualiza este número, o cache do sw.js e os ?v= dos arquivos.
-    const APP_VERSION = "1.176";
+    const APP_VERSION = "1.177";
     // Abre os jogos com ?v= para o navegador não usar arquivos de uma versão antiga.
     const withVersion = (path) => `${path}${path.includes("?") ? "&" : "?"}v=${APP_VERSION}`;
     $("app-version").innerHTML = `<span class="app-version-label">Versão </span>${APP_VERSION}`;
@@ -589,7 +589,7 @@
             box.hidden = false;
             $("visitas").hidden = false;
         }, { once: true });
-        img.src = `${base}/count2/${code}/bg_FFFFFF/txt_000000/border_CCCCCC/columns_2/maxflags_10/viewers_0/labels_0/pageviews_0/flags_0/percent_0/`;
+        img.src = `${base}/count2/${code}/bg_FFFFFF/txt_000000/border_CCCCCC/columns_2/maxflags_10/viewers_0/labels_1/pageviews_1/flags_0/percent_0/`;
     };
 
     // ---------- Inicialização ----------
