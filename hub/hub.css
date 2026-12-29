@@ -431,6 +431,46 @@ a {
 .home-support [data-icon] { color: #f43f5e; display: inline-flex; }
 .home-support svg { width: 15px; height: 15px; }
 
+/* Busca de jogos na tela inicial */
+.busca {
+    max-width: 900px;
+    margin: 0 auto 18px;
+}
+
+.busca label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: 600;
+}
+
+.busca input {
+    width: 100%;
+    padding: 13px 16px;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    background: var(--bg-elev);
+    color: var(--text);
+    font: inherit;
+    font-size: 1.05rem;
+}
+
+.busca input:focus {
+    outline: none;
+    border-color: var(--brand);
+}
+
+.busca p {
+    min-height: 1.5em;
+    margin: 6px 0 0;
+    font-size: 0.9rem;
+    color: var(--text-dim);
+}
+
+/* Durante a busca, só os resultados (outros apps, instalar e visitantes não entram). */
+.home.buscando .home-extras > :not(.tut-btn) {
+    display: none;
+}
+
 .cards {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));

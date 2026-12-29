@@ -1,6 +1,7 @@
 // Catálogo de jogos do DinoGames.
 // Para adicionar um novo jogo, crie a pasta dele na raiz do projeto
 // e inclua uma entrada nesta lista.
+// "busca": outras palavras que levam ao jogo na busca da tela inicial (hub/busca.js).
 window.DINO_GAMES = [
     {
         id: "tetris",
@@ -9,6 +10,7 @@ window.DINO_GAMES = [
         path: "Tetris/index.html",
         color: "#00bcd4",
         description: "Encaixe as peças que caem e complete linhas para pontuar. A velocidade aumenta a cada nível.",
+        busca: "blocos peças tetrominó quebra-cabeça linhas clássico",
         controls: [
             ["← →", "Mover"],
             ["↓ (segurar)", "Descida rápida"],
@@ -29,6 +31,7 @@ window.DINO_GAMES = [
         path: "SpaceInvaders/index.html",
         color: "#941cff",
         description: "Defenda a Terra das ondas de invasores. A cada 5 níveis um chefão aparece!",
+        busca: "nave espaço alienígenas ets tiro atirar arcade clássico",
         controls: [
             ["← → / A D", "Mover"],
             ["Mouse", "Mover"],
@@ -46,6 +49,7 @@ window.DINO_GAMES = [
         path: "BatalhaNaval/index.html",
         color: "#3b82f6",
         description: "Posicione sua frota e afunde os navios inimigos antes que eles afundem os seus. Três níveis de IA.",
+        busca: "navio barco mar guerra battleship submarino tabuleiro estratégia",
         controls: [
             ["Clique", "Posicionar / atirar"],
             ["R", "Girar navio"],
@@ -62,6 +66,7 @@ window.DINO_GAMES = [
         path: "DinoRally/index.html",
         color: "#f5b021",
         description: "Corrida de resistência: ultrapasse a cota de carros de cada dia enfrentando morros, pontes sobre canal e rio, praia, cerrado, caatinga, túnel, vilarejos, cidade, noite, neblina, chuva e neve — com paredes, árvores e casas sólidas e ré para sair de uma batida.",
+        busca: "carro carros automóvel pista dirigir velocidade enduro",
         controls: [
             ["← → / A D", "Dirigir"],
             ["↑ / W / Espaço", "Acelerar"],
@@ -84,6 +89,7 @@ window.DINO_GAMES = [
         path: "Maze/index.html",
         color: "#22c55e",
         description: "Leve o ratinho até o queijo num labirinto cujas paredes mudam de lugar. Sozinho, contra o computador, 2 jogadores ou online.",
+        busca: "maze rato queijo gato multijogador multiplayer amigos",
         controls: [
             ["Setas / WASD", "Mover"],
             ["WASD × Setas", "Jogador 1 × Jogador 2"],
@@ -101,6 +107,7 @@ window.DINO_GAMES = [
         path: "Damas/index.html",
         color: "#ef4444",
         description: "Jogo de damas com as regras oficiais da CBD: captura obrigatória, Lei da Maioria e dama voadora. Contra o computador (4 níveis), 2 jogadores ou online com código.",
+        busca: "checkers dama tabuleiro estratégia multijogador multiplayer amigos",
         controls: [
             ["Clique / toque", "Escolher peça e casa"],
             ["Arrastar", "Segurar a peça e soltar na casa"],
@@ -120,6 +127,7 @@ window.DINO_GAMES = [
         path: "Xadrez/index.html",
         color: "#d9ab62",
         description: "Xadrez com as regras completas (roque, en passant, promoção, empates). Contra o computador em 5 níveis, desafios de xeque-mate, 2 jogadores, online com código ou à distância por link no WhatsApp. Relógio, dica, desfazer, rever a partida e efeitos nas capturas e no mate.",
+        busca: "chess tabuleiro rei rainha cavalo estratégia multijogador multiplayer amigos",
         controls: [
             ["Clique / toque", "Escolher a peça e a casa"],
             ["Arrastar", "Levar a peça até a casa"],
@@ -139,6 +147,7 @@ window.DINO_GAMES = [
         path: "Domino/index.html",
         color: "#ec4899",
         description: "Dominó brasileiro: duplas contra o computador ou 1×1 e 3 jogadores com monte. Batida simples, carroça, lá-e-lô e cruzada.",
+        busca: "dominoes pedras tabuleiro mesa",
         controls: [
             ["Clique / toque", "Escolher a peça e a ponta"],
             ["1–9", "Escolher a peça"],
@@ -157,6 +166,7 @@ window.DINO_GAMES = [
         path: "Paciencia/index.html",
         color: "#22a06b",
         description: "O clássico jogo de cartas: leve as 52 cartas para as fundações, do Ás ao Rei. Virar 1 ou 3, tempo, pontos, desfazer, dica, terminar sozinho e recordes.",
+        busca: "solitaire solitário klondike baralho cartas",
         controls: [
             ["Toque / clique", "Leva a carta para o melhor lugar"],
             ["Arrastar", "Mover a carta (ou o grupo) para onde quiser"],
@@ -176,6 +186,7 @@ window.DINO_GAMES = [
         path: "Poker/index.html",
         color: "#dc2626",
         description: "Poker só por diversão, na regra mais jogada: 2 cartas na mão e 5 na mesa (as fichas não valem dinheiro): contra o computador em 3 níveis ou com amigos no mesmo aparelho. Tabela das mãos, regras e dica com a chance de ganhar.",
+        busca: "pôquer texas holdem baralho cartas blefe amigos",
         controls: [
             ["P / Espaço", "Passar ou pagar"],
             ["A", "Apostar / aumentar (Enter confirma)"],
@@ -193,6 +204,7 @@ window.DINO_GAMES = [
         path: "Memoria/index.html",
         color: "#8b5cf6",
         description: "Vire as cartas e encontre os pares: bichos, frutas, dinos e música. Sozinho (com estrelas e recordes), contra o Dino, que lembra mais ou menos das cartas, ou 2 jogadores.",
+        busca: "memory pares cartas crianças infantil",
         controls: [
             ["Clique / toque", "Virar a carta"],
             ["Setas + Enter", "Escolher a carta pelo teclado"],
@@ -208,6 +220,7 @@ window.DINO_GAMES = [
         path: "Palavra/index.html",
         color: "#10b981",
         description: "Descubra a palavra secreta em 6 tentativas com as pistas de cor. Palavra do dia (a mesma para todos) ou treino, com 4, 5 ou 6 letras, modo difícil, dica e estatísticas.",
+        busca: "termo wordle letras português adivinhar",
         controls: [
             ["Letras", "Escrever a palavra"],
             ["Enter", "Conferir"],
@@ -223,6 +236,7 @@ window.DINO_GAMES = [
         path: "SigaDino/index.html",
         color: "#f97316",
         description: "Jogo de memória e piano: repita a sequência de cores e sons, toque livre no piano colorido (ou preto e branco) com pentagrama, e leia, toque e pratique músicas — da Ode à Alegria à Clair de Lune.",
+        busca: "genius simon música musical notas teclado partitura crianças infantil",
         controls: [
             ["Clique / toque", "Tocar o botão"],
             ["1–4 / Q W S A", "Disco: verde, vermelho, azul, amarelo"],
@@ -241,6 +255,7 @@ window.DINO_GAMES = [
         path: "PontosQuadrados/index.html",
         color: "#4f8cff",
         description: "Ligue os pontos e feche quadrados: quem faz o 4º lado ganha o quadrado e joga de novo. Contra o Dino (3 níveis) ou 2 jogadores, tabuleiro de 3×3 a 8×8.",
+        busca: "dots boxes pontinhos caixinhas tabuleiro papel",
         controls: [
             ["Toque / clique", "Fazer o traço entre dois pontos"],
             ["Arrastar", "De um ponto até o vizinho"],
@@ -258,6 +273,7 @@ window.DINO_GAMES = [
         path: "CorridaDados/index.html",
         color: "#e5383b",
         description: "Jogue 1 ou 2 dados e faça o carrinho avançar pela pista. Turbo, óleo, box, bandeira e estrela mudam a corrida, e o nitro dá um dado a mais. 2 ou 4 carrinhos, contra o computador ou com até 4 pessoas no mesmo aparelho.",
+        busca: "dado carro carros pista tabuleiro crianças infantil amigos",
         controls: [
             ["Espaço / botão", "Jogar os dados"],
             ["T", "Nitro (um dado a mais)"],
@@ -272,6 +288,7 @@ window.DINO_GAMES = [
         path: "DinoComeCome/index.html",
         color: "#34cca3",
         description: "Labirinto: o Dino filhote come as sementes e foge dos raptores. Pegue uma estrela e é a sua vez de correr atrás deles! 4 labirintos, rugido que deixa os raptores tontos e velocidade ajustável.",
+        busca: "pacman pac-man comecome arcade clássico",
         controls: [
             ["Setas / WASD", "Mover (pode apertar antes da curva)"],
             ["Espaço", "Rugido (quando a barra enche)"],
@@ -288,6 +305,7 @@ window.DINO_GAMES = [
         path: "AeroHockey/index.html",
         color: "#38bdf8",
         description: "Hóquei de mesa de ar: leve o disco até o gol do adversário. Contra o computador (3 níveis), 2 jogadores ou online com código, com mouse, dedo ou teclado; partida até 5, 7 ou 10 gols.",
+        busca: "air hockey hóquei aéreo mesa esporte multijogador multiplayer amigos",
         controls: [
             ["Mouse / dedo", "Mover o rebatedor"],
             ["Setas + Espaço", "Jogador 1: mover e bater forte"],
@@ -304,6 +322,7 @@ window.DINO_GAMES = [
         path: "Pingo/index.html",
         color: "#4fc3f7",
         description: "Está chovendo na varanda: pegue as gotas com o balde! Gotas douradas e arco-íris, granizo para desviar, sequências e balde que transborda. Clássico com vidas, contra o tempo ou Zen; 3 níveis e 3 cenários.",
+        busca: "chuva água gotas balde reflexo crianças infantil",
         controls: [
             ["Mouse / dedo", "Mover o balde"],
             ["← → / A D", "Mover o balde"],
@@ -319,6 +338,7 @@ window.DINO_GAMES = [
         path: "CampoMinado/index.html",
         color: "#2496f1",
         description: "Abra todas as células sem bomba: os números contam as bombas em volta. Níveis Iniciante, Intermediário, Especialista ou do seu tamanho; a 1ª célula nunca tem bomba; bandeiras, melhores tempos e histórico de partidas.",
+        busca: "minesweeper minas bombas lógica clássico",
         controls: [
             ["Clique / toque", "Abrir"],
             ["Botão direito / toque longo", "Bandeira e ?"],
@@ -336,6 +356,7 @@ window.DINO_GAMES = [
         path: "Canhao/index.html",
         color: "#f59e0b",
         description: "Acerte o alvo com o canhão: ajuste o ângulo e a força e olhe o vento. Tiro ao alvo com 10 balas ou duelo nos morros contra o computador (3 níveis) ou 2 jogadores.",
+        busca: "artilharia bala mira pontaria física tiro",
         controls: [
             ["← →", "Ângulo"],
             ["↑ ↓", "Força"],
@@ -353,6 +374,7 @@ window.DINO_GAMES = [
         path: "Cobrinha/index.html",
         color: "#2fbf71",
         description: "Coma as frutas e cresça sem bater em você mesma. Modos clássico, contra o tempo, zen, obstáculos e desafio do dia; sozinho, contra o Dino ou 2 jogadores.",
+        busca: "snake cobra serpente minhoca arcade clássico",
         controls: [
             ["Setas / WASD", "Mover"],
             ["WASD × Setas", "Jogador 1 × Jogador 2"],

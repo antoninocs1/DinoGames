@@ -32,6 +32,7 @@ celular (controles de toque). Pode ser instalado como **PWA** e funciona offline
 
 ## Recursos do app
 
+- **Busca** na tela inicial: filtra os jogos enquanto você digita, pelo nome, pela descrição ou por palavras-chave (ex.: “cartas”, “snake”), sem ligar para acentos; Enter abre o primeiro resultado e Esc limpa (`hub/busca.js`; palavras no campo `busca` de `hub/games.js`)
 - **Placar pessoal**: no fim da partida aparece um cartão com os seus pontos (ou tempo, jogadas, vitórias), o seu recorde e as suas 5 melhores partidas: a disputa é com você mesmo. Na primeira vez ele pede o nome; depois aparece sozinho, com a opção de trocar o nome. Fica guardado só no aparelho (`assets/ranking.js`)
 - No computador, o botão **⚙ Ocultar opções** esconde as opções do topo do jogo; a escolha vale para todos os jogos
 - No celular em pé, as opções do topo de cada jogo ficam recolhidas em **⚙ Opções** (com o resumo do que está escolhido), para o jogo aparecer logo (`assets/opcoes.js`)

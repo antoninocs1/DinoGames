@@ -24,7 +24,7 @@
             document.documentElement.setAttribute("data-theme", theme);
         })();
     </script>
-    <link rel="stylesheet" href="hub/hub.css?v=1.180">
+    <link rel="stylesheet" href="hub/hub.css?v=1.181">
 </head>
 <body>
     <div class="app">
@@ -137,10 +137,15 @@
                     <p>Escolha um jogo no menu ou em um dos cartões abaixo.</p>
                     <a class="home-support" href="#apoie" title="Ir para Nos apoie"><span data-icon="heart"></span> Apoie o Dino Games</a>
                 </div>
+                <div class="busca" role="search">
+                    <label for="busca">Buscar jogo</label>
+                    <input type="search" id="busca" placeholder="Ex.: xadrez, cartas, corrida, online" autocomplete="off" spellcheck="false" enterkeyhint="go" aria-describedby="busca-aviso">
+                    <p id="busca-aviso" role="status"></p>
+                </div>
                 <div class="cards" id="cards"></div>
 
                 <div class="home-extras">
-                    <a class="glow-btn pcf-btn tut-btn" href="#tutorial">
+                    <a class="glow-btn pcf-btn tut-btn" href="#tutorial" data-busca="piano violão flauta partitura clave compasso instrumento aprender estudar">
                         <span class="tut-btn-icon" data-icon="music"></span>
                         <span class="pcf-btn-text">
                             <small>Aprenda</small>
@@ -318,11 +323,12 @@
         <button class="btn-primary" id="btn-update" type="button">Atualizar</button>
     </div>
 
-    <script src="hub/icons.js?v=1.180"></script>
-    <script src="hub/games.js?v=1.180"></script>
-    <script src="hub/carregador.js?v=1.180"></script>
-    <script src="hub/acordes-violao.js?v=1.180"></script>
-    <script src="hub/tutorial-musica.js?v=1.180"></script>
-    <script src="hub/hub.js?v=1.180"></script>
+    <script src="hub/icons.js?v=1.181"></script>
+    <script src="hub/games.js?v=1.181"></script>
+    <script src="hub/carregador.js?v=1.181"></script>
+    <script src="hub/acordes-violao.js?v=1.181"></script>
+    <script src="hub/tutorial-musica.js?v=1.181"></script>
+    <script src="hub/hub.js?v=1.181"></script>
+    <script src="hub/busca.js?v=1.181"></script>
 </body>
 </html>

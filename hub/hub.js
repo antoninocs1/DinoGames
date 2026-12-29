@@ -28,7 +28,7 @@
 
     // Versão do app (mostrada no rodapé do menu). Para publicar uma nova versão rode
     // "npm run versao": ele atualiza este número, o cache do sw.js e os ?v= dos arquivos.
-    const APP_VERSION = "1.180";
+    const APP_VERSION = "1.181";
     // Abre os jogos com ?v= para o navegador não usar arquivos de uma versão antiga.
     const withVersion = (path) => `${path}${path.includes("?") ? "&" : "?"}v=${APP_VERSION}`;
     $("app-version").innerHTML = `<span class="app-version-label">Versão </span>${APP_VERSION}`;
@@ -104,7 +104,7 @@
         cards.innerHTML = groups.map((grp) => `
             <h3 class="cards-group">${escapeHtml(grp.title)} <small>${grp.list.length}</small></h3>
             ${grp.list.map((game) => `
-            <a class="card" href="#${game.id}" style="--accent:${game.color}">
+            <a class="card" href="#${game.id}" data-busca="${escapeHtml(game.busca || "")}" style="--accent:${game.color}">
                 <span class="card-icon game-icon" aria-hidden="true">${gameIcon(game)}</span>
                 <span class="card-title">${escapeHtml(game.title)}</span>
                 <span class="card-desc">${escapeHtml(game.description)}</span>
