@@ -332,6 +332,41 @@ window.DINO_GAMES = [
         ],
     },
     {
+        id: "estoura-baloes",
+        title: "Estoura Balões",
+        icon: "balloon",
+        path: "EstouraBaloes/index.html",
+        color: "#ef4d5a",
+        description: "Estoure os balões antes que escapem pelo céu! Soltos ou juntos em cachos, ou troque por bolhas de sabão. Combo até ×10, bônus por cacho inteiro, 3 modos, 3 níveis e céu de dia, ao pôr do sol ou à noite.",
+        busca: "balão bola bexiga bolha sabão estourar pop balloon bubble reflexo crianças infantil",
+        controls: [
+            ["Clique / toque", "Estourar"],
+            ["Setas + Espaço", "Mover a mira e estourar"],
+            ["Enter", "Jogar"],
+            ["P / Esc", "Pausar"],
+            ["M", "Som liga/desliga"],
+        ],
+    },
+    {
+        id: "desafio-triangulos",
+        title: "Desafio dos Triângulos",
+        icon: "triangles",
+        path: "Triangulos/index.html",
+        color: "#f5a50c",
+        description: "Encaixe as peças de triângulos para montar 18 figuras: dino, foguete, coração, estrela… Do Ovo ao Gênio, em 3 níveis, com figura sorteada e desafio do dia. Dica, desfazer e estrelas.",
+        busca: "quebra-cabeça puzzle tangram peças encaixar montar geometria lógica raciocínio cérebro gênio crianças",
+        controls: [
+            ["Arrastar", "Levar a peça até a figura"],
+            ["Clique / toque / R", "Girar a peça"],
+            ["Z / X", "Escolher a peça"],
+            ["Setas + Enter", "Mover e encaixar"],
+            ["H", "Dica"],
+            ["U / Ctrl+Z", "Desfazer"],
+            ["N", "Outra figura"],
+            ["M", "Som liga/desliga"],
+        ],
+    },
+    {
         id: "campo-minado",
         title: "Campo Minado",
         icon: "mine",
@@ -390,6 +425,6 @@ window.DINO_GAMES = [
 // Jogo novo sem grupo aparece no fim, em "Outros".
 window.DINO_GROUPS = [
     { id: "musica", title: "Memória, música e palavras", games: ["siga-o-dino", "memoria", "palavra"] },
-    { id: "tabuleiro", title: "Tabuleiro e cartas", games: ["xadrez", "damas", "domino", "paciencia", "poker", "batalha-naval", "pontos-quadrados", "corrida-dados", "campo-minado"] },
-    { id: "acao", title: "Ação e arcade", games: ["tetris", "space-invaders", "dino-come-come", "cobrinha", "dino-rally", "aerohockey", "canhao", "pingo", "labirinto"] },
+    { id: "tabuleiro", title: "Tabuleiro e cartas", games: ["xadrez", "damas", "domino", "paciencia", "poker", "batalha-naval", "pontos-quadrados", "corrida-dados", "campo-minado", "desafio-triangulos"] },
+    { id: "acao", title: "Ação e arcade", games: ["tetris", "space-invaders", "dino-come-come", "cobrinha", "dino-rally", "aerohockey", "canhao", "pingo", "estoura-baloes", "labirinto"] },
 ];

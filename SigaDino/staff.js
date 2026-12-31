@@ -423,14 +423,25 @@
             const stemLen = STEM + Math.max(0, (fig.flags || 0) - 2) * 6.5;
             const stemTop = fig.stem && up ? cl.y(high) - stemLen : Infinity;
             let top = Math.min(cl.y(high) - size.ry - 2, stemTop);
-            // Dedilhado (1 a 5): em cima das notas (na pauta dupla, a da clave de Fá fica no espaço
-            // entre as pautas); no acorde, empilhado na ordem das notas (o de cima é o da mais aguda).
+            // Dedilhado (1 a 5): em cima das notas. Na pauta de baixo (mão esquerda), a voz da haste
+            // para cima fica em cima só se couber entre as pautas; o resto vai embaixo da pauta, como
+            // na partitura, para não cobrir as notas da mão direita. No acorde, empilhado na ordem
+            // das notas (o de cima é o da mais aguda). A 2ª voz da pauta de cima (haste para baixo)
+            // tem os dedos logo embaixo da nota, à direita da haste, para não cobrir a melodia.
             const fingers = items.filter((it) => it.finger).sort((a, b) => b.step - a.step);
             if (fingers.length) {
                 const FS = 9.5;
-                const y0 = top - 3 - (fingers.length - 1) * FS;
-                fingers.forEach((it, j) => parts.push(`<text class="finger" x="${f(x)}" y="${f(y0 + j * FS)}">${it.finger}</text>`));
-                top = y0 - FS;
+                let y0 = top - 3 - (fingers.length - 1) * FS;
+                const under = cl.base === 0 && stemDir === "down";
+                const below = under || (cl.base > 0 && !(stemDir === "up" && y0 > BOTTOM + 6));
+                const fx = under ? x + 2 : x;
+                if (under) y0 = cl.y(low) + size.ry + 6;
+                else if (below) {
+                    const stemEnd = fig.stem && !up ? cl.y(low) + stemLen : -Infinity;
+                    y0 = Math.max(cl.y(low) + size.ry, cl.y(cl.bottom), stemEnd) + 8;
+                }
+                fingers.forEach((it, j) => parts.push(`<text class="finger" x="${f(fx)}" y="${f(y0 + j * FS)}">${it.finger}</text>`));
+                if (!below) top = y0 - FS;
             }
             return {
                 top,

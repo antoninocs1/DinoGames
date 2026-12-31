@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Gênio do Desafio dos Triângulos: desenho próprio do DinoGames -->
+  <path d="M14 106c10-9 22-13 31-16h30c9 3 21 7 31 16-26 15-66 15-92 0z" fill="#20222e" stroke="#15161d" stroke-width="3"/>
+  <path d="M46 88 60 108 74 88z" fill="#fff" stroke="#15161d" stroke-width="2.2"/>
+  <path d="m57 100 3-3 3 3 2 12H55z" fill="#34a386" stroke="#15161d" stroke-width="1.8"/>
+  <path d="M60 8C49 3 38 8 35 15 25 14 17 22 19 31 9 34 5 45 11 53 4 60 7 72 17 75c1 9 11 14 20 10l8-8h30l8 8c9 4 19-1 20-10 10-3 13-15 6-22 6-8 2-19-8-22 2-9-6-17-16-16C82 8 71 3 60 8z" fill="#fff" stroke="#15161d" stroke-width="3.2"/>
+  <path d="M101 31c10 3 14 14 8 22 7 7 4 19-6 22-1 9-11 14-20 10l-6-7c10-8 8-28 4-38 9 3 17 0 20-9z" fill="#c3cad4"/>
+  <path d="M17 75c1 9 11 14 20 10l6-7c-6-3-9-9-10-15-4 8-10 12-16 12z" fill="#d5dbe3"/>
+  <path d="M32 52c-7-2-8 11 1 13M88 52c7-2 8 11-1 13" fill="#f3b26b" stroke="#15161d" stroke-width="2.6"/>
+  <path d="M33 45c0-14 11-20 27-20s27 6 27 20v18c0 17-12 29-27 29S33 80 33 63z" fill="#fde3bd" stroke="#15161d" stroke-width="2.8"/>
+  <path d="M75 28c8 3 11 9 11 17v18c0 16-11 27-24 28 11-7 16-18 15-31-1-11 2-20-2-32z" fill="#f3b26b"/>
+  <path d="M33 47c2-12 10-15 17-14 4 4 13 5 18 0 9-1 17 3 19 14 5-13-4-25-27-25S29 34 33 47z" fill="#fff" stroke="#15161d" stroke-width="2.4"/>
+  <path d="M46 41q14-4 28 0M49 45.5q11-3 22 0" fill="none" stroke="#c98b4c" stroke-width="1.7"/>
+  <path d="M39 53q6-6 14-2M81 53q-6-6-14-2" fill="none" stroke="#20222e" stroke-width="4"/>
+  <ellipse cx="47" cy="59" rx="5.2" ry="4.6" fill="#fff" stroke="#15161d" stroke-width="1.8"/>
+  <ellipse cx="73" cy="59" rx="5.2" ry="4.6" fill="#fff" stroke="#15161d" stroke-width="1.8"/>
+  <circle cx="48" cy="59" r="2.7" fill="#15161d"/><circle cx="72" cy="59" r="2.7" fill="#15161d"/>
+  <circle cx="49" cy="58" r=".9" fill="#fff"/><circle cx="73" cy="58" r=".9" fill="#fff"/>
+  <path d="M37 64l3-1.5M83 64l-3-1.5M43 67q4 2 8 0M69 67q4 2 8 0" fill="none" stroke="#c98b4c" stroke-width="1.6"/>
+  <path d="M57 58c0 6-5 8-4 12 1 3 4 2 7 3 3-1 6 0 7-3 1-4-4-6-4-12" fill="#fbd3a0" stroke="#15161d" stroke-width="2.2"/>
+  <path d="M52 82q8 6 16 0-8-2-16 0z" fill="#b4473f" stroke="#15161d" stroke-width="1.8"/>
+  <path d="M60 74c-5-3-15-2-19 7 4 0 5 2 9 1 4 1 7-1 10-2 3 1 6 3 10 2 4 1 5-1 9-1-4-9-14-10-19-7z" fill="#fff" stroke="#15161d" stroke-width="2.4"/>
+  <path d="M62 75c5-2 13-1 16 5-3 0-5 1-8 1-4 0-6-2-8-2z" fill="#c3cad4"/>
+  <path d="M27 24q5-5 11-4M15 45q3-6 9-7M14 65q6 2 10-2M43 13q7-3 13 0M93 27q-4-4-9-4M105 46q-4-5-9-5M105 66q-5 2-9-2M75 13q-5-2-9 0" fill="none" stroke="#15161d" stroke-width="2"/>
+</svg>

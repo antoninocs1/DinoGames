@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0c111b">
+    <title>Desafio dos Triângulos</title>
+    <link rel="icon" type="image/svg+xml" href="../assets/dino.svg">
+    <link rel="stylesheet" href="../assets/combobox.css?v=1.185">
+    <link rel="stylesheet" href="style.css?v=1.185">
+    <link rel="stylesheet" href="../assets/opcoes.css?v=1.185">
+    <script src="../assets/som.js?v=1.185"></script>
+    <script src="../assets/ranking.js?v=1.185"></script>
+</head>
+<body>
+    <main class="app">
+        <header class="bar">
+            <div class="brand">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" stroke-linejoin="round" stroke="#ffffff66" stroke-width=".7"><path d="M12 2 7 11h10z" fill="#ef4444"/><path d="M7 11h10l-5 9z" fill="#f5a816"/><path d="M7 11 2 20h10z" fill="#22a447"/><path d="M17 11l-5 9h10z" fill="#2f6bea"/></svg>
+                </span>
+                <div>
+                    <p class="eyebrow">Monte a figura</p>
+                    <h1>Desafio dos Triângulos</h1>
+                </div>
+            </div>
+
+            <div class="settings">
+                <label class="field">
+                    <span>Modo</span>
+                    <select id="opt-mode" aria-label="Modo de jogo">
+                        <option value="figuras" selected>Figuras (18 desafios)</option>
+                        <option value="surpresa">Surpresa (sorteada)</option>
+                        <option value="dia">Desafio do dia</option>
+                    </select>
+                </label>
+                <label class="field">
+                    <span>Nível</span>
+                    <select id="opt-level" aria-label="Nível">
+                        <option value="facil" selected>Fácil (sem girar)</option>
+                        <option value="normal">Normal</option>
+                        <option value="dificil">Difícil (mais peças)</option>
+                    </select>
+                </label>
+                <label class="field">
+                    <span>Tabuleiro</span>
+                    <select id="opt-grid" aria-label="Tabuleiro">
+                        <option value="linhas" selected>Com linhas</option>
+                        <option value="contorno">Só o contorno</option>
+                    </select>
+                </label>
+                <label class="field">
+                    <span>Mesa</span>
+                    <select id="opt-table" aria-label="Mesa">
+                        <option value="clara" selected>Clara</option>
+                        <option value="madeira">Madeira</option>
+                        <option value="escura">Escura</option>
+                    </select>
+                </label>
+            </div>
+        </header>
+
+        <section class="layout">
+            <div class="board-area" id="area">
+                <div class="hud" id="hud">
+                    <div class="stat"><small id="hud-fig-label">Figura</small><strong id="hud-fig">1/18</strong></div>
+                    <div class="stat"><small>Peças</small><strong id="hud-pieces">0/0</strong></div>
+                    <div class="stat"><small>Tempo</small><strong id="hud-time">0:00</strong></div>
+                    <div class="stat"><small>Dicas</small><strong id="hud-hints">0</strong></div>
+                </div>
+                <div class="scale" id="scale" role="img" aria-label="Progresso: Ovo">
+                    <div class="track"><i id="scale-fill"></i><b id="scale-mark">🥚</b><img id="scale-genius" src="genio.svg" alt="" width="44" height="44"></div>
+                    <div class="marks"><span>Ovo</span><span>Filhote</span><span>Dino</span><span>Gênio</span></div>
+                </div>
+                <div class="board-frame" id="frame">
+                    <canvas class="board" id="board" tabindex="0" aria-label="Figura vazia e peças de triângulos: arraste as peças para preencher a figura"></canvas>
+                    <div class="overlay" id="overlay" hidden>
+                        <div class="overlay-card">
+                            <div class="overlay-icon" id="ov-icon"></div>
+                            <h2 id="ov-title"></h2>
+                            <div class="stars" id="ov-stars"></div>
+                            <p id="ov-text"></p>
+                            <div class="overlay-actions">
+                                <button class="btn primary" id="ov-next" type="button">Próxima figura</button>
+                                <button class="btn" id="ov-again" type="button">Repetir</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <aside class="panel">
+                <div class="status" id="status" aria-live="polite">Arraste as peças para dentro da figura.</div>
+
+                <div class="actions">
+                    <button class="btn" id="btn-turn" type="button" title="Girar a peça escolhida (R)">↻ Girar</button>
+                    <button class="btn primary" id="btn-hint" type="button" title="Dica (H)">💡 Dica</button>
+                    <button class="btn" id="btn-undo" type="button" title="Desfazer (U)">↶ Desfazer</button>
+                    <button class="btn" id="btn-restart" type="button" title="Recomeçar a figura">Recomeçar</button>
+                    <button class="btn" id="btn-next" type="button" title="Outra figura (N)">Próxima ▸</button>
+                    <button class="btn icon" id="btn-sound" type="button" title="Som (M)" aria-label="Ligar/desligar som">🔊</button>
+                </div>
+
+                <div class="card" id="figures-card">
+                    <h2 id="fig-title">Figuras</h2>
+                    <div class="figures" id="figures"></div>
+                </div>
+
+                <details class="card rules">
+                    <summary>Como jogar</summary>
+                    <ul>
+                        <li><b>Arraste</b> as peças para preencher a figura toda, sem sobrar espaço. Todas as peças são usadas.</li>
+                        <li><b>Toque numa peça</b> para girar 60° (no computador, também o botão direito ou a roda do mouse). No Fácil elas já vêm viradas.</li>
+                        <li>Para tirar uma peça do lugar, arraste-a para fora da figura.</li>
+                        <li><b>Dica</b>: mostra onde uma peça vai, ou qual está atrapalhando. Toque de novo e ela vai sozinha.</li>
+                        <li>⭐⭐⭐ sem dica e até 25 segundos por peça; ⭐⭐ com no máximo uma dica; ⭐ por terminar.</li>
+                        <li><b>Teclado</b>: Z e X escolhem a peça, as setas movem, R gira, Enter encaixa e Esc devolve.</li>
+                    </ul>
+                </details>
+
+                <p class="keys">Arrastar: mover · Clique/R: girar · Z X: escolher · Setas + Enter: encaixar · H: dica · U: desfazer · N: outra · M: som</p>
+            </aside>
+        </section>
+    </main>
+
+    <script src="../assets/combobox.js?v=1.185"></script>
+
+    <script src="../assets/opcoes.js?v=1.185"></script>
+    <script src="engine.js?v=1.185"></script>
+    <script src="game.js?v=1.185"></script>
+</body>
+</html>

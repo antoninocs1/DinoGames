@@ -29,4 +29,6 @@ self.SIGA_DINO_MUSICAS = [
     { id: "clair", title: "⭐⭐⭐ Clair de Lune — Debussy (difícil)", file: "Clair_de_Lune_notas.txt" },
     { id: "luar", title: "⭐⭐⭐ Sonata ao Luar, 1º movimento — Beethoven (difícil)", file: "Sonata_ao_Luar_notas.txt" },
     { id: "noturno", title: "⭐⭐⭐ Noturno op. 9 nº 2 — Chopin (difícil)", file: "Noturno_op9_n2_notas.txt" },
+    { id: "badinerie", title: "⭐⭐⭐ Badinerie — Bach, transcrição de Luis Félix Parodi Ortega (difícil)", file: "Badinerie_notas.txt" },
+    { id: "jesus-alegria", title: "⭐⭐⭐ Jesus, Alegria dos Homens — Bach, Cantata 147 (difícil)", file: "Jesus_Alegria_dos_Homens_notas.txt" },
 ];

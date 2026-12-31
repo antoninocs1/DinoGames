@@ -30,7 +30,7 @@ test("busca: quem tem a palavra no título vem primeiro", () => {
 });
 
 test("busca: acha pelos outros nomes dos jogos", () => {
-    for (const [texto, id] of [["snake", "cobrinha"], ["pacman", "dino-come-come"], ["pac-man", "dino-come-come"], ["solitaire", "paciencia"], ["termo", "palavra"], ["minesweeper", "campo-minado"], ["chess", "xadrez"], ["genius", "siga-o-dino"]]) {
+    for (const [texto, id] of [["snake", "cobrinha"], ["pacman", "dino-come-come"], ["pac-man", "dino-come-come"], ["solitaire", "paciencia"], ["termo", "palavra"], ["minesweeper", "campo-minado"], ["chess", "xadrez"], ["genius", "siga-o-dino"], ["bolha", "estoura-baloes"], ["bexiga", "estoura-baloes"], ["tangram", "desafio-triangulos"], ["puzzle", "desafio-triangulos"]]) {
         assert.ok(buscar(texto).includes(id), texto);
     }
 });

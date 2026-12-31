@@ -1,0 +1,514 @@
+Música: Badinerie – Johann Sebastian Bach (Suíte nº 2 em Si menor, BWV 1067)
+Transcrição em texto: a peça inteira, com as repetições escritas (A A B B), as duas mãos
+Nível: difícil
+
+Referência: transcrição para piano solo e dedilhado de Luis Félix Parodi Ortega (2017,
+IMSLP 610938). O @ depois da nota é o dedo (1 = polegar … 5 = mindinho).
+A partitura só diz Allegretto: o número do andamento (e o do rit. do fim) é sugestão do jogo.
+Os arpejos rápidos (compassos 15, 28 e 39 da partitura) estão como acordes.
+Allegretto
+Tom: Si menor
+Compasso: 2/4
+Andamento: semínima = 100
+Dica: comece em Devagar (50%) e com uma mão de cada vez (opção Mão).
+
+Convenção utilizada:
+MD = mão direita (a melodia, da flauta no original); MD2 = 2ª voz da mão direita
+ME = mão esquerda (o acompanhamento); ME2 = 2ª voz da mão esquerda
+Com o Tom de Si menor, F e C já são sustenidos; C= (ou C♮) = Dó natural.
+E# (Mi sustenido) é a mesma tecla do Fá natural.
+[s…] = espera em silêncio; ~ = ligadura
+A partitura tem 40 compassos; com as repetições são 80.
+
+Compasso 0 (anacruse da parte A, f):
+MD:  [s1/4]; 5B[n1/8]@3; 6D[n1/16]@5; 5B[n1/16]@4;
+MD2: [s1/4]; [s1/4];
+ME:  [s1/4]; 3B[n1/8]@5, 4D[n1/8]@4, 4F[n1/8]@2; [p1/8];
+ME2: [s1/4]; [s1/4];
+
+Compasso 1 (parte A):
+MD:  5F[n1/8]@2; 5B[n1/16]@5; 5F[n1/16]@2; 5D[n1/8]; 5F[n1/16]@4; 5D[n1/16];
+MD2: [s1/2];
+ME:  4D[n1/8]@4, 4F[n1/8]@2, 4B[n1/8]@1; [p1/8]; 4F[n1/8]@2, 4B[n1/8]@1; [p1/8];
+ME2: [s1/2];
+
+Compasso 2 (segunda metade: p):
+MD:  4B[n1/4]; 4F[n1/16]@1; 4B[n1/16]@2; 5D[n1/16]@4; 4B[n1/16]@1;
+MD2: [s1/2];
+ME:  3B[n1/8]@5, 4D[n1/8]@4, 4F[n1/8]@2; 3F[n1/8]@2; 3D[n1/8]@4, 3B[n1/8]@1; 2B[n1/8]@5, 3F[n1/8]@2;
+ME2: [s1/2];
+
+Compasso 3:
+MD:  5C[n1/16]@3; 4B[n1/16]@2; 5C[n1/16]@4; 4B[n1/16]@1; 4A#[n1/16]@2; 5C[n1/16]@3; 5E[n1/16]@5; 5C[n1/16]@4;
+MD2: [s1/2];
+ME:  3G[n1/4]@1; 3F[n1/4]@1;
+ME2: 3E[n1/8]@3; 3C[n1/8]@4; 3F[n1/8]; 2F[n1/8]@5;
+
+Compasso 4 (segunda metade: f):
+MD:  4F[n1/8]@2, 5D[n1/8]@5; 4B[n1/8]@4; 5B[n1/8]@3; 6D[n1/16]@5; 5B[n1/16]@4;
+MD2: [s1/2];
+ME:  2B[n1/16]@3; 3C[n1/16]@2; 3D[n1/16]@1; 2B[n1/16]@4; 3B[n1/8]@5, 4D[n1/8]@4, 4F[n1/8]@2; [p1/8];
+ME2: [s1/2];
+
+Compasso 5:
+MD:  5F[n1/8]@2; 5B[n1/16]@5; 5F[n1/16]@2; 5D[n1/8]@1; 5F[n1/16]@4; 5D[n1/16];
+MD2: [s1/2];
+ME:  4D[n1/8]@4, 4F[n1/8]@2, 4B[n1/8]@1; [p1/8]; 4F[n1/8]@2, 4B[n1/8]@1; [p1/8];
+ME2: [s1/2];
+
+Compasso 6 (segunda metade: p):
+MD:  4B[n1/4]; 5D[n1/16]@4; 5C[n1/16]; 5D[n1/8];
+MD2: [s1/4]; 4F[n1/8]; [p1/8];
+ME:  3B[n1/8]@5, 4D[n1/8]@4, 4F[n1/8]@2; 3F[n1/8]@2; 2B[n1/8], 3B[n1/8]; 4D[n1/16]@1; 3B[n1/16];
+ME2: [s1/2];
+
+Compasso 7:
+MD:  5D[n1/16]@3; 5C[n1/16]@2; 5D[n1/8]@1; 5B[n1/8]@5; 5D[n1/8];
+MD2: [p1/8]; 5D[n1/8]~; 5D[n1/16]@2; 4B[n1/16]~; 4B[n1/8];
+ME:  3G#[n1/8]@3, 4E[n1/8]@1; 3B[n1/16]@2, 4E[n1/16]@1; 3G#[n1/16]; 3E[n1/8]@5; 3G#[n1/16]@3, 4E[n1/16]@1; 3E[n1/16];
+ME2: [s1/2];
+
+Compasso 8 (segunda metade: più f):
+MD:  5E[n1/32]@5; 5D[n1/16.]@4; 5C[n1/8]@3; 5F[n1/16]@4; 5E#[n1/16]@5; 5F[n1/8]@4;
+MD2: 4A[n1/4]; 4A[n1/8]; [p1/8];
+ME:  3A[n1/8]@2; 4C[n1/16]@1; 3A[n1/16]; 3D[n1/8], 4D[n1/8]; 4F[n1/16]@1; 4D[n1/16];
+ME2: [s1/2];
+
+Compasso 9:
+MD:  5F[n1/16]@2; 5E#[n1/16]; 5F[n1/8]; 6D[n1/8]; 5F[n1/8];
+MD2: [p1/8]; 5F[n1/8]~; 5F[n1/16]; 5D[n1/16]~; 5D[n1/8];
+ME:  3B[n1/8]@4, 4G#[n1/8]@1; 4D[n1/16]@2, 4G#[n1/16]@1; 3B[n1/16]; 3G#[n1/8]@5; 3B[n1/16]@4, 4G#[n1/16]@1; 3G#[n1/16];
+ME2: [s1/2];
+
+Compasso 10 (segunda metade: p):
+MD:  5G#[n1/32]; 5F[n1/16.]; 5E#[n1/8]; 5C[n1/16]@1; 5F[n1/16]@2; 5A[n1/16]@4; 5F[n1/16]@1;
+MD2: 4G#[n1/4]; [s1/4];
+ME:  4C[n1/16]@3; 4D[n1/16]@2; 4C[n1/16]@3; 3B[n1/16]@4; 3A[n1/8]@5, 4F[n1/8]@1; 3F[n1/8]@4;
+ME2: [s1/2];
+
+Compasso 11:
+MD:  5G#[n1/16]@3; 5F[n1/16]@2; 5G#[n1/16]@4; 5F[n1/16]@2; 5E#[n1/16]@1; 5G#[n1/16]@3; 5B[n1/16]@5; 5G#[n1/16]@2;
+MD2: [s1/2];
+ME:  4D[n1/4]@1; 4C[n1/4]@1;
+ME2: 3B[n1/8]@2; 3G#[n1/8]@3; 4C[n1/8]; 3C[n1/8]@5;
+
+Compasso 12 (crescendo a partir daqui):
+MD:  5A[n1/16]@1; 5G#[n1/16]@2; 5A[n1/16]@4; 5G#[n1/16]@3; 5F[n1/16]@2; 5A[n1/16]; 5F[n1/16]; 5E#[n1/16];
+MD2: [s1/2];
+ME:  [p1/8]; 4C[n1/4]@1; [p1/8];
+ME2: 3F[n1/8]@3; 3F[n1/16]@4; 3E#[n1/16]@5; 3F[n1/8]@4; 3A[n1/8]@2;
+
+Compasso 13:
+MD:  5F[n1/16]@2; 5B[n1/16]; 5F[n1/16]; 5E#[n1/16]; 5F[n1/16]; 6C[n1/16]; 5F[n1/16]; 5E#[n1/16];
+MD2: [s1/2];
+ME:  3D[n1/8], 4D[n1/8]; 3B[n1/8], 4D[n1/8]; 3C[n1/8], 4C[n1/8]; 3A[n1/8], 4C[n1/8];
+ME2: [s1/2];
+
+Compasso 14:
+MD:  5F[n1/16]; 6D[n1/16]; 5F[n1/16]; 5E#[n1/16]; 5F[n1/16]@2; 6D[n1/16]@5; 6C[n1/16]@3; 5B[n1/16]@2;
+MD2: [s1/2];
+ME:  2B[n1/8], 3B[n1/8]; 4D[n1/8]@4, 4B[n1/8]@1; 3B[n1/8]@5, 4G#[n1/8]@2; 3G#[n1/8]@4, 4E#[n1/8]@1;
+ME2: [s1/2];
+
+Compasso 15 (f):
+MD:  6C[n1/16]@4; 5A[n1/16]@1; 5G#[n1/16]@3; 5F[n1/16]@2; 5A[n1/8]@5; 5A[n1/32]@4; 5G#[n1/16.]@3;
+MD2: [s1/4]; 5C[n1/8]; 5E#[n1/8]@1;
+ME:  3A[n1/8]@5, 4F[n1/8]@1; 3B[n1/8]@5, 4G#[n1/8]@2; 4C[n1/8]@5, 4F[n1/8]@3; 3C[n1/8], 4C[n1/8];
+ME2: [s1/2];
+
+Compasso 16 (fim da parte A e a volta ao começo):
+MD:  4A[n1/4]@1, 5F[n1/4]@4; 5B[n1/8]@3; 6D[n1/16]@5; 5B[n1/16]@4;
+MD2: [s1/4]; [s1/4];
+ME:  3F[n1/4]@3, 4C[n1/4]@1; 3B[n1/8]@5, 4D[n1/8]@4, 4F[n1/8]@2; [p1/8];
+ME2: [s1/4]; [s1/4];
+
+Compasso 17 (parte A de novo) — 1 da partitura:
+MD:  5F[n1/8]@2; 5B[n1/16]@5; 5F[n1/16]@2; 5D[n1/8]; 5F[n1/16]@4; 5D[n1/16];
+MD2: [s1/2];
+ME:  4D[n1/8]@4, 4F[n1/8]@2, 4B[n1/8]@1; [p1/8]; 4F[n1/8]@2, 4B[n1/8]@1; [p1/8];
+ME2: [s1/2];
+
+Compasso 18 (segunda metade: p) — 2 da partitura:
+MD:  4B[n1/4]; 4F[n1/16]@1; 4B[n1/16]@2; 5D[n1/16]@4; 4B[n1/16]@1;
+MD2: [s1/2];
+ME:  3B[n1/8]@5, 4D[n1/8]@4, 4F[n1/8]@2; 3F[n1/8]@2; 3D[n1/8]@4, 3B[n1/8]@1; 2B[n1/8]@5, 3F[n1/8]@2;
+ME2: [s1/2];
+
+Compasso 19 — 3 da partitura:
+MD:  5C[n1/16]@3; 4B[n1/16]@2; 5C[n1/16]@4; 4B[n1/16]@1; 4A#[n1/16]@2; 5C[n1/16]@3; 5E[n1/16]@5; 5C[n1/16]@4;
+MD2: [s1/2];
+ME:  3G[n1/4]@1; 3F[n1/4]@1;
+ME2: 3E[n1/8]@3; 3C[n1/8]@4; 3F[n1/8]; 2F[n1/8]@5;
+
+Compasso 20 (segunda metade: f) — 4 da partitura:
+MD:  4F[n1/8]@2, 5D[n1/8]@5; 4B[n1/8]@4; 5B[n1/8]@3; 6D[n1/16]@5; 5B[n1/16]@4;
+MD2: [s1/2];
+ME:  2B[n1/16]@3; 3C[n1/16]@2; 3D[n1/16]@1; 2B[n1/16]@4; 3B[n1/8]@5, 4D[n1/8]@4, 4F[n1/8]@2; [p1/8];
+ME2: [s1/2];
+
+Compasso 21 — 5 da partitura:
+MD:  5F[n1/8]@2; 5B[n1/16]@5; 5F[n1/16]@2; 5D[n1/8]@1; 5F[n1/16]@4; 5D[n1/16];
+MD2: [s1/2];
+ME:  4D[n1/8]@4, 4F[n1/8]@2, 4B[n1/8]@1; [p1/8]; 4F[n1/8]@2, 4B[n1/8]@1; [p1/8];
+ME2: [s1/2];
+
+Compasso 22 (segunda metade: p) — 6 da partitura:
+MD:  4B[n1/4]; 5D[n1/16]@4; 5C[n1/16]; 5D[n1/8];
+MD2: [s1/4]; 4F[n1/8]; [p1/8];
+ME:  3B[n1/8]@5, 4D[n1/8]@4, 4F[n1/8]@2; 3F[n1/8]@2; 2B[n1/8], 3B[n1/8]; 4D[n1/16]@1; 3B[n1/16];
+ME2: [s1/2];
+
+Compasso 23 — 7 da partitura:
+MD:  5D[n1/16]@3; 5C[n1/16]@2; 5D[n1/8]@1; 5B[n1/8]@5; 5D[n1/8];
+MD2: [p1/8]; 5D[n1/8]~; 5D[n1/16]@2; 4B[n1/16]~; 4B[n1/8];
+ME:  3G#[n1/8]@3, 4E[n1/8]@1; 3B[n1/16]@2, 4E[n1/16]@1; 3G#[n1/16]; 3E[n1/8]@5; 3G#[n1/16]@3, 4E[n1/16]@1; 3E[n1/16];
+ME2: [s1/2];
+
+Compasso 24 (segunda metade: più f) — 8 da partitura:
+MD:  5E[n1/32]@5; 5D[n1/16.]@4; 5C[n1/8]@3; 5F[n1/16]@4; 5E#[n1/16]@5; 5F[n1/8]@4;
+MD2: 4A[n1/4]; 4A[n1/8]; [p1/8];
+ME:  3A[n1/8]@2; 4C[n1/16]@1; 3A[n1/16]; 3D[n1/8], 4D[n1/8]; 4F[n1/16]@1; 4D[n1/16];
+ME2: [s1/2];
+
+Compasso 25 — 9 da partitura:
+MD:  5F[n1/16]@2; 5E#[n1/16]; 5F[n1/8]; 6D[n1/8]; 5F[n1/8];
+MD2: [p1/8]; 5F[n1/8]~; 5F[n1/16]; 5D[n1/16]~; 5D[n1/8];
+ME:  3B[n1/8]@4, 4G#[n1/8]@1; 4D[n1/16]@2, 4G#[n1/16]@1; 3B[n1/16]; 3G#[n1/8]@5; 3B[n1/16]@4, 4G#[n1/16]@1; 3G#[n1/16];
+ME2: [s1/2];
+
+Compasso 26 (segunda metade: p) — 10 da partitura:
+MD:  5G#[n1/32]; 5F[n1/16.]; 5E#[n1/8]; 5C[n1/16]@1; 5F[n1/16]@2; 5A[n1/16]@4; 5F[n1/16]@1;
+MD2: 4G#[n1/4]; [s1/4];
+ME:  4C[n1/16]@3; 4D[n1/16]@2; 4C[n1/16]@3; 3B[n1/16]@4; 3A[n1/8]@5, 4F[n1/8]@1; 3F[n1/8]@4;
+ME2: [s1/2];
+
+Compasso 27 — 11 da partitura:
+MD:  5G#[n1/16]@3; 5F[n1/16]@2; 5G#[n1/16]@4; 5F[n1/16]@2; 5E#[n1/16]@1; 5G#[n1/16]@3; 5B[n1/16]@5; 5G#[n1/16]@2;
+MD2: [s1/2];
+ME:  4D[n1/4]@1; 4C[n1/4]@1;
+ME2: 3B[n1/8]@2; 3G#[n1/8]@3; 4C[n1/8]; 3C[n1/8]@5;
+
+Compasso 28 (crescendo a partir daqui) — 12 da partitura:
+MD:  5A[n1/16]@1; 5G#[n1/16]@2; 5A[n1/16]@4; 5G#[n1/16]@3; 5F[n1/16]@2; 5A[n1/16]; 5F[n1/16]; 5E#[n1/16];
+MD2: [s1/2];
+ME:  [p1/8]; 4C[n1/4]@1; [p1/8];
+ME2: 3F[n1/8]@3; 3F[n1/16]@4; 3E#[n1/16]@5; 3F[n1/8]@4; 3A[n1/8]@2;
+
+Compasso 29 — 13 da partitura:
+MD:  5F[n1/16]@2; 5B[n1/16]; 5F[n1/16]; 5E#[n1/16]; 5F[n1/16]; 6C[n1/16]; 5F[n1/16]; 5E#[n1/16];
+MD2: [s1/2];
+ME:  3D[n1/8], 4D[n1/8]; 3B[n1/8], 4D[n1/8]; 3C[n1/8], 4C[n1/8]; 3A[n1/8], 4C[n1/8];
+ME2: [s1/2];
+
+Compasso 30 — 14 da partitura:
+MD:  5F[n1/16]; 6D[n1/16]; 5F[n1/16]; 5E#[n1/16]; 5F[n1/16]@2; 6D[n1/16]@5; 6C[n1/16]@3; 5B[n1/16]@2;
+MD2: [s1/2];
+ME:  2B[n1/8], 3B[n1/8]; 4D[n1/8]@4, 4B[n1/8]@1; 3B[n1/8]@5, 4G#[n1/8]@2; 3G#[n1/8]@4, 4E#[n1/8]@1;
+ME2: [s1/2];
+
+Compasso 31 (f) — 15 da partitura:
+MD:  6C[n1/16]@4; 5A[n1/16]@1; 5G#[n1/16]@3; 5F[n1/16]@2; 5A[n1/8]@5; 5A[n1/32]@4; 5G#[n1/16.]@3;
+MD2: [s1/4]; 5C[n1/8]; 5E#[n1/8]@1;
+ME:  3A[n1/8]@5, 4F[n1/8]@1; 3B[n1/8]@5, 4G#[n1/8]@2; 4C[n1/8]@5, 4F[n1/8]@3; 3C[n1/8], 4C[n1/8];
+ME2: [s1/2];
+
+Compasso 32 (fim da parte A e a anacruse da parte B, f) — 16 da partitura:
+MD:  4A[n1/4]@1, 5F[n1/4]@4; 5F[n1/8]@3; 5A[n1/16]@5; 5F[n1/16]@4;
+MD2: [s1/4]; [s1/4];
+ME:  3F[n1/4]@3, 4C[n1/4]@1; 3F[n1/8]@5, 3A[n1/8]@4, 4C[n1/8]@2; [p1/8];
+ME2: [s1/4]; [s1/4];
+
+Compasso 33 (parte B) — 17 da partitura:
+MD:  5C[n1/8]@2; 5F[n1/16]@5; 5C[n1/16]@2; 4A[n1/8]@1; 5C[n1/16]@5; 4A[n1/16]@3;
+MD2: [s1/2];
+ME:  3A[n1/8]@4, 4C[n1/8]@2, 4F[n1/8]@1; [p1/8]; 4C[n1/8]@2, 4F[n1/8]@1; [p1/8];
+ME2: [s1/2];
+
+Compasso 34 (segunda metade: p) — 18 da partitura:
+MD:  4F[n1/4]@2; 4F[n1/8]@2, 5C=[n1/8]@5; 4D#[n1/8]@1, 4B[n1/8]@4;
+MD2: [s1/4]; 4A[n1/4]@3;
+ME:  3F[n1/8]@5, 3A[n1/8]@4, 4C[n1/8]@2; 3A[n1/16]@1; 3F[n1/16]; 3D#[n1/8]@3; 3F[n1/16]@2; 3D#[n1/16];
+ME2: [s1/2];
+
+Compasso 35 — 19 da partitura:
+MD:  4G[n1/8]@1, 5E[n1/8]@5; 5D#[n1/16]@2; 5F[n1/16]@4; 5A[n1/8]@5; 5G[n1/16]@5; 5F[n1/16]@4;
+MD2: 4B[n1/8]@2; 4B[n1/4]; 4A[n1/8], 5D#[n1/8];
+ME:  3B[n1/8]@1; 3B[n1/8]@5, 4F[n1/8]@2; 3B[n1/8]@5, 4D#[n1/8]@3; 2B[n1/8], 3B[n1/8];
+ME2: [s1/2];
+
+Compasso 36 (segunda metade: mf) — 20 da partitura:
+MD:  5G[n1/8]@5; 5E[n1/8]@4; 5G[n1/8]@2; 5B[n1/16]@4; 5G[n1/16];
+MD2: 4G[n1/4]; [s1/4];
+ME:  3E[n1/8]@3, 3B[n1/8]@1; 3B[n1/16]@2, 4E[n1/16]@1; 3G[n1/16]; 3E[n1/8]@5, 3B[n1/8]@2; 3G[n1/16]@1; 3E[n1/16]@2;
+ME2: [s1/2];
+
+Compasso 37 — 21 da partitura:
+MD:  5E[n1/8]@1; 5G[n1/16]@5; 5E[n1/16]@3; 5C[n1/8]@2; 5E[n1/16]@4; 5C[n1/16];
+MD2: [s1/2];
+ME:  3C[n1/8]@3, 3G[n1/8]@1, 3A[n1/8]@1; 2A[n1/8]; 3G[n1/8], 3A[n1/8], 4C[n1/8]; 3C[n1/8];
+ME2: [s1/2];
+
+Compasso 38 (segunda metade: p) — 22 da partitura:
+MD:  4A[n1/4]@1~; 4A[n1/16]; 5D[n1/16]@2; 5F[n1/16]@4; 5D[n1/16]@1;
+MD2: [s1/2];
+ME:  3G[n1/8]@4, 4C[n1/8]@2, 4E[n1/8]@1; 3E[n1/8]; 3F[n1/8]@4, 4D[n1/8]@1; 3B[n1/8]@2;
+ME2: [s1/2];
+
+Compasso 39 — 23 da partitura:
+MD:  5E[n1/16]@3; 5D[n1/16]@2; 5E[n1/16]@4; 5D[n1/16]@1; 5C[n1/16]@2; 5E[n1/16]@3; 5G[n1/16]@5; 5E[n1/16]@1;
+MD2: [s1/2];
+ME:  3B[n1/4]@1; 3A[n1/4]@1;
+ME2: 3G[n1/8]@2; 3E[n1/8]@4; 3A[n1/8]; 2A[n1/8]@5;
+
+Compasso 40 (crescendo a partir daqui) — 24 da partitura:
+MD:  5F[n1/16]@2; 5E[n1/16]@1; 5F[n1/16]@3; 5E[n1/16]@2; 5D[n1/16]@1; 5F[n1/16]@3; 5D[n1/16]@1; 5C[n1/16]@2;
+MD2: [s1/2];
+ME:  3D[n1/8]@3, 3A[n1/8]@1; 2D[n1/8], 3D[n1/8]; 3C=[n1/8]@4, 3A[n1/8]@1; 3F[n1/8]@2;
+ME2: [s1/2];
+
+Compasso 41 — 25 da partitura:
+MD:  5D[n1/16]@1; 5G[n1/16]@5; 5D[n1/16]; 5C[n1/16]; 5D[n1/16]; 5A[n1/16]@5; 5D[n1/16]; 5C[n1/16];
+MD2: [s1/2];
+ME:  2B[n1/8]@5, 3G[n1/8]@1; 3G[n1/8]@2, 3B[n1/8]@1; 2A[n1/8]@5, 3F[n1/8]@2; 3F[n1/8]@2, 3A[n1/8]@1;
+ME2: [s1/2];
+
+Compasso 42 — 26 da partitura:
+MD:  5D[n1/16]; 5B[n1/16]; 5D[n1/16]; 5C[n1/16]; 5D[n1/16]; 5B[n1/16]@5; 5A[n1/16]; 5G[n1/16];
+MD2: [s1/2];
+ME:  2G[n1/8], 3G[n1/8]; 3B[n1/8]@3, 4G[n1/8]@1; 3G[n1/8]@4, 4E[n1/8]@1; 3E[n1/8]@5, 4C[n1/8]@2;
+ME2: [s1/2];
+
+Compasso 43 (f) — 27 da partitura:
+MD:  5A[n1/16]@5; 5F[n1/16]@3; 5E[n1/16]; 5D[n1/16]@1~; 5D[n1/8], 5F[n1/8]@4; 5F[n1/32]@3; 5E[n1/16.]@2;
+MD2: [s1/2];
+ME:  3F[n1/8]@4, 4D[n1/8]@1; 3G[n1/8]@3, 4E[n1/8]@1; 3A[n1/8]@2; 2A[n1/8]@5, 3C[n1/8]@3, 3G[n1/8]@1, 3A[n1/8]@1~;
+ME2: [s1/2];
+
+Compasso 44 — 28 da partitura:
+MD:  5D[n1/4]@1; 5F[n1/16]@3; 5E[n1/16]; 5F[n1/8];
+MD2: [s1/4]; 4A[n1/8]; [p1/8];
+ME:  3D[n1/8]@3, 3F[n1/8]@2, 3A[n1/8]; 2A[n1/16]@2; 2F[n1/16]; 2D[n1/8], 3D[n1/8]; 4D[n1/16]@1; 3A[n1/16];
+ME2: [s1/2];
+
+Compasso 45 — 29 da partitura:
+MD:  5F[n1/16]@2; 5E[n1/16]; 5F[n1/8]; 6D[n1/8]; 5F[n1/8];
+MD2: [p1/8]; 5F[n1/8]~; 5F[n1/16]; 5D[n1/16]~; 5D[n1/8];
+ME:  3F[n1/8]@3, 4D[n1/8]@1; 3A[n1/16]@2, 4D[n1/16]@1; 3F[n1/16]; 3D[n1/8]@5, 3A[n1/8]@2; 3F[n1/16]@3, 3A[n1/16]@2, 4D[n1/16]@1; 3D[n1/16];
+ME2: [s1/2];
+
+Compasso 46 (segunda metade: più p) — 30 da partitura:
+MD:  5G[n1/32]@5; 5F[n1/16.]@4; 5E[n1/8]@3; 5C[n1/16]@2, 5E[n1/16]@4; 5D[n1/16]@3; 4F[n1/8]@1, 4A#[n1/8]@2, 5E[n1/8]@5;
+MD2: 4A[n1/4]; [p1/4];
+ME:  3A[n1/8]@2; 3E[n1/16]@3, 4C[n1/16]@1; 3C[n1/16]@4; 2A#[n1/8]@5, 3F[n1/8]@2; 4E[n1/16]@1; 4C[n1/16]@2;
+ME2: [s1/2];
+
+Compasso 47 — 31 da partitura:
+MD:  5E[n1/16]@2; 5D[n1/16]; 5E[n1/8]; 6C[n1/8]; 5E[n1/8];
+MD2: [p1/8]; 5E[n1/8]~; 5E[n1/16]; 5C[n1/16]~; 5C[n1/8];
+ME:  3A#[n1/8]@3, 4F[n1/8]@1; 4C[n1/16]@2, 4F[n1/16]@1; 3A#[n1/16]@3; 3F[n1/8]@5; 3A#[n1/16]@3, 4F[n1/16]@1; 3F[n1/16];
+ME2: [s1/2];
+
+Compasso 48 (segunda metade: f) — 32 da partitura:
+MD:  5F[n1/32]@4; 5E[n1/16.]@3; 5D[n1/8]@2; 5D[n1/8], 5F[n1/8], 5B[n1/8]@4; 5F[n1/16], 6D[n1/16]@5; 5B[n1/16]@4;
+MD2: 5C[n1/8]; 4B[n1/8]; [s1/4];
+ME:  3B[n1/8]@1; 3F[n1/8]@2; 3D[n1/8]@4; 2B[n1/8]@5, 3B[n1/8];
+ME2: [s1/2];
+
+Compasso 49 — 33 da partitura:
+MD:  5A[n1/16]@3; 5G[n1/8.]@2~; 5G[n1/8]; 5B[n1/32]@5; 5A[n1/32]; 5G[n1/32]; 5F[n1/32];
+MD2: 4B[n1/4]~; 4B[n1/8]; [p1/8];
+ME:  3E[n1/8]@3, 3G[n1/8]@2, 3B[n1/8]@1; 3B[n1/16]@4, 4G[n1/16]@1; 3G[n1/16]@5, 4E[n1/16]@2; 3B[n1/8]@4; 2E[n1/8], 3E[n1/8];
+ME2: [s1/2];
+
+Compasso 50 (segunda metade: mf) — 34 da partitura:
+MD:  5E[n1/4]@1~; 5E[n1/8]; 5G[n1/32]; 5F[n1/32]; 5E[n1/32]; 5D[n1/32];
+MD2: [s1/2];
+ME:  3E[n1/8]@3, 3G[n1/8]@2, 3B[n1/8]@1; 3G[n1/16]@4, 4E[n1/16]@1; 3E[n1/16]@5, 3B[n1/16]@2; 3G[n1/8]@4; 2E[n1/8], 3E[n1/8];
+ME2: [s1/2];
+
+Compasso 51 — 35 da partitura:
+MD:  5C=[n1/16]@1; 5E[n1/16]@3; 5G[n1/16]@5; 5E[n1/16]@4; 5C=[n1/16]@2; 4B[n1/16]@1; 4G[n1/16]@1, 5C=[n1/16]@3; 4B[n1/16]@2;
+MD2: [s1/2];
+ME:  3E[n1/8]@2, 3G[n1/8]@1; 3E[n1/8]@4, 3G[n1/8]@2, 4C=[n1/8]@1; 3E[n1/8]@5, 3G[n1/8]@4, 4C=[n1/8], 4E[n1/8]; 2E[n1/8], 3E[n1/8];
+ME2: [s1/2];
+
+Compasso 52 (crescendo) — 36 da partitura:
+MD:  4A#[n1/8]@4; 4F[n1/8]@2; 4G[n1/8]@4; 4F[n1/8];
+MD2: 4F[n1/8]; [s1/8]; [s1/4];
+ME:  3E[n1/8]@2; 4E[n1/16]@1; 4C[n1/16]; 3A#[n1/8]@3; 4C[n1/16]@2, 4E[n1/16]@1; 3A#[n1/16]@3;
+ME2: [s1/2];
+
+Compasso 53 — 37 da partitura:
+MD:  4B[n1/8]@5; 4A#[n1/16]@2; 5C[n1/16]@3; 4A#[n1/8], 5E[n1/8]@5; 4E[n1/16]@1, 4A#[n1/16]@3, 5D[n1/16]@5; 5C[n1/16];
+MD2: [s1/2];
+ME:  4D[n1/8], 4F[n1/8]~; 4C[n1/8], 4F[n1/8]~; 4C[n1/8], 4F[n1/8]; 3F[n1/8]~;
+ME2: 3F[n1/8]; 3F[n1/8]; 3F[n1/8]; 2F[n1/8];
+
+Compasso 54 — 38 da partitura:
+MD:  4D[n1/8], 4F[n1/8], 4B[n1/8], 5D[n1/8]; 4B[n1/32]@1; 5C[n1/32]; 5D[n1/32]; 5E[n1/32]; 5F[n1/8]; 5D[n1/16]@2; 5F[n1/16]@3;
+MD2: [p1/4]; [p1/16]; 4B[n1/8]; [p1/16];
+ME:  2B[n1/8]@3, 3F[n1/8]; 4D[n1/16]@2, 4F[n1/16]@1; 3B[n1/16]@3; 3F[n1/8]@5, 4D[n1/8]@2; 3B[n1/16]@2; 3F[n1/16]@4;
+ME2: [s1/2];
+
+Compasso 55 — 39 da partitura:
+MD:  4B[n1/8], 5D[n1/8], 5F[n1/8], 5B[n1/8]; 4F[n1/8], 4B[n1/8], 5D[n1/8], 5F[n1/8]; 5E[n1/16]@5; 5D[n1/16]; 5C[n1/16]@3; 5D[n1/16];
+MD2: [s1/4]; 4F[n1/8], 4B[n1/8]; 4F[n1/8], 4A#[n1/8];
+ME:  3D[n1/8], 4D[n1/8]; 2B[n1/16]@5; 3D[n1/16]@4; 3F[n1/8]@2, 4C[n1/8]@1; 2F[n1/8], 3F[n1/8];
+ME2: [s1/2];
+
+Compasso 56 (volta ao começo da parte B, f) — 40 da partitura:
+MD:  5C[n1/16]; 4B[n1/8.]; 5F[n1/8]@3; 5A[n1/16]@5; 5F[n1/16]@4;
+MD2: 4D[n1/4], 4F[n1/4]; [s1/4];
+ME:  1B[n1/4], 2B[n1/4]; 3F[n1/8]@5, 3A[n1/8]@4, 4C[n1/8]@2; [p1/8];
+ME2: [s1/4]; [s1/4];
+
+Compasso 57 (parte B de novo) — 17 da partitura:
+MD:  5C[n1/8]@2; 5F[n1/16]@5; 5C[n1/16]@2; 4A[n1/8]@1; 5C[n1/16]@5; 4A[n1/16]@3;
+MD2: [s1/2];
+ME:  3A[n1/8]@4, 4C[n1/8]@2, 4F[n1/8]@1; [p1/8]; 4C[n1/8]@2, 4F[n1/8]@1; [p1/8];
+ME2: [s1/2];
+
+Compasso 58 (segunda metade: p) — 18 da partitura:
+MD:  4F[n1/4]@2; 4F[n1/8]@2, 5C=[n1/8]@5; 4D#[n1/8]@1, 4B[n1/8]@4;
+MD2: [s1/4]; 4A[n1/4]@3;
+ME:  3F[n1/8]@5, 3A[n1/8]@4, 4C[n1/8]@2; 3A[n1/16]@1; 3F[n1/16]; 3D#[n1/8]@3; 3F[n1/16]@2; 3D#[n1/16];
+ME2: [s1/2];
+
+Compasso 59 — 19 da partitura:
+MD:  4G[n1/8]@1, 5E[n1/8]@5; 5D#[n1/16]@2; 5F[n1/16]@4; 5A[n1/8]@5; 5G[n1/16]@5; 5F[n1/16]@4;
+MD2: 4B[n1/8]@2; 4B[n1/4]; 4A[n1/8], 5D#[n1/8];
+ME:  3B[n1/8]@1; 3B[n1/8]@5, 4F[n1/8]@2; 3B[n1/8]@5, 4D#[n1/8]@3; 2B[n1/8], 3B[n1/8];
+ME2: [s1/2];
+
+Compasso 60 (segunda metade: mf) — 20 da partitura:
+MD:  5G[n1/8]@5; 5E[n1/8]@4; 5G[n1/8]@2; 5B[n1/16]@4; 5G[n1/16];
+MD2: 4G[n1/4]; [s1/4];
+ME:  3E[n1/8]@3, 3B[n1/8]@1; 3B[n1/16]@2, 4E[n1/16]@1; 3G[n1/16]; 3E[n1/8]@5, 3B[n1/8]@2; 3G[n1/16]@1; 3E[n1/16]@2;
+ME2: [s1/2];
+
+Compasso 61 — 21 da partitura:
+MD:  5E[n1/8]@1; 5G[n1/16]@5; 5E[n1/16]@3; 5C[n1/8]@2; 5E[n1/16]@4; 5C[n1/16];
+MD2: [s1/2];
+ME:  3C[n1/8]@3, 3G[n1/8]@1, 3A[n1/8]@1; 2A[n1/8]; 3G[n1/8], 3A[n1/8], 4C[n1/8]; 3C[n1/8];
+ME2: [s1/2];
+
+Compasso 62 (segunda metade: p) — 22 da partitura:
+MD:  4A[n1/4]@1~; 4A[n1/16]; 5D[n1/16]@2; 5F[n1/16]@4; 5D[n1/16]@1;
+MD2: [s1/2];
+ME:  3G[n1/8]@4, 4C[n1/8]@2, 4E[n1/8]@1; 3E[n1/8]; 3F[n1/8]@4, 4D[n1/8]@1; 3B[n1/8]@2;
+ME2: [s1/2];
+
+Compasso 63 — 23 da partitura:
+MD:  5E[n1/16]@3; 5D[n1/16]@2; 5E[n1/16]@4; 5D[n1/16]@1; 5C[n1/16]@2; 5E[n1/16]@3; 5G[n1/16]@5; 5E[n1/16]@1;
+MD2: [s1/2];
+ME:  3B[n1/4]@1; 3A[n1/4]@1;
+ME2: 3G[n1/8]@2; 3E[n1/8]@4; 3A[n1/8]; 2A[n1/8]@5;
+
+Compasso 64 (crescendo a partir daqui) — 24 da partitura:
+MD:  5F[n1/16]@2; 5E[n1/16]@1; 5F[n1/16]@3; 5E[n1/16]@2; 5D[n1/16]@1; 5F[n1/16]@3; 5D[n1/16]@1; 5C[n1/16]@2;
+MD2: [s1/2];
+ME:  3D[n1/8]@3, 3A[n1/8]@1; 2D[n1/8], 3D[n1/8]; 3C=[n1/8]@4, 3A[n1/8]@1; 3F[n1/8]@2;
+ME2: [s1/2];
+
+Compasso 65 — 25 da partitura:
+MD:  5D[n1/16]@1; 5G[n1/16]@5; 5D[n1/16]; 5C[n1/16]; 5D[n1/16]; 5A[n1/16]@5; 5D[n1/16]; 5C[n1/16];
+MD2: [s1/2];
+ME:  2B[n1/8]@5, 3G[n1/8]@1; 3G[n1/8]@2, 3B[n1/8]@1; 2A[n1/8]@5, 3F[n1/8]@2; 3F[n1/8]@2, 3A[n1/8]@1;
+ME2: [s1/2];
+
+Compasso 66 — 26 da partitura:
+MD:  5D[n1/16]; 5B[n1/16]; 5D[n1/16]; 5C[n1/16]; 5D[n1/16]; 5B[n1/16]@5; 5A[n1/16]; 5G[n1/16];
+MD2: [s1/2];
+ME:  2G[n1/8], 3G[n1/8]; 3B[n1/8]@3, 4G[n1/8]@1; 3G[n1/8]@4, 4E[n1/8]@1; 3E[n1/8]@5, 4C[n1/8]@2;
+ME2: [s1/2];
+
+Compasso 67 (f) — 27 da partitura:
+MD:  5A[n1/16]@5; 5F[n1/16]@3; 5E[n1/16]; 5D[n1/16]@1~; 5D[n1/8], 5F[n1/8]@4; 5F[n1/32]@3; 5E[n1/16.]@2;
+MD2: [s1/2];
+ME:  3F[n1/8]@4, 4D[n1/8]@1; 3G[n1/8]@3, 4E[n1/8]@1; 3A[n1/8]@2; 2A[n1/8]@5, 3C[n1/8]@3, 3G[n1/8]@1, 3A[n1/8]@1~;
+ME2: [s1/2];
+
+Compasso 68 — 28 da partitura:
+MD:  5D[n1/4]@1; 5F[n1/16]@3; 5E[n1/16]; 5F[n1/8];
+MD2: [s1/4]; 4A[n1/8]; [p1/8];
+ME:  3D[n1/8]@3, 3F[n1/8]@2, 3A[n1/8]; 2A[n1/16]@2; 2F[n1/16]; 2D[n1/8], 3D[n1/8]; 4D[n1/16]@1; 3A[n1/16];
+ME2: [s1/2];
+
+Compasso 69 — 29 da partitura:
+MD:  5F[n1/16]@2; 5E[n1/16]; 5F[n1/8]; 6D[n1/8]; 5F[n1/8];
+MD2: [p1/8]; 5F[n1/8]~; 5F[n1/16]; 5D[n1/16]~; 5D[n1/8];
+ME:  3F[n1/8]@3, 4D[n1/8]@1; 3A[n1/16]@2, 4D[n1/16]@1; 3F[n1/16]; 3D[n1/8]@5, 3A[n1/8]@2; 3F[n1/16]@3, 3A[n1/16]@2, 4D[n1/16]@1; 3D[n1/16];
+ME2: [s1/2];
+
+Compasso 70 (segunda metade: più p) — 30 da partitura:
+MD:  5G[n1/32]@5; 5F[n1/16.]@4; 5E[n1/8]@3; 5C[n1/16]@2, 5E[n1/16]@4; 5D[n1/16]@3; 4F[n1/8]@1, 4A#[n1/8]@2, 5E[n1/8]@5;
+MD2: 4A[n1/4]; [p1/4];
+ME:  3A[n1/8]@2; 3E[n1/16]@3, 4C[n1/16]@1; 3C[n1/16]@4; 2A#[n1/8]@5, 3F[n1/8]@2; 4E[n1/16]@1; 4C[n1/16]@2;
+ME2: [s1/2];
+
+Compasso 71 — 31 da partitura:
+MD:  5E[n1/16]@2; 5D[n1/16]; 5E[n1/8]; 6C[n1/8]; 5E[n1/8];
+MD2: [p1/8]; 5E[n1/8]~; 5E[n1/16]; 5C[n1/16]~; 5C[n1/8];
+ME:  3A#[n1/8]@3, 4F[n1/8]@1; 4C[n1/16]@2, 4F[n1/16]@1; 3A#[n1/16]@3; 3F[n1/8]@5; 3A#[n1/16]@3, 4F[n1/16]@1; 3F[n1/16];
+ME2: [s1/2];
+
+Compasso 72 (segunda metade: f) — 32 da partitura:
+MD:  5F[n1/32]@4; 5E[n1/16.]@3; 5D[n1/8]@2; 5D[n1/8], 5F[n1/8], 5B[n1/8]@4; 5F[n1/16], 6D[n1/16]@5; 5B[n1/16]@4;
+MD2: 5C[n1/8]; 4B[n1/8]; [s1/4];
+ME:  3B[n1/8]@1; 3F[n1/8]@2; 3D[n1/8]@4; 2B[n1/8]@5, 3B[n1/8];
+ME2: [s1/2];
+
+Compasso 73 — 33 da partitura:
+MD:  5A[n1/16]@3; 5G[n1/8.]@2~; 5G[n1/8]; 5B[n1/32]@5; 5A[n1/32]; 5G[n1/32]; 5F[n1/32];
+MD2: 4B[n1/4]~; 4B[n1/8]; [p1/8];
+ME:  3E[n1/8]@3, 3G[n1/8]@2, 3B[n1/8]@1; 3B[n1/16]@4, 4G[n1/16]@1; 3G[n1/16]@5, 4E[n1/16]@2; 3B[n1/8]@4; 2E[n1/8], 3E[n1/8];
+ME2: [s1/2];
+
+Compasso 74 (segunda metade: mf) — 34 da partitura:
+MD:  5E[n1/4]@1~; 5E[n1/8]; 5G[n1/32]; 5F[n1/32]; 5E[n1/32]; 5D[n1/32];
+MD2: [s1/2];
+ME:  3E[n1/8]@3, 3G[n1/8]@2, 3B[n1/8]@1; 3G[n1/16]@4, 4E[n1/16]@1; 3E[n1/16]@5, 3B[n1/16]@2; 3G[n1/8]@4; 2E[n1/8], 3E[n1/8];
+ME2: [s1/2];
+
+Compasso 75 — 35 da partitura:
+MD:  5C=[n1/16]@1; 5E[n1/16]@3; 5G[n1/16]@5; 5E[n1/16]@4; 5C=[n1/16]@2; 4B[n1/16]@1; 4G[n1/16]@1, 5C=[n1/16]@3; 4B[n1/16]@2;
+MD2: [s1/2];
+ME:  3E[n1/8]@2, 3G[n1/8]@1; 3E[n1/8]@4, 3G[n1/8]@2, 4C=[n1/8]@1; 3E[n1/8]@5, 3G[n1/8]@4, 4C=[n1/8], 4E[n1/8]; 2E[n1/8], 3E[n1/8];
+ME2: [s1/2];
+
+Compasso 76 (crescendo) — 36 da partitura:
+MD:  4A#[n1/8]@4; 4F[n1/8]@2; 4G[n1/8]@4; 4F[n1/8];
+MD2: 4F[n1/8]; [s1/8]; [s1/4];
+ME:  3E[n1/8]@2; 4E[n1/16]@1; 4C[n1/16]; 3A#[n1/8]@3; 4C[n1/16]@2, 4E[n1/16]@1; 3A#[n1/16]@3;
+ME2: [s1/2];
+
+Compasso 77 — 37 da partitura:
+MD:  4B[n1/8]@5; 4A#[n1/16]@2; 5C[n1/16]@3; 4A#[n1/8], 5E[n1/8]@5; 4E[n1/16]@1, 4A#[n1/16]@3, 5D[n1/16]@5; 5C[n1/16];
+MD2: [s1/2];
+ME:  4D[n1/8], 4F[n1/8]~; 4C[n1/8], 4F[n1/8]~; 4C[n1/8], 4F[n1/8]; 3F[n1/8]~;
+ME2: 3F[n1/8]; 3F[n1/8]; 3F[n1/8]; 2F[n1/8];
+
+Compasso 78 — 38 da partitura:
+MD:  4D[n1/8], 4F[n1/8], 4B[n1/8], 5D[n1/8]; 4B[n1/32]@1; 5C[n1/32]; 5D[n1/32]; 5E[n1/32]; 5F[n1/8]; 5D[n1/16]@2; 5F[n1/16]@3;
+MD2: [p1/4]; [p1/16]; 4B[n1/8]; [p1/16];
+ME:  2B[n1/8]@3, 3F[n1/8]; 4D[n1/16]@2, 4F[n1/16]@1; 3B[n1/16]@3; 3F[n1/8]@5, 4D[n1/8]@2; 3B[n1/16]@2; 3F[n1/16]@4;
+ME2: [s1/2];
+
+Compasso 79 (rit. na segunda metade) — 39 da partitura:
+MD:  4B[n1/8], 5D[n1/8], 5F[n1/8], 5B[n1/8]; 4F[n1/8], 4B[n1/8], 5D[n1/8], 5F[n1/8];
+MD2: [s1/4];
+ME:  3D[n1/8], 4D[n1/8]; 2B[n1/16]@5; 3D[n1/16]@4;
+ME2: [s1/4];
+Andamento: semínima = 72
+MD:  5E[n1/16]@5; 5D[n1/16]; 5C[n1/16]@3; 5D[n1/16];
+MD2: 4F[n1/8], 4B[n1/8]; 4F[n1/8], 4A#[n1/8];
+ME:  3F[n1/8]@2, 4C[n1/8]@1; 2F[n1/8], 3F[n1/8];
+ME2: [s1/4];
+
+Andamento: semínima = 40
+Compasso 80 (fim, com fermata) — 40 da partitura:
+MD:  5C[n1/16]; 4B[n1/8.]; [s1/4];
+MD2: 4D[n1/4], 4F[n1/4]; [s1/4];
+ME:  1B[n1/4], 2B[n1/4]; [s1/4];
+ME2: [s1/4]; [s1/4];
+:Fim
